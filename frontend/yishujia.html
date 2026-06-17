@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萨克斯艺术家合集 - 探索顶尖演奏家</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#D4AF37', // 金色作为主色调
+                        secondary: '#1A365D', // 深蓝色作为辅助色
+                        accent: '#3B82F6',
+                        neutral: {
+                            100: '#F5F7FA',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                            800: '#0A0C10',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 12px 24px rgba(0, 0, 0, 0.15)',
+                        'video': '0 8px 30px rgba(29, 33, 41, 0.2)', // 调整为与整体风格更协调的阴影
+                        'video-hover': '0 15px 40px rgba(29, 33, 41, 0.3)', // 调整为与整体风格更协调的阴影
+                    }
+                },
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0,0,0,0.25);
+            }
+            .artist-card {
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+            .artist-card:hover {
+                transform: translateY(-8px);
+            }
+            .filter-active {
+                background-color: theme('colors.primary');
+                color: white;
+            }
+            .nav-link {
+                position: relative;
+            }
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: -4px;
+                left: 0;
+                background-color: theme('colors.primary');
+                transition: width 0.3s ease;
+            }
+            .nav-link:hover::after,
+            .nav-link.active::after {
+                width: 100%;
+            }
+            .gallery-item {
+                transition: all 0.4s ease;
+                overflow: hidden;
+            }
+            .gallery-item img {
+                transition: all 0.7s ease;
+                object-fit: cover;
+                width: 100%;
+                height: 100%;
+            }
+            .gallery-item:hover img {
+                transform: scale(1.1);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .img-loading {
+                background: #f0f0f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M20 5C11.7 5 5 11.7 5 20s6.7 15 15 15 15-6.7 15-15S28.3 5 20 5zm0 26c-6.1 0-11-4.9-11-11S13.9 9 20 9s11 4.9 11 11-4.9 11-11 11z' fill='%23ddd'/%3E%3Cpath d='M20 12v6l6 3.4' fill='none' stroke='%23aaa' stroke-width='2'/%3E%3C/svg%3E") center no-repeat;
+            }
+            .event-date {
+                transform: translateY(-50%);
+            }
+            .video-overlay {
+                background: linear-gradient(to top, rgba(26, 54, 93, 0.9) 0%, rgba(26, 54, 93, 0.4) 40%, rgba(26, 54, 93, 0) 60%, rgba(26, 54, 93, 0.6) 100%);
+                transition: all 0.3s ease;
+            }
+            .video-card:hover .video-overlay {
+                background: linear-gradient(to top, rgba(26, 54, 93, 0.95) 0%, rgba(26, 54, 93, 0.5) 40%, rgba(26, 54, 93, 0) 60%, rgba(26, 54, 93, 0.7) 100%);
+            }
+            .play-button {
+                transform: translate(-50%, -50%) scale(1);
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            }
+            .video-card:hover .play-button {
+                transform: translate(-50%, -50%) scale(1.15);
+                box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+            }
+            .video-duration {
+                background: rgba(26, 54, 93, 0.9);
+                backdrop-filter: blur(2px);
+            }
+            .video-stats {
+                transform: translateY(10px);
+                opacity: 0;
+                transition: all 0.3s ease;
+            }
+            .video-card:hover .video-stats {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            .dropdown {
+                opacity: 0 !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+                transform: translateY(8px) scale(0.98) !important;
+                transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+                position: absolute !important;
+                z-index: 9999 !important;
+            }
+            .dropdown.dropdown-enter {
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+                transform: translateY(0) scale(1) !important;
+            }
+            .header-action-btn {
+                @apply p-2 rounded-full hover:bg-primary/10 transition-all duration-300 relative overflow-hidden transform hover:scale-110 hover:text-primary;
+            }
+            .header-action-btn::after {
+                content: '';
+                @apply absolute inset-0 bg-primary/20 rounded-full scale-0 transition-transform duration-300 origin-center;
+            }
+            .header-action-btn:hover::after {
+                @apply scale-100;
+            }
+            .header-action-btn i {
+                @apply relative z-10 transition-transform duration-300;
+            }
+            .header-action-btn:hover i {
+                @apply transform rotate-6;
+            }
+            .header-action-btn:active i {
+                @apply transform rotate-0 scale-90;
+            }
+            .btn-active {
+                @apply transform scale-95;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <!-- 导航栏 -->
+    <th:block th:replace="fragments/header :: header-content"></th:block>
+    <div class="h-16 md:h-20"></div>
+
+    <!-- 页面标题区域 -->
+    <section class="pt-32 pb-16 bg-gradient-to-b from-secondary to-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 text-shadow-lg">
+                    全球顶尖萨克斯艺术家合集
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-8">
+                    探索来自世界各地的杰出萨克斯演奏家，感受不同风格、流派的独特魅力，发现属于你的音乐灵感
+                </p>
+                <div class="relative max-w-2xl mx-auto">
+                    <input type="text" placeholder="搜索艺术家、风格或作品..." 
+                        class="w-full py-3 pl-12 pr-4 rounded-full border border border-white/30 bg-white/10 backdrop-blur-sm text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                    <i class="fa fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家分类筛选 -->
+    <section class="py-8 bg-white shadow-md -mt-8 relative z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="text-sm text-neutral-500">
+                    共 <span class="font-semibold text-neutral-800">24</span> 位艺术家
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    <button class="filter-btn filter-active px-4 py-2 rounded-full text-sm font-medium transition-colors" data-filter="all">
+                        全部艺术家
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-neutral-100 hover:bg-neutral-200 transition-colors" data-filter="jazz">
+                        爵士风格
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-neutral-100 hover:bg-neutral-200 transition-colors" data-filter="classical">
+                        古典风格
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-neutral-100 hover:bg-neutral-200 transition-colors" data-filter="modern">
+                        现代流行
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-neutral-100 hover:bg-neutral-200 transition-colors" data-filter="latin">
+                        拉丁风格
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家合集展示 -->
+    <section class="py-16 bg-neutral-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- 精选艺术家 -->
+            <div id="featured-artists" class="mb-16">
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-8">精选艺术家</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- 精选艺术家 1 -->
+                    <div class="artist-card bg-white rounded-xl shadow-card overflow-hidden group" data-category="jazz">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://picsum.photos/id/1074/800/600" alt="马克·特纳 - 爵士萨克斯大师" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-6">
+                                <span class="inline-block px-3 py-1 bg-primary text-white rounded-full text-xs font-medium mb-2">
+                                    爵士风格
+                                </span>
+                                <h3 class="text-2xl font-bold text-white mb-1">马克·特纳</h3>
+                                <p class="text-white/80 text-sm">格莱美奖得主 | 当代爵士代表</p>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-neutral-600 mb-4 line-clamp-3">
+                                以独特的音色和创新的演奏技巧闻名于世，融合传统爵士与现代元素，创造出令人难忘的听觉体验。
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">现代爵士</span>
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">硬波普</span>
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">25+ 专辑</span>
+                            </div>
+                            <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80 transition-colors">
+                                查看艺术家详情 <i class="fa fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- 精选艺术家 2 -->
+                    <div class="artist-card bg-white rounded-xl shadow-card overflow-hidden group" data-category="classical">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://picsum.photos/id/1062/800/600" alt="索菲亚·张 - 古典萨克斯演奏家" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-6">
+                                <span class="inline-block px-3 py-1 bg-primary text-white rounded-full text-xs font-medium mb-2">
+                                    古典风格
+                                </span>
+                                <h3 class="text-2xl font-bold text-white mb-1">索菲亚·张</h3>
+                                <p class="text-white/80 text-sm">国际大赛金奖 | 古典跨界先锋</p>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-neutral-600 mb-4 line-clamp-3">
+                                国际知名古典萨克斯演奏家，以其细腻的表现力和精湛的技巧著称，曾与多个世界顶级交响乐团合作。
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">古典音乐</span>
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">室内乐</span>
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">18+ 专辑</span>
+                            </div>
+                            <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80 transition-colors">
+                                查看艺术家详情 <i class="fa fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- 精选艺术家 3 -->
+                    <div class="artist-card bg-white rounded-xl shadow-card overflow-hidden group" data-category="latin">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://picsum.photos/id/1066/800/600" alt="里卡多·门德斯 - 拉丁爵士萨克斯演奏家" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-6">
+                                <span class="inline-block px-3 py-1 bg-primary text-white rounded-full text-xs font-medium mb-2">
+                                    拉丁风格
+                                </span>
+                                <h3 class="text-2xl font-bold text-white mb-1">里卡多·门德斯</h3>
+                                <p class="text-white/80 text-sm">拉丁格莱美奖 | 热情奔放风格</p>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-neutral-600 mb-4 line-clamp-3">
+                                拉丁爵士风格代表人物，融合非洲与拉丁美洲音乐元素，创造出充满活力与激情的独特风格。
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">拉丁爵士</span>
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">世界音乐</span>
+                                <span class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-xs">32+ 专辑</span>
+                            </div>
+                            <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80 transition-colors">
+                                查看艺术家详情 <i class="fa fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 所有艺术家 -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between mb-8">
+                    <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800">
+                        所有艺术家
+                    </h2>
+                    <div class="flex items-center mt-4 sm:mt-0">
+                        <label for="sort-artists" class="text-neutral-600 mr-2">排序方式:</label>
+                        <select id="sort-artists" class="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            <option value="popular">按人气</option>
+                            <option value="newest">最新加入</option>
+                            <option value="name">按姓名</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="artist-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- JS 渲染艺术家卡片 -->
+                            </div>
+                <div class="text-center mt-12">
+                    <button id="load-more" title="加载更多艺术家" class="px-8 py-3 bg-white text-neutral-800 border border-neutral-300 rounded-lg hover:bg-neutral-50 transition-all font-medium shadow-sm hover:shadow-md">
+                        加载更多艺术家 <i class="fa fa-refresh ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家风格分类展示 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-4">按风格探索</h2>
+                <p class="text-neutral-600 max-w-3xl mx-auto">不同风格的萨克斯音乐带给你截然不同的听觉体验，探索你喜爱的音乐风格</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 风格分类 1 -->
+                <a href="#" class="group relative h-80 rounded-xl overflow-hidden gallery-item">
+                    <img src="https://picsum.photos/id/1084/600/800" alt="爵士风格萨克斯" class="w-full h-full object-cover img-loading">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent group-hover:from-secondary/80 transition-colors duration-300"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <div class="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                            <i class="fa fa-music text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">爵士风格</h3>
+                        <p class="text-white/80 text-sm mb-4">8位艺术家</p>
+                        <span class="inline-flex items-center text-white text-sm group-hover:translate-x-2 transition-transform duration-300">
+                            探索艺术家 <i class="fa fa-arrow-right ml-2"></i>
+                        </span>
+                    </div>
+                </a>
+                
+                <!-- 风格分类 2 -->
+                <a href="#" class="group relative h-80 rounded-xl overflow-hidden gallery-item">
+                    <img src="https://picsum.photos/id/1085/600/800" alt="古典风格萨克斯" class="w-full h-full object-cover img-loading">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent group-hover:from-secondary/80 transition-colors duration-300"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <div class="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                            <i class="fa fa-music text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">古典风格</h3>
+                        <p class="text-white/80 text-sm mb-4">6位艺术家</p>
+                        <span class="inline-flex items-center text-white text-sm group-hover:translate-x-2 transition-transform duration-300">
+                            探索艺术家 <i class="fa fa-arrow-right ml-2"></i>
+                        </span>
+                    </div>
+                </a>
+                
+                <!-- 风格分类 3 -->
+                <a href="#" class="group relative h-80 rounded-xl overflow-hidden gallery-item">
+                    <img src="https://picsum.photos/id/1086/600/800" alt="现代流行萨克斯" class="w-full h-full object-cover img-loading">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent group-hover:from-secondary/80 transition-colors duration-300"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <div class="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                            <i class="fa fa-music text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">现代流行</h3>
+                        <p class="text-white/80 text-sm mb-4">5位艺术家</p>
+                        <span class="inline-flex items-center text-white text-sm group-hover:translate-x-2 transition-transform duration-300">
+                            探索艺术家 <i class="fa fa-arrow-right ml-2"></i>
+                        </span>
+                    </div>
+                </a>
+                
+                <!-- 风格分类 4 -->
+                <a href="#" class="group relative h-80 rounded-xl overflow-hidden gallery-item">
+                    <img src="https://picsum.photos/id/1087/600/800" alt="拉丁风格萨克斯" class="w-full h-full object-cover img-loading">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent group-hover:from-secondary/80 transition-colors duration-300"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <div class="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                            <i class="fa fa-music text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">拉丁风格</h3>
+                        <p class="text-white/80 text-sm mb-4">5位艺术家</p>
+                        <span class="inline-flex items-center text-white text-sm group-hover:translate-x-2 transition-transform duration-300">
+                            探索艺术家 <i class="fa fa-arrow-right ml-2"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 视频内容板块 - 新样式 -->
+    <section class="py-16 bg-neutral-800 text-white"> <!-- 改变视频展示区域背景色 -->
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-white mb-4">精彩视频</h2>
+                <p class="text-neutral-300 max-w-3xl mx-auto">欣赏顶尖萨克斯艺术家的精彩演奏视频，感受现场音乐的独特魅力</p>
+            </div>
+            
+            <!-- 主要视频 - 调整大小 -->
+            <div class="mb-12 max-w-5xl mx-auto"> <!-- 限制最大宽度 -->
+                <div class="video-card relative rounded-2xl overflow-hidden shadow-video hover:shadow-video-hover transition-all duration-500 group">
+                    <div class="aspect-video"> <!-- 使用16:9比例 -->
+                        <img src="https://picsum.photos/id/1088/1600/900" alt="马克·特纳四重奏现场演奏" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 img-loading">
+                    </div>
+                    <div class="absolute inset-0 video-overlay"></div>
+                    
+                    <!-- 视频标签 -->
+                    <div class="absolute top-6 left-6 flex flex-wrap gap-3">
+                        <span class="bg-primary text-white text-sm font-bold px-4 py-2 rounded-full flex items-center">
+                            <i class="fa fa-fire mr-2"></i> 热门推荐
+                        </span>
+                        <span class="bg-white/20 backdrop-blur-sm text-white text-sm font-medium px-4 py-2 rounded-full">
+                            爵士风格
+                        </span>
+                    </div>
+                    
+                    <!-- 视频时长 -->
+                    <div class="absolute top-6 right-6 video-duration text-white text-sm font-medium px-3 py-1 rounded-full">
+                        18:45
+                    </div>
+                    
+                    <!-- 播放按钮 -->
+                    <div class="play-button absolute top-1/2 left-1/2 w-20 h-20 rounded-full bg-primary flex items-center justify-center cursor-pointer" onclick="playVideo('video1')">
+                        <i class="fa fa-play text-white text-2xl ml-1"></i>
+                    </div>
+                    
+                    <!-- 视频信息 -->
+                    <div class="absolute bottom-0 left-0 right-0 p-8">
+                        <h3 class="font-bold text-2xl text-white mb-4">马克·特纳四重奏 - 蓝调之夜现场</h3>
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/1074/100/100" alt="马克·特纳" class="w-10 h-10 rounded-full mr-3 border-2 border-white">
+                                <div>
+                                    <div class="text-white font-medium">马克·特纳</div>
+                                    <div class="text-white/80 text-sm">2023-05-12</div>
+                                </div>
+                            </div>
+                            
+                            <div class="video-stats flex items-center gap-6">
+                                <div class="flex items-center text-white">
+                                    <i class="fa fa-eye mr-2"></i>
+                                    <span>12.5K 次观看</span>
+                                </div>
+                                <div class="flex items-center text-white">
+                                    <i class="fa fa-thumbs-up mr-2"></i>
+                                    <span>987</span>
+                                </div>
+                                <div class="flex items-center text-white">
+                                    <i class="fa fa-comment mr-2"></i>
+                                    <span>42</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 视频列表 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto"> <!-- 限制最大宽度 -->
+                <!-- 视频 2 -->
+                <div class="video-card flex flex-col sm:flex-row bg-neutral-700 rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group">
+                    <div class="relative sm:w-2/5 h-48 sm:h-auto overflow-hidden flex-shrink-0 cursor-pointer" onclick="playVideo('video2')">
+                        <img src="https://picsum.photos/id/1089/600/400" alt="索菲亚·张与交响乐团合作" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                        <div class="absolute inset-0 video-overlay"></div>
+                        <div class="absolute top-3 left-3 bg-secondary text-white text-xs font-bold px-2 py-1 rounded-full">
+                            古典
+                        </div>
+                        <div class="absolute top-3 right-3 video-duration text-white text-xs font-medium px-2 py-1 rounded">
+                            24:12
+                        </div>
+                        <div class="play-button absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-primary/90 flex items-center justify-center">
+                            <i class="fa fa-play text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:w-3/5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg text-white mb-2 group-hover:text-primary transition-colors">索菲亚·张 - 萨克斯协奏曲</h3>
+                            <p class="text-neutral-300 text-sm mb-4 line-clamp-2">与国家交响乐团合作演绎经典萨克斯协奏曲，展现古典音乐的魅力与深度。</p>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/1062/100/100" alt="索菲亚·张" class="w-6 h-6 rounded-full mr-2">
+                                <span class="text-neutral-300 text-sm">索菲亚·张</span>
+                            </div>
+                            <span class="text-neutral-400 text-xs"><i class="fa fa-eye mr-1"></i> 8.2K</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 视频 3 -->
+                <div class="video-card flex flex-col sm:flex-row bg-neutral-700 rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group">
+                    <div class="relative sm:w-2/5 h-48 sm:h-auto overflow-hidden flex-shrink-0 cursor-pointer" onclick="playVideo('video3')">
+                        <img src="https://picsum.photos/id/1090/600/400" alt="里卡多·门德斯拉丁爵士现场" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                        <div class="absolute inset-0 video-overlay"></div>
+                        <div class="absolute top-3 left-3 bg-accent text-white text-xs font-bold px-2 py-1 rounded-full">
+                            现场
+                        </div>
+                        <div class="absolute top-3 right-3 video-duration text-white text-xs font-medium px-2 py-1 rounded">
+                            15:38
+                        </div>
+                        <div class="play-button absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-primary/90 flex items-center justify-center">
+                            <i class="fa fa-play text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:w-3/5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg text-white mb-2 group-hover:text-primary transition-colors">里卡多·门德斯 - 拉丁爵士之夜</h3>
+                            <p class="text-neutral-300 text-sm mb-4 line-clamp-2">充满活力的拉丁爵士现场表演，融合了 salsa 和 jazz 的独特节奏与旋律。</p>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/1066/100/100" alt="里卡多·门德斯" class="w-6 h-6 rounded-full mr-2">
+                                <span class="text-neutral-300 text-sm">里卡多·门德斯</span>
+                            </div>
+                            <span class="text-neutral-400 text-xs"><i class="fa fa-eye mr-1"></i> 9.7K</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80 transition-colors">
+                    查看更多视频 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 动态订阅板块 -->
+    <section class="py-16 bg-gradient-to-r from-secondary to-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4 text-shadow">订阅艺术家动态</h2>
+                    <p class="text-white/80 max-w-2xl mx-auto">
+                        第一时间获取您喜爱的萨克斯艺术家最新动态、演出信息和独家内容，不错过任何精彩时刻
+                    </p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8 shadow-lg">
+                    <form id="subscription-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium mb-2">姓名</label>
+                                <input type="text" id="name" name="name" placeholder="请输入您的姓名" 
+                                    class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium mb-2">电子邮箱</label>
+                                <input type="email" id="email" name="email" placeholder="请输入您的邮箱地址" 
+                                    class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">您感兴趣的艺术家风格（可多选）</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="jazz" class="mr-2 text-primary">
+                                    <span>爵士风格</span>
+                                </label>
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="classical" class="mr-2 text-primary">
+                                    <span>古典风格</span>
+                                </label>
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="modern" class="mr-2 text-primary">
+                                    <span>现代流行</span>
+                                </label>
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="latin" class="mr-2 text-primary">
+                                    <span>拉丁风格</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" required class="mr-2 text-primary">
+                                <span class="text-sm text-white/80">我同意接收艺术家动态和相关资讯，并且已阅读并同意<a href="#" class="text-primary hover:underline">隐私政策</a></span>
+                            </label>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="px-8 py-3 bg-primary text-white font-medium rounded-lg shadow-button hover:bg-primary/90 transition-all transform hover:-translate-y-1">
+                                立即订阅
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="mt-10 text-center text-white/70 text-sm">
+                    <p>我们尊重您的隐私，您可以随时取消订阅。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+
+    <!-- 视频播放模态框 -->
+    <div id="video-modal" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center">
+        <div class="relative w-full max-w-4xl px-4">
+            <button id="close-modal" class="absolute -top-12 right-4 text-white text-2xl hover:text-primary transition-colors">
+                <i class="fa fa-times"></i>
+            </button>
+            <div class="aspect-w-16 aspect-h-9 bg-neutral-800 rounded-lg overflow-hidden">
+                <iframe id="video-player" width="100%" height="100%" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知提示容器 -->
+    <div id="notification-container" class="fixed top-20 right-4 z-50"></div>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white', 'shadow-md');
+                navbar.classList.remove('bg-white/90');
+            } else {
+                navbar.classList.remove('bg-white', 'shadow-md');
+                navbar.classList.add('bg-white/90');
+            }
+        });
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    // 如果是移动端，点击后关闭菜单
+                    // const mobileMenu = document.getElementById('mobile-menu');
+                    // if (!mobileMenu.classList.contains('hidden')) {
+                    //     mobileMenu.classList.add('hidden');
+                    // }
+                }
+            });
+        });
+        // 艺术家分类筛选功能 - 包含精选艺术家显示/隐藏逻辑
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const artistCards = document.querySelectorAll('.artist-card');
+        const featuredArtists = document.getElementById('featured-artists');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('filter-active');
+                    btn.classList.add('bg-neutral-100', 'hover:bg-neutral-200');
+                });
+                this.classList.add('filter-active');
+                this.classList.remove('bg-neutral-100', 'hover:bg-neutral-200');
+                const filter = this.getAttribute('data-filter');
+                if (filter === 'all') {
+                    featuredArtists.style.display = 'block';
+                } else {
+                    featuredArtists.style.display = 'none';
+                }
+                artistCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                        setTimeout(() => {
+                            card.classList.add('fade-in');
+                        }, 50);
+                    } else {
+                        card.style.display = 'none';
+                        card.classList.remove('fade-in');
+                    }
+                });
+            });
+        });
+        // 加载更多艺术家
+        document.getElementById('load-more').addEventListener('click', function() {
+            const button = this;
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 加载中...';
+            setTimeout(() => {
+                button.disabled = false;
+                button.innerHTML = originalText;
+                showNotification('已加载全部艺术家', 'success');
+            }, 1500);
+        });
+        // 订阅表单提交处理
+        document.getElementById('subscription-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 提交中...';
+            setTimeout(() => {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+                showNotification('订阅成功！您将收到艺术家最新动态', 'success');
+                this.reset();
+            }, 1500);
+        });
+        // 视频播放功能
+        const videoModal = document.getElementById('video-modal');
+        const videoPlayer = document.getElementById('video-player');
+        const closeModal = document.getElementById('close-modal');
+        const videoSources = {
+            video1: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+            video2: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+            video3: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
+        };
+        function playVideo(videoId) {
+            videoPlayer.src = videoSources[videoId];
+            videoModal.classList.remove('hidden');
+            videoModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeVideo() {
+            videoPlayer.src = '';
+            videoModal.classList.add('hidden');
+            videoModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+        closeModal.addEventListener('click', closeVideo);
+        videoModal.addEventListener('click', function(e) {
+            if (e.target === videoModal) {
+                closeVideo();
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !videoModal.classList.contains('hidden')) {
+                closeVideo();
+            }
+        });
+        function showNotification(message, type) {
+            const notificationContainer = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `px-6 py-4 rounded-lg shadow-lg flex items-center mb-4 transform transition-all duration-300 translate-x-full ${
+                type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'
+            }`;
+            notification.innerHTML = `
+                <i class="fa ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-3 text-xl"></i>
+                <span>${message}</span>
+            `;
+            notificationContainer.appendChild(notification);
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 10);
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+        // 图片加载处理
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                img.onload = function() {
+                    img.classList.remove('opacity-0', 'img-loading');
+                    img.classList.add('opacity-100');
+                };
+                img.onerror = function() {
+                    img.classList.remove('img-loading');
+                    img.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" fill="%23f0f0f0"/%3E%3Cpath d="M40 40 L60 60 M60 40 L40 60" stroke="%23999" stroke-width="2"/%3E%3C/svg%3E';
+                    img.alt = '图片加载失败';
+                    img.classList.remove('opacity-0');
+                    img.classList.add('opacity-100');
+                };
+                if (img.complete) {
+                    img.onload();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

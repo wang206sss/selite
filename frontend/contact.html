@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我们 - 萨克斯资讯</title>
+    <link rel="stylesheet" href="css/output.css">
+    <script src="js/mobile-menu.js" defer></script>
+    <script src="js/api-config.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#D4AF37', // 金色作为主色调
+                        secondary: '#1A365D', // 深蓝色作为辅助色
+                        weibo: '#E6162D',
+                        wechat: '#07C160',
+                        youtube: '#FF0000',
+                        instagram: '#E1306C',
+                        neutral: {
+                            100: '#F5F7FA',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                            800: '#0A0C10',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 8px 24px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-balance {
+                text-wrap: balance;
+            }
+            .form-focus-effect {
+                transition: all 0.3s ease;
+            }
+            .form-focus-effect:focus {
+                ring: 2px solid rgba(212, 175, 55, 0.3);
+                shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+            .submit-hover-effect {
+                transition: all 0.3s ease;
+            }
+            .submit-hover-effect:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            }
+            .notification-enter {
+                animation: slideIn 0.3s ease forwards;
+            }
+            .notification-exit {
+                animation: slideOut 0.3s ease forwards;
+            }
+            @keyframes slideIn {
+                from { transform: translateX(100%); }
+                to { transform: translateX(0); }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); }
+                to { transform: translateX(100%); }
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .social-card {
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                position: relative;
+                overflow: hidden;
+            }
+            .social-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+                z-index: 0;
+            }
+            .social-card.weibo::before {
+                background-color: rgba(230, 22, 45, 0.15);
+            }
+            .social-card.wechat::before {
+                background-color: rgba(7, 193, 96, 0.15);
+            }
+            .social-card.youtube::before {
+                background-color: rgba(255, 0, 0, 0.15);
+            }
+            .social-card.instagram::before {
+                background-color: rgba(225, 48, 108, 0.15);
+            }
+            .social-card:hover {
+                transform: translateY(-6px) scale(1.02);
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+            }
+            .social-card:hover::before {
+                opacity: 1;
+            }
+            .social-card:hover i {
+                transform: scale(1.2) rotate(5deg);
+            }
+            .social-card i {
+                transition: all 0.3s ease;
+            }
+            .social-card span {
+                position: relative;
+                z-index: 1;
+            }
+            .social-followers {
+                font-size: 0.75rem;
+                opacity: 0.8;
+                margin-top: 4px;
+            }
+            .saxophone-bg {
+                background-image: url('https://picsum.photos/id/24/1920/1080');
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+            }
+            .map-container {
+                height: 400px;
+                background-color: #e5e7eb;
+                border-radius: 0.75rem;
+                overflow: hidden;
+                position: relative;
+            }
+        }
+    </style>
+    <style>
+        .header-action-btn {
+            padding: 0.5rem;
+            border-radius: 9999px;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+            transform: scale(1);
+            color: inherit;
+            background: none;
+        }
+        .header-action-btn:hover {
+            background: rgba(59,130,246,0.1);
+            color: #2563eb;
+            transform: scale(1.1);
+        }
+        .header-action-btn:active i {
+            transform: scale(0.9) rotate(0deg);
+        }
+        .header-action-btn i {
+            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            z-index: 10;
+        }
+        .header-action-btn:hover i {
+            transform: rotate(6deg);
+        }
+        .faq-hidden {
+            display: none !important;
+        }
+        .faq-content {
+            /* 移除max-height动画，恢复原生显示/隐藏 */
+        }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <!-- 导航栏 -->
+    <!-- <th:block th:replace="~{fragments/header :: header}"/> -->
+
+    <!-- 英雄区域 -->
+    <section class="pt-24 md:pt-0 min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
+            <div class="text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-shadow mb-6">
+                    联系我们
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto">
+                    无论您有任何问题、建议或合作意向，我们都期待听到您的声音。请通过以下方式与我们取得联系。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主要内容区 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <!-- 联系表单 -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-card p-8 animate-fade-in">
+                        <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-neutral-800 mb-6">发送消息</h2>
+                        <form id="contact-form" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-neutral-700 mb-1">姓名 *</label>
+                                    <input type="text" id="name" name="name" required
+                                        class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom form-focus-effect"
+                                        placeholder="请输入您的姓名">
+                                    <div class="error-message text-red-500 text-sm mt-1 faq-hidden"></div>
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-neutral-700 mb-1">邮箱 *</label>
+                                    <input type="email" id="email" name="email" required
+                                        class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom form-focus-effect"
+                                        placeholder="请输入您的邮箱">
+                                    <div class="error-message text-red-500 text-sm mt-1 faq-hidden"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-neutral-700 mb-1">电话</label>
+                                <input type="tel" id="phone" name="phone"
+                                    class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom form-focus-effect"
+                                    placeholder="请输入您的电话号码（选填）">
+                                    <div class="error-message text-red-500 text-sm mt-1 faq-hidden"></div>
+                            </div>
+                            
+                            <div>
+                                <label for="subject" class="block text-sm font-medium text-neutral-700 mb-1">主题 *</label>
+                                <select id="subject" name="subject" required
+                                    class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom form-focus-effect">
+                                    <option value="" disabled selected>请选择咨询主题</option>
+                                    <option value="product">产品咨询</option>
+                                    <option value="order">订单查询</option>
+                                    <option value="cooperation">商务合作</option>
+                                    <option value="support">技术支持</option>
+                                    <option value="other">其他问题</option>
+                                </select>
+                                <div class="error-message text-red-500 text-sm mt-1 faq-hidden"></div>
+                            </div>
+                            
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-neutral-700 mb-1">消息内容 *</label>
+                                <textarea id="message" name="message" rows="6" required
+                                    class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom form-focus-effect resize-none"
+                                    placeholder="请详细描述您的问题或建议"></textarea>
+                                <div class="error-message text-red-500 text-sm mt-1 faq-hidden"></div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex items-center h-5">
+                                    <input id="privacy" name="privacy" type="checkbox" required
+                                        class="w-4 h-4 border border-neutral-300 rounded focus:ring-primary focus:ring-2 transition-custom">
+                                </div>
+                                <label for="privacy" class="ml-3 text-sm text-neutral-600">
+                                    我同意根据隐私政策处理我的个人数据 *
+                                </label>
+                                <div class="error-message text-red-500 text-sm mt-1 faq-hidden ml-3"></div>
+                            </div>
+                            
+                            <div>
+                                <button type="submit" id="submit-btn"
+                                    class="px-8 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom font-medium shadow-md hover:shadow-lg submit-hover-effect">
+                                    发送消息 <i class="fa fa-paper-plane ml-2"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 联系信息 -->
+                <div class="space-y-8">
+                    <!-- 联系方式卡片 -->
+                    <div class="bg-white rounded-xl shadow-card p-8 animate-fade-in" style="animation-delay: 0.1s">
+                        <h2 class="text-xl font-bold text-neutral-800 mb-6">联系方式</h2>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-map-marker text-xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-medium text-neutral-800">地址</h3>
+                                    <p class="mt-1 text-neutral-600">北京市朝阳区建国路88号<br>萨克斯大厦15层</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-phone text-xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-medium text-neutral-800">电话</h3>
+                                    <p class="mt-1 text-neutral-600">400-888-9999</p>
+                                    <p class="text-sm text-neutral-500 mt-1">周一至周日 9:00-18:00</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-envelope text-xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-medium text-neutral-800">邮箱</h3>
+                                    <p class="mt-1 text-neutral-600">info@saxophone.com</p>
+                                    <p class="text-sm text-neutral-500 mt-1">一般在24小时内回复</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 社交媒体 - 优化部分 -->
+                    <div class="bg-white rounded-xl shadow-card p-8 animate-fade-in" style="animation-delay: 0.2s">
+                        <h2 class="text-xl font-bold text-neutral-800 mb-2">关注我们</h2>
+                        <p class="text-neutral-600 mb-6">加入我们的社交社区，获取最新资讯、教学视频和独家活动</p>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <a href="#" class="social-card weibo flex items-center p-5 rounded-lg text-weibo group">
+                                <i class="fa fa-weibo text-2xl mr-3"></i>
+                                <div>
+                                    <span class="font-medium">新浪微博</span>
+                                    <div class="social-followers">12.5k 粉丝</div>
+                                </div>
+                            </a>
+                            <a href="#" class="social-card wechat flex items-center p-5 rounded-lg text-wechat group">
+                                <i class="fa fa-wechat text-2xl mr-3"></i>
+                                <div>
+                                    <span class="font-medium">微信公众号</span>
+                                    <div class="social-followers">28.3k 粉丝</div>
+                                </div>
+                            </a>
+                            <a href="#" class="social-card youtube flex items-center p-5 rounded-lg text-youtube group">
+                                <i class="fa fa-youtube-play text-2xl mr-3"></i>
+                                <div>
+                                    <span class="font-medium">YouTube</span>
+                                    <div class="social-followers">56.8k 订阅</div>
+                                </div>
+                            </a>
+                            <a href="#" class="social-card instagram flex items-center p-5 rounded-lg text-instagram group">
+                                <i class="fa fa-instagram text-2xl mr-3"></i>
+                                <div>
+                                    <span class="font-medium">Instagram</span>
+                                    <div class="social-followers">34.2k 关注</div>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <!-- 额外添加的社交福利信息 -->
+                        <div class="mt-6 pt-6 border-t border-neutral-100">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mt-1">
+                                    <i class="fa fa-gift"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-base font-medium text-neutral-800">关注福利</h3>
+                                    <p class="mt-1 text-sm text-neutral-600">关注我们的社交媒体，即可获取独家教学视频和购买优惠码</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 工作时间 -->
+                    <div class="bg-white rounded-xl shadow-card p-8 animate-fade-in" style="animation-delay: 0.3s">
+                        <h2 class="text-xl font-bold text-neutral-800 mb-6">工作时间</h2>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-neutral-600">周一至周五</span>
+                                <span class="font-medium">9:00 - 18:00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-neutral-600">周六</span>
+                                <span class="font-medium">10:00 - 16:00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-neutral-600">周日</span>
+                                <span class="font-medium">10:00 - 16:00</span>
+                            </div>
+                            <div class="pt-3 mt-3 border-t border-neutral-200">
+                                <p class="text-neutral-600">国家法定节假日请关注我们的通知</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 地图 -->
+            <div class="mt-12 animate-fade-in" style="animation-delay: 0.4s">
+                <div class="bg-white rounded-xl shadow-card p-8">
+                    <h2 class="text-xl font-bold text-neutral-800 mb-6">来访路线</h2>
+                    <div class="map-container">
+                        <img src="https://picsum.photos/id/1031/1200/400" alt="公司位置地图" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                            <button class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-custom font-medium">
+                                <i class="fa fa-map-marker mr-2"></i>查看完整地图
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <h3 class="font-medium text-neutral-800 mb-2 flex items-center">
+                                <i class="fa fa-subway text-primary mr-2"></i>地铁
+                            </h3>
+                            <p class="text-neutral-600 text-sm">地铁1号线建国路站C出口，步行约8分钟</p>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-neutral-800 mb-2 flex items-center">
+                                <i class="fa fa-bus text-primary mr-2"></i>公交
+                            </h3>
+                            <p class="text-neutral-600 text-sm">1路、57路、805路至建国路站下车，步行约5分钟</p>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-neutral-800 mb-2 flex items-center">
+                                <i class="fa fa-car text-primary mr-2"></i>自驾
+                            </h3>
+                            <p class="text-neutral-600 text-sm">大厦地下停车场可停车，首次来访可享2小时免费</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 常见问题 -->
+    <section class="py-16 bg-neutral-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-4">常见问题</h2>
+                <p class="text-neutral-600 max-w-3xl mx-auto">以下是客户经常咨询的问题，如果您有其他疑问，请随时联系我们</p>
+            </div>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="space-y-4">
+                    <!-- FAQ 项目 -->
+                    <div class="bg-white rounded-lg shadow-card overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none" data-target="faq1">
+                            <span class="font-medium text-lg">如何查询我的订单状态？</span>
+                            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq1" class="faq-content hidden px-6 pb-6">
+                            <p class="text-neutral-600">您可以通过以下方式查询订单状态：1. 登录官网账户，在"我的订单"中查看；2. 拨打客服热线400-888-9999提供订单号查询；3. 发送邮件至order@saxophone.com查询。我们会在订单状态更新后通过短信或邮件通知您。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-card overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none" data-target="faq2">
+                            <span class="font-medium text-lg">萨克斯的保修期是多久？</span>
+                            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq2" class="faq-content hidden px-6 pb-6">
+                            <p class="text-neutral-600">我们的Professional Series萨克斯提供3年保修期，Junior Series提供2年保修期。保修期内涵盖制造缺陷导致的问题，但不包括因误用、碰撞、磨损等人为因素造成的损坏。保修服务包括免费维修或更换有缺陷的部件，详情请参考产品说明书中的保修条款。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-card overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none" data-target="faq3">
+                            <span class="font-medium text-lg">可以预约到实体店体验萨克斯吗？</span>
+                            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq3" class="faq-content hidden px-6 pb-6">
+                            <p class="text-neutral-600">是的，我们非常欢迎您预约到实体店体验我们的萨克斯。您可以通过电话400-888-9999或在线预约表单进行预约，我们的专业顾问将为您提供一对一的服务，帮助您选择最适合的乐器。北京、上海、广州、深圳等主要城市均设有体验中心，您可以在官网查询最近的门店地址。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 通知提示容器 -->
+    <div id="notification-container" class="fixed top-20 right-4 z-50"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 表单验证和提交功能
+            const contactForm = document.getElementById('contact-form');
+            if (contactForm) {
+                const formFields = contactForm.querySelectorAll('input[required], textarea[required], select[required]');
+                const submitBtn = document.getElementById('submit-btn');
+                const notificationContainer = document.getElementById('notification-container');
+
+            // 表单提交处理
+            contactForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                // 简单前端校验
+                let isFormValid = true;
+                formFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('border-red-500');
+                        isFormValid = false;
+                    } else {
+                        field.classList.remove('border-red-500');
+                    }
+                });
+                const privacyCheckbox = document.getElementById('privacy');
+                if (!privacyCheckbox.checked) {
+                    privacyCheckbox.classList.add('border-red-500');
+                    isFormValid = false;
+                } else {
+                    privacyCheckbox.classList.remove('border-red-500');
+                }
+                if (!isFormValid) return;
+
+                // 组装数据
+                const data = {
+                    name: contactForm.name.value,
+                    email: contactForm.email.value,
+                    phone: contactForm.phone.value,
+                    subject: contactForm.subject.value,
+                    message: contactForm.message.value
+                };
+                        
+                        // 显示加载状态
+                        submitBtn.disabled = true;
+                const originalBtnText = submitBtn.innerHTML;
+                        submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 发送中...';
+
+                        try {
+                    // 发送到后端API（请确保后端实现了 /api/contact 接口）
+                    const resp = await fetch((window.API_BASE_URL || '') + '/api/contact', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    if (resp.ok) {
+                            showNotification('您的消息已成功发送，我们会尽快回复您！', 'success');
+                            contactForm.reset();
+                    } else {
+                        showNotification('提交失败，请稍后再试', 'error');
+                    }
+                } catch (err) {
+                    showNotification('提交失败，请检查网络或稍后再试', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            });
+            }
+        // 通知提示
+            function showNotification(message, type) {
+                const notification = document.createElement('div');
+            notification.className = `px-6 py-4 rounded-lg shadow-lg flex items-center ${type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'} notification-enter`;
+                notification.innerHTML = `
+                    <i class="fa ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-3 text-xl"></i>
+                    <span>${message}</span>
+                `;
+                notificationContainer.appendChild(notification);
+                setTimeout(() => {
+                    notification.classList.remove('notification-enter');
+                    notification.classList.add('notification-exit');
+                setTimeout(() => { notification.remove(); }, 300);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
+    

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API调用示例 - Rollins Saxophone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-8">API调用示例</h1>
+        
+        <!-- 产品列表 -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">产品列表</h2>
+            <div id="products-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 产品卡片将在这里动态生成 -->
+            </div>
+        </div>
+
+        <!-- API测试按钮 -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4">API测试</h2>
+            <div class="space-y-4">
+                <button onclick="loadProducts()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    加载产品列表
+                </button>
+                <button onclick="loadHomeData()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                    加载首页数据
+                </button>
+                <button onclick="loadAdminStats()" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                    加载管理统计数据
+                </button>
+            </div>
+        </div>
+
+        <!-- 结果显示 -->
+        <div class="bg-white rounded-lg shadow p-6 mt-8">
+            <h2 class="text-xl font-semibold mb-4">API响应结果</h2>
+            <pre id="api-result" class="bg-gray-100 p-4 rounded text-sm overflow-auto"></pre>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8081/api';
+
+        // 加载产品列表
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/products?page=0&size=6`);
+                const data = await response.json();
+                
+                displayProducts(data.content);
+                displayApiResult(data);
+            } catch (error) {
+                console.error('加载产品失败:', error);
+                displayApiResult({ error: error.message });
+            }
+        }
+
+        // 加载首页数据
+        async function loadHomeData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/home`);
+                const data = await response.json();
+                
+                displayApiResult(data);
+            } catch (error) {
+                console.error('加载首页数据失败:', error);
+                displayApiResult({ error: error.message });
+            }
+        }
+
+        // 加载管理统计数据
+        async function loadAdminStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/stats`);
+                const data = await response.json();
+                
+                displayApiResult(data);
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+                displayApiResult({ error: error.message });
+            }
+        }
+
+        // 显示产品列表
+        function displayProducts(products) {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = `
+                    <div class="border rounded-lg p-4">
+                        <div class="w-full h-32 bg-gray-200 rounded-lg flex items-center justify-center mb-3">
+                            <i class="fa fa-music text-gray-400 text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg">${product.name}</h3>
+                        <p class="text-gray-600 text-sm">${product.category || '未分类'}</p>
+                        <p class="text-primary font-bold">¥${product.price}</p>
+                        <p class="text-gray-500 text-xs mt-2">${product.description || '暂无描述'}</p>
+                    </div>
+                `;
+                container.innerHTML += productCard;
+            });
+        }
+
+        // 显示API响应结果
+        function displayApiResult(data) {
+            const resultElement = document.getElementById('api-result');
+            resultElement.textContent = JSON.stringify(data, null, 2);
+        }
+
+        // 页面加载时自动加载产品
+        document.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html> 
