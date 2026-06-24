@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' - 萨克斯资讯'">产品详情 - 萨克斯资讯</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <!-- 导航栏 -->
+    <th:block th:replace="~{fragments/header :: header}"></th:block>
+
+    <!-- 英雄区域 -->
+    <section class="pt-24 md:pt-0 min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
+            <div class="text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-shadow mb-6">
+                    <span th:text="#{product.detail}">产品详情</span>
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto"  th:text="#{product.detail_desc}">
+                    专业级萨克斯乐器，卓越品质，非凡音色
+                </p>
+            </div>
+        </div>
+    </section>
+    <!-- 面包屑导航 -->
+    <section class="pt-24 pb-4 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-sm text-neutral-500">
+                <a href="/" class="hover:text-primary" th:text="#{nav.home}">首页</a>
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <a href="/products" class="hover:text-primary" th:text="#{product.detail}">产品中心</a>
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <a th:href="@{/products}" th:text="${product.category}" class="hover:text-primary">产品分类</a>
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <span class="text-neutral-700" th:text="${product.name}">产品名称</span>
+            </div>
+        </div>
+    </section>
+    <!-- 产品详情主区域 -->
+    <section class="py-8 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- 产品图片轮播区 -->
+                <div>
+                    <div class="relative rounded-xl overflow-hidden shadow-product bg-neutral-100" id="image-carousel">
+                        <!-- 图片轨道 -->
+                        <div class="flex transition-transform duration-300 ease-out" id="carousel-track">
+                            <th:block th:if="${!#lists.isEmpty(imageList)}">
+                                <div th:each="imgUrl, iterStat : ${imageList}"
+                                     class="w-full flex-shrink-0">
+                                    <img th:src="${imgUrl}"
+                                         th:alt="${product.name}"
+                                         class="w-full h-[320px] sm:h-[400px] object-cover"
+                                         onerror="this.src='https://picsum.photos/id/1091/800/800'">
+                                </div>
+                            </th:block>
+                            <th:block th:if="${#lists.isEmpty(imageList)}">
+                                <div class="w-full flex-shrink-0">
+                                    <img src="https://picsum.photos/id/1091/800/800"
+                                         th:alt="${product.name}"
+                                         class="w-full h-[320px] sm:h-[400px] object-cover">
+                                </div>
+                            </th:block>
+                        </div>
+                        <!-- 左右箭头 -->
+                        <button id="carousel-prev" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 shadow flex items-center justify-center hover:bg-white transition-colors">
+                            <i class="fa fa-chevron-left text-neutral-600 text-sm text-auto-wrap"></i>
+                        </button>
+                        <button id="carousel-next" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 shadow flex items-center justify-center hover:bg-white transition-colors">
+                            <i class="fa fa-chevron-right text-neutral-600 text-sm text-auto-wrap"></i>
+                        </button>
+                        <!-- 圆点指示器 -->
+                        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5" id="carousel-dots"></div>
+                    </div>
+                </div>
+                
+                <!-- 产品信息区 -->
+                <div>
+                    <div class="mb-6">
+                        <span th:if="${product.category != null}"
+                              class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3"
+                              th:text="${product.category}">产品分类</span>
+                        <span th:if="${product.tags != null and !product.tags.isEmpty()}"
+                              th:each="tag : ${#strings.arraySplit(product.tags, ',')}"
+                              class="inline-block px-2 py-0.5 bg-neutral-100 text-neutral-600 rounded-full text-xs font-medium mb-3 ml-1 text-auto-wrap"
+                              th:text="${tag.trim()}">标签</span>
+                        <h1 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-3"
+                            th:text="${product.name}">产品名称</h1>
+                        <div class="flex items-center mb-4">
+                            <div class="flex text-primary mr-2">
+                                <!-- 星1 --><i class="fa fa-star" th:if="${fullStars >= 1}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 0 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 1 and !halfStar}"></i>
+                                <!-- 星2 --><i class="fa fa-star" th:if="${fullStars >= 2}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 1 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 1 or (fullStars == 1 and !halfStar)}"></i>
+                                <!-- 星3 --><i class="fa fa-star" th:if="${fullStars >= 3}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 2 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 2 or (fullStars == 2 and !halfStar)}"></i>
+                                <!-- 星4 --><i class="fa fa-star" th:if="${fullStars >= 4}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 3 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 3 or (fullStars == 3 and !halfStar)}"></i>
+                                <!-- 星5 --><i class="fa fa-star" th:if="${fullStars >= 5}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 4 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 4 or (fullStars == 4 and !halfStar)}"></i>
+                            </div>
+                            <span class="text-neutral-600 text-auto-wrap">
+                                <span th:text="${product.rating}">0.0</span>
+                                (<span th:text="${product.reviewCount}">0</span> 评价)
+                            </span>
+                            <span class="mx-3 text-neutral-300">|</span>
+                            <span class="text-neutral-600 text-auto-wrap" id="stock-status-badge">
+                                <th:block th:if="${hasSpecData}">
+                                    <span th:if="${hasAnySkuStock}" class="text-green-600">
+                                        <i class="fa-solid fa-circle-check"></i> 有货
+                                    </span>
+                                    <span th:unless="${hasAnySkuStock}" class="text-red-500">
+                                        <i class="fa-solid fa-circle-xmark"></i> 缺货
+                                    </span>
+                                </th:block>
+                                <th:block th:unless="${hasSpecData}">
+                                    <span th:if="${product.inStock}" class="text-green-600">
+                                        <i class="fa-solid fa-circle-check"></i> 有货
+                                    </span>
+                                    <span th:unless="${product.inStock}" class="text-red-500">
+                                        <i class="fa-solid fa-circle-xmark"></i> 缺货
+                                    </span>
+                                </th:block>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- 价格信息 -->
+                    <div class="mb-8 p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+                        <div class="flex items-end gap-3 mb-2">
+                            <span id="main-price-display"
+                                  class="text-[clamp(1.75rem,4vw,2.5rem)] font-bold text-neutral-800"
+                                  th:text="${hasSpecData and priceRange != null} ? ${priceRange} : ${displayPrice}">¥0.00</span>
+                            <span th:if="${hasDiscount}"
+                                  class="text-neutral-500 line-through text-lg"
+                                  th:text="'¥' + ${product.originalPrice}">¥0.00</span>
+                            <span th:if="${hasDiscount}"
+                                  class="bg-red-100 text-red-600 text-sm px-2 py-1 rounded font-medium"
+                                  th:text="'优惠 ¥' + ${product.originalPrice - product.price}">优惠 ¥0</span>
+                        </div>
+                        <!-- 未选SKU时提示 -->
+                        <p th:if="${hasSpecData and specOptions.size() > 1}"
+                           id="price-range-hint" class="text-neutral-500 text-sm">
+                            <i class="fa-solid fa-circle-info mr-1"></i> 选择型号后显示具体价格
+                        </p>
+                        <!-- 库存信息（选SKU后更新） -->
+                        <p id="main-stock-info" class="text-neutral-600 text-sm hidden text-auto-wrap">
+                            <i class="fa fa-cubes mr-1"></i> 库存: <span id="main-stock-count" class="font-semibold">0</span> 件
+                        </p>
+                    </div>
+                    
+                    <!-- 型号选择 — 动态规格值 -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-3">产品型号</h3>
+
+                        <!-- 情况A: 多规格(>6) → 自定义下拉选择器 -->
+                        <th:block th:if="${hasSpecData and specOptions.size() > 6}">
+                            <div class="relative" id="spec-dropdown-wrapper">
+                                <!-- 触发按钮 -->
+                                <button id="spec-dropdown-btn"
+                                        class="w-full flex items-center justify-between p-4 border-2 border-neutral-300 rounded-xl bg-white hover:border-primary/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-left group">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                            <i class="fa fa-tag text-primary"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-xs text-neutral-500 mb-0.5">当前选择</div>
+                                            <div class="font-semibold text-neutral-800 truncate" id="spec-btn-name">--</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3 flex-shrink-0 ml-4">
+                                        <span class="text-lg font-bold text-neutral-800" id="spec-btn-price">--</span>
+                                        <i class="fa fa-chevron-down text-neutral-400 transition-transform duration-300" id="spec-btn-arrow"></i>
+                                    </div>
+                                </button>
+                                <!-- 下拉面板 -->
+                                <div id="spec-dropdown-panel"
+                                     class="absolute z-50 left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-xl shadow-xl overflow-hidden hidden"
+                                     style="max-height: 320px; overflow-y: auto;">
+                                    <div class="sticky top-0 bg-neutral-50 px-4 py-2 border-b border-neutral-100 text-xs text-neutral-500 font-medium">
+                                        共 <span th:text="${specOptions.size()}">0</span> 个型号可选
+                                    </div>
+                                    <div th:each="opt, iterStat : ${specOptions}"
+                                         th:class="'spec-option-item flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-primary/5 transition-colors border-b border-neutral-50 last:border-0 ' + (${opt.selected} ? 'bg-primary/5 border-l-2 border-l-primary' : '')"
+                                         th:attr="data-index=${iterStat.index},data-name=${opt.specValue},data-price=${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')},data-stock=${opt.stock},data-image=${opt.specImage}">
+                                        <div class="flex items-center gap-3">
+                                            <div th:if="${opt.selected}" class="w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                                                <i class="fa fa-check text-white text-xs"></i>
+                                            </div>
+                                            <div th:unless="${opt.selected}" class="w-5 h-5 rounded-full border-2 border-neutral-200 flex-shrink-0"></div>
+                                            <span class="font-medium text-neutral-800" th:text="${opt.specValue}">型号</span>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span th:if="${opt.stock != null and opt.stock > 0}" class="text-xs px-2 py-0.5 bg-green-50 text-green-600 rounded-full font-medium">现货 <span th:text="${opt.stock}">0</span></span>
+                                            <span th:unless="${opt.stock != null and opt.stock > 0}" class="text-xs px-2 py-0.5 bg-red-50 text-red-500 rounded-full" th:text="#{product.out_stock}">缺货</span>
+                                            <span class="font-semibold text-neutral-800 text-sm" th:text="'¥' + ${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </th:block>
+
+                        <!-- 情况B: 少量规格(≤6) → 卡片网格 -->
+                        <th:block th:if="${hasSpecData and specOptions.size() <= 6}">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                <div th:each="opt, iterStat : ${specOptions}"
+                                     th:class="'model-option border-2 rounded-lg p-4 cursor-pointer flex flex-col items-center hover:border-primary/50 transition-colors ' + (${opt.selected} ? 'selected border-primary bg-primary/5' : 'border-neutral-200')"
+                                     th:attr="data-spec-index=${iterStat.index},data-name=${opt.specValue},data-price=${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')},data-stock=${opt.stock},data-image=${opt.specImage}">
+                                    <span class="font-medium text-neutral-800 mb-1" th:text="${opt.specValue}">型号</span>
+                                    <span class="text-sm text-neutral-600 text-auto-wrap">
+                                        <span th:text="'¥' + ${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
+                                        <span th:if="${opt.stock != null and opt.stock > 0}" class="ml-2 text-green-600">库存: <span th:text="${opt.stock}">0</span></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </th:block>
+
+                        <!-- 情况C: 无规格数据 → 单型号或占位 -->
+                        <th:block th:unless="${hasSpecData}">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                <div th:if="${product.model != null}"
+                                     class="model-option selected border-2 border-primary bg-primary/5 rounded-lg p-4 cursor-pointer flex flex-col items-center">
+                                    <span class="font-medium text-neutral-800 mb-1" th:text="${product.model}">型号</span>
+                                    <span class="text-sm text-neutral-600 text-auto-wrap" th:text="${product.brand}">品牌</span>
+                                </div>
+                                <div th:unless="${product.model != null}"
+                                     class="model-option selected border-2 border-neutral-200 rounded-lg p-4 cursor-pointer flex flex-col items-center">
+                                    <span class="font-medium text-neutral-800 mb-1">标准型</span>
+                                    <span class="text-sm text-neutral-600 text-auto-wrap">默认配置</span>
+                                </div>
+                            </div>
+                        </th:block>
+                    </div>
+                    
+                    <!-- 简要描述 -->
+                    <div th:if="${product.briefDescription != null and !product.briefDescription.isEmpty()}" class="mb-8">
+                        <p class="text-neutral-600 italic text-auto-wrap" th:text="${product.briefDescription}">简要描述</p>
+                    </div>
+
+                    <!-- 服务保障 -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-3">服务保障</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-shield"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">5年质保服务</h4>
+                                    <p class="text-neutral-600 mt-1 text-auto-wrap">我们提供5年质保期，期间免费维修和保养，让您无后顾之忧。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-truck"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">全国顺丰包邮</h4>
+                                    <p class="text-neutral-600 mt-1 text-auto-wrap">所有订单均由顺丰速运配送，确保乐器安全送达并提供签收保障。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-music"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">专业调试服务</h4>
+                                    <p class="text-neutral-600 mt-1 text-auto-wrap">每支萨克斯出厂前均由专业技师进行全面调试，确保演奏性能达到最佳状态。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-comments"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">终身技术支持</h4>
+                                    <p class="text-neutral-600 mt-1 text-auto-wrap">我们的专业团队提供终身技术支持，解答您在使用过程中的任何问题。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 购买选项 -->
+                    <div class="mb-8">
+                        <div class="flex flex-wrap gap-4">
+                            <!-- 数量选择 -->
+                            <div class="flex items-center border border-neutral-300 rounded-lg">
+                                <button class="quantity-btn w-10 h-10 flex items-center justify-center text-neutral-600 hover:text-primary hover:bg-neutral-50 transition-colors text-auto-wrap" onclick="changeQuantity(-1)">
+                                    <i class="fa fa-minus"></i>
+                                </button>
+                                <input type="number" id="quantity" value="1" min="1" max="10" class="w-16 h-10 text-center border-x border-neutral-300 focus:outline-none">
+                                <button class="quantity-btn w-10 h-10 flex items-center justify-center text-neutral-600 hover:text-primary hover:bg-neutral-50 transition-colors text-auto-wrap" onclick="changeQuantity(1)">
+                                    <i class="fa fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- 购买按钮 -->
+                            <button id="add-to-cart-btn"
+                                    th:attr="data-product-id=${product.id}"
+                                    class="flex-1 sm:flex-initial px-4 py-3 bg-primary text-white font-medium rounded-lg shadow-lg hover:bg-primary/90 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 text-clamp-btn">
+                                <i class="fa fa-shopping-cart mr-2"></i> <span th:text="#{product.add_to_cart}">加入购物车</span>
+                            </button>
+                            
+                            <!-- 立即购买 -->
+                            <button id="buy-now-btn"
+                                    class="flex-1 sm:flex-initial px-4 py-3 bg-secondary text-white font-medium rounded-lg shadow-lg hover:bg-secondary/90 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:ring-offset-2 text-clamp-btn">
+                                <i class="fa fa-bolt mr-2"></i> <span th:text="#{product.buy_now}">立即购买</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 产品详情标签页 -->
+    <section class="py-12 bg-neutral-50" id="detail-tabs-section">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- 标签页导航 - 粘性定位 -->
+            <div class="border-b border-neutral-300 mb-8 sticky top-[64px] z-30 bg-neutral-50 pt-2" id="tab-nav-bar">
+                <div class="flex overflow-x-auto scrollbar-hide">
+                    <button class="tab-btn py-4 px-3 font-medium text-primary border-b-2 border-primary mr-2" data-tab="details">
+                        产品详情
+                    </button>
+                    <button class="tab-btn py-4 px-3 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="specifications">
+                        规格参数
+                    </button>
+                    <button class="tab-btn py-4 px-3 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="reviews">
+                        客户评价
+                    </button>
+                    <button class="tab-btn py-4 px-3 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="delivery">
+                        配送与售后
+                    </button>
+                    <button class="tab-btn py-4 px-3 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="related">
+                        相关推荐
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 标签页内容 -->
+            <div class="tab-content active" id="details">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <!-- 动态产品描述（支持HTML） -->
+                            <div th:if="${product.description != null and !product.description.isEmpty()}"
+                                 class="text-neutral-600 prose max-w-none text-auto-wrap"
+                                 th:utext="${product.description}">
+                                产品描述内容
+                            </div>
+                            <!-- 无描述时的默认内容 -->
+                            <div th:unless="${product.description != null and !product.description.isEmpty()}" class="text-neutral-600 text-auto-wrap">
+                                <p class="mb-4">这是一款高品质萨克斯乐器，采用精选材料，由经验丰富的工匠手工打造，确保每一个细节都达到最高标准。</p>
+                                <p class="mb-4">乐器经过专业调试，音色饱满，反应灵敏，适合各级别演奏者使用。</p>
+                            </div>
+                        </div>
+
+                        <div class="self-start sticky top-[140px]">
+                            <h4 class="font-medium text-neutral-800 mb-3">包装内容</h4>
+                            <ul class="space-y-2 text-neutral-600 text-auto-wrap">
+                                <li class="flex items-center">
+                                    <i class="fa-solid fa-circle-check text-green-500 mr-2"></i>
+                                    <span th:text="${product.name}">产品主体</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fa-solid fa-circle-check text-green-500 mr-2"></i>
+                                    豪华硬质便携箱
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fa-solid fa-circle-check text-green-500 mr-2"></i>
+                                    专业萨克斯哨片 × 3
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fa-solid fa-circle-check text-green-500 mr-2"></i>
+                                    清洁套装（清洁布、通管刷）
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fa-solid fa-circle-check text-green-500 mr-2"></i>
+                                    润滑油
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fa-solid fa-circle-check text-green-500 mr-2"></i>
+                                    说明书和保修卡
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="specifications">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <h3 class="text-xl font-semibold text-neutral-800 mb-6" th:text="#{product.spec}">规格参数</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-medium text-neutral-800 mb-4">基本参数</h4>
+                            <ul class="space-y-3 text-neutral-600 text-auto-wrap">
+                                <li th:if="${product.key != null and !product.key.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>调性</span>
+                                    <span class="font-medium" th:text="${product.key}">降E调</span>
+                                </li>
+                                <li th:if="${product.category != null and !product.category.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span th:text="#{product.filter_type}">类型</span>
+                                    <span class="font-medium" th:text="${product.category}">中音萨克斯</span>
+                                </li>
+                                <li th:if="${product.material != null and !product.material.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>材质</span>
+                                    <span class="font-medium" th:text="${product.material}">高品质黄铜</span>
+                                </li>
+                                <li th:if="${product.finish != null and !product.finish.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>表面处理</span>
+                                    <span class="font-medium" th:text="${product.finish}">镀镍/镀金可选</span>
+                                </li>
+                                <li th:if="${product.model != null and !product.model.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>型号</span>
+                                    <span class="font-medium" th:text="${product.model}">型号</span>
+                                </li>
+                                <li th:if="${product.brand != null and !product.brand.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>品牌</span>
+                                    <span class="font-medium" th:text="${product.brand}">品牌名称</span>
+                                </li>
+                                <li th:if="${product.stockQuantity > 0}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span th:text="#{product.stock}">库存</span>
+                                    <span class="font-medium" th:text="${product.stockQuantity}">0</span>
+                                </li>
+                            </ul>
+                            <!-- 无参数时的默认展示 -->
+                            <p th:if="${(product.key == null or product.key.isEmpty()) and (product.material == null or product.material.isEmpty()) and (product.finish == null or product.finish.isEmpty())}"
+                               class="text-neutral-500 text-sm">
+                                暂无详细参数，请联系客服了解更多产品信息。
+                            </p>
+                        </div>
+
+                        <div>
+                            <h4 class="font-medium text-neutral-800 mb-4" th:text="#{product.details}">产品信息</h4>
+                            <ul class="space-y-3 text-neutral-600 text-auto-wrap">
+                                <li th:if="${product.brand != null and !product.brand.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>品牌</span>
+                                    <span class="font-medium" th:text="${product.brand}">品牌</span>
+                                </li>
+                                <li th:if="${product.model != null and !product.model.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>型号</span>
+                                    <span class="font-medium" th:text="${product.model}">型号</span>
+                                </li>
+                                <li th:if="${product.category != null and !product.category.isEmpty()}" class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>类型</span>
+                                    <span class="font-medium" th:text="${product.category}">类型</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span th:text="#{product.filter_audience}">适用人群</span>
+                                    <span class="font-medium">专业演奏家/高级学习者</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>保修期限</span>
+                                    <span class="font-medium">5年有限保修</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 附加规格说明 -->
+                    <div th:if="${product.specifications != null and !product.specifications.isEmpty()}" class="mt-8">
+                        <h4 class="font-medium text-neutral-800 mb-4">更多规格说明</h4>
+                        <div class="bg-neutral-50 p-4 rounded-lg text-neutral-600 text-auto-wrap"
+                             th:utext="${product.specifications}">
+                            规格说明
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="reviews">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <div class="flex flex-wrap items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold text-neutral-800">
+                            客户评价 (<span th:text="${product.reviewCount}">0</span>)
+                        </h3>
+                        <div class="flex items-center mt-4 sm:mt-0">
+                            <div class="flex text-primary mr-2">
+                                <!-- 星1 --><i class="fa fa-star" th:if="${fullStars >= 1}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 0 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 1 and !halfStar}"></i>
+                                <!-- 星2 --><i class="fa fa-star" th:if="${fullStars >= 2}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 1 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 1 or (fullStars == 1 and !halfStar)}"></i>
+                                <!-- 星3 --><i class="fa fa-star" th:if="${fullStars >= 3}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 2 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 2 or (fullStars == 2 and !halfStar)}"></i>
+                                <!-- 星4 --><i class="fa fa-star" th:if="${fullStars >= 4}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 3 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 3 or (fullStars == 3 and !halfStar)}"></i>
+                                <!-- 星5 --><i class="fa fa-star" th:if="${fullStars >= 5}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 4 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 4 or (fullStars == 4 and !halfStar)}"></i>
+                            </div>
+                            <span class="text-neutral-800 font-medium" th:text="${product.rating}">0.0</span>
+                            <span class="mx-2 text-neutral-300">|</span>
+                            <span class="text-neutral-600 text-auto-wrap"><span th:text="${product.reviewCount}">0</span>条评价</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1">
+                            <div class="bg-neutral-50 rounded-lg p-6">
+                                <div class="flex items-center justify-center mb-4">
+                                    <div class="text-center">
+                                        <div class="text-4xl font-bold text-neutral-800" th:text="${product.rating}">0.0</div>
+                                        <div class="flex text-primary justify-center mt-1">
+                                            <!-- 星1 --><i class="fa fa-star" th:if="${fullStars >= 1}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 0 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 1 and !halfStar}"></i>
+                                            <!-- 星2 --><i class="fa fa-star" th:if="${fullStars >= 2}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 1 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 1 or (fullStars == 1 and !halfStar)}"></i>
+                                            <!-- 星3 --><i class="fa fa-star" th:if="${fullStars >= 3}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 2 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 2 or (fullStars == 2 and !halfStar)}"></i>
+                                            <!-- 星4 --><i class="fa fa-star" th:if="${fullStars >= 4}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 3 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 3 or (fullStars == 3 and !halfStar)}"></i>
+                                            <!-- 星5 --><i class="fa fa-star" th:if="${fullStars >= 5}"></i><i class="fa-regular fa-star-half-stroke" th:if="${fullStars == 4 and halfStar}"></i><i class="fa-regular fa-star" th:if="${fullStars < 4 or (fullStars == 4 and !halfStar)}"></i>
+                                        </div>
+                                        <div class="text-neutral-600 mt-1 text-auto-wrap">
+                                            基于<span th:text="${product.reviewCount}">0</span>条评价
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600 text-auto-wrap">5 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 85%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600 text-auto-wrap">85%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600 text-auto-wrap">4 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 10%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600 text-auto-wrap">10%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600 text-auto-wrap">3 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 3%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600 text-auto-wrap">3%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600 text-auto-wrap">2 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 1%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600 text-auto-wrap">1%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600 text-auto-wrap">1 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 1%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600 text-auto-wrap">1%</div>
+                                    </div>
+                                </div>
+                                
+                                <button class="mt-6 w-full py-2 px-4 bg-white border border-primary text-primary rounded-lg hover:bg-primary/5 transition-colors">
+                                    写评价
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-2">
+                            <div class="space-y-6">
+                                <div class="border-b border-neutral-200 pb-6">
+                                    <div class="flex items-center mb-3">
+                                        <img src="https://picsum.photos/id/1001/60/60" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
+                                        <div class="ml-3">
+                                            <h4 class="font-medium text-neutral-800">李明</h4>
+                                            <div class="flex text-primary mt-1">
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-auto text-sm text-neutral-500">2025年6月15日</div>
+                                    </div>
+                                    <p class="text-neutral-700">作为一名职业萨克斯演奏家，我对这款乐器的表现非常满意。音色饱满，反应灵敏，无论是演奏古典音乐还是爵士乐都得心应手。按键的触感也很舒适，长时间演奏也不会感到疲劳。唯一的小缺点可能是价格略高，但考虑到它的品质和性能，绝对是物有所值。</p>
+                                    <div class="mt-4 flex gap-2">
+                                        <img src="https://picsum.photos/id/1095/120/120" alt="用户上传的萨克斯图片" class="w-20 h-20 rounded-lg object-cover">
+                                        <img src="https://picsum.photos/id/1096/120/120" alt="用户上传的萨克斯图片" class="w-20 h-20 rounded-lg object-cover">
+                                    </div>
+                                </div>
+                                
+                                <div class="border-b border-neutral-200 pb-6">
+                                    <div class="flex items-center mb-3">
+                                        <img src="https://picsum.photos/id/1002/60/60" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
+                                        <div class="ml-3">
+                                            <h4 class="font-medium text-neutral-800">王芳</h4>
+                                            <div class="flex text-primary mt-1">
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa-regular fa-star-half-stroke"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-auto text-sm text-neutral-500">2025年5月28日</div>
+                                    </div>
+                                    <p class="text-neutral-700">这是我购买的第一支专业萨克斯，作为一名学生，它的表现超出了我的期望。音色优美，容易控制，对于我这个阶段的学习非常有帮助。客服的服务也很到位，解答了我很多关于保养和使用的问题。包装很精美，配件也很齐全。唯一的遗憾是没有附赠乐谱架，但这并不是什么大问题。</p>
+                                </div>
+                                
+                                <div class="border-b border-neutral-200 pb-6">
+                                    <div class="flex items-center mb-3">
+                                        <img src="https://picsum.photos/id/1003/60/60" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
+                                        <div class="ml-3">
+                                            <h4 class="font-medium text-neutral-800">张伟</h4>
+                                            <div class="flex text-primary mt-1">
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-auto text-sm text-neutral-500">2025年4月10日</div>
+                                    </div>
+                                    <p class="text-neutral-700">我已经使用这支萨克斯三个月了，无论是在乐队排练还是个人练习中，它都表现得非常出色。音色清晰明亮，低音区饱满有力，高音区通透纯净。按键系统设计合理，手感舒适，反应迅速。售后服务也很贴心，定期会有技术支持人员跟进使用情况。强烈推荐给所有对萨克斯有追求的朋友！</p>
+                                    <div class="mt-4 flex gap-2">
+                                        <img src="https://picsum.photos/id/1097/120/120" alt="用户上传的萨克斯图片" class="w-20 h-20 rounded-lg object-cover">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <button class="w-full py-3 border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors">
+                                        查看更多评价
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="delivery">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <h3 class="text-xl font-semibold text-neutral-800 mb-6">配送与售后</h3>
+                    
+                    <div class="space-y-8">
+                        <div>
+                            <h4 class="text-lg font-medium text-neutral-800 mb-4" th:text="#{footer.shipping_info}">配送信息</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送范围</h5>
+                                    <p class="text-neutral-600 text-auto-wrap">我们提供全国范围内的配送服务，包括港澳台地区。对于国际订单，请联系客服咨询。</p>
+                                </div>
+                                
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送时间</h5>
+                                    <p class="text-neutral-600 text-auto-wrap">大陆地区一般3-5个工作日送达，偏远地区可能需要5-7个工作日。港澳台地区一般5-8个工作日。</p>
+                                </div>
+                                
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送方式</h5>
+                                    <p class="text-neutral-600 text-auto-wrap">所有订单均由顺丰速运配送，提供全程物流跟踪服务。</p>
+                                </div>
+                                
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送费用</h5>
+                                    <p class="text-neutral-600 text-auto-wrap">全国范围内订单金额满5000元免运费，未满5000元收取80元运费。</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-medium text-neutral-800 mb-4">售后服务</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-shield"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800">5年质保服务</h5>
+                                        <p class="text-neutral-600 mt-1 text-auto-wrap">我们提供5年质保期，期间免费维修和保养。质保期内，如乐器出现非人为质量问题，我们将免费提供维修服务。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-exchange"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800">7天无理由退换</h5>
+                                        <p class="text-neutral-600 mt-1 text-auto-wrap">收到乐器后7天内，如对乐器不满意，在不影响二次销售的前提下，可申请无理由退换货。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-wrench"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800">终身维修服务</h5>
+                                        <p class="text-neutral-600 mt-1 text-auto-wrap">质保期外，我们提供终身维修服务，仅收取合理的维修成本费用。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-comments"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800" th:text="#{contact.subject_opt_support}">技术支持</h5>
+                                        <p class="text-neutral-600 mt-1 text-auto-wrap">我们的专业团队提供终身技术支持，解答您在使用过程中的任何问题。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-medium text-neutral-800 mb-4" th:text="#{contact.faq_title}">常见问题</h4>
+                            <div class="space-y-4">
+                                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                                    <button class="faq-toggle w-full px-4 py-3 text-left font-medium text-neutral-800 flex justify-between items-center hover:bg-neutral-50 transition-colors">
+                                        <span>如何保养萨克斯？</span>
+                                        <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                                    </button>
+                                    <div class="faq-content px-4 py-3 bg-neutral-50 border-t border-neutral-200 hidden">
+                                        <p class="text-neutral-600 text-auto-wrap">每次使用后，请用清洁布擦拭乐器内外，特别是按键和管体内部。定期使用通管刷清洁管体，保持乐器干燥。每月使用一次专业润滑油保养按键系统。避免乐器接触尖锐物体，防止刮伤。长时间不使用时，请将乐器放入防潮箱中保存。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                                    <button class="faq-toggle w-full px-4 py-3 text-left font-medium text-neutral-800 flex justify-between items-center hover:bg-neutral-50 transition-colors">
+                                        <span>如果乐器需要维修，应该怎么做？</span>
+                                        <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                                    </button>
+                                    <div class="faq-content px-4 py-3 bg-neutral-50 border-t border-neutral-200 hidden">
+                                        <p class="text-neutral-600 text-auto-wrap">如果您的乐器需要维修，请联系我们的客服，我们会为您提供详细的维修指引。对于质保期内的乐器，我们会提供免费的维修服务；对于质保期外的乐器，我们会收取合理的维修成本费用。我们在全国主要城市设有维修中心，也可以提供上门维修服务。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                                    <button class="faq-toggle w-full px-4 py-3 text-left font-medium text-neutral-800 flex justify-between items-center hover:bg-neutral-50 transition-colors">
+                                        <span>如何选择适合自己的萨克斯型号？</span>
+                                        <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                                    </button>
+                                    <div class="faq-content px-4 py-3 bg-neutral-50 border-t border-neutral-200 hidden">
+                                        <p class="text-neutral-600 text-auto-wrap">选择萨克斯型号主要取决于您的演奏水平、音乐风格和预算。对于初学者，我们推荐标准型萨克斯，它的价格相对较低，易于操作；对于有一定基础的学习者，可以选择演奏家型萨克斯，它的音色和性能都有一定提升；对于专业演奏家，我们推荐限量版萨克斯，它采用了最高级的材料和工艺，性能卓越。我们的客服团队可以根据您的具体情况，为您提供专业的选购建议。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="related">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <h3 class="text-xl font-semibold text-neutral-800 mb-6" th:text="#{product.detail_related}">相关推荐</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1095/400/300" alt="高级学生款降E调中音萨克斯" class="w-full h-48 object-cover">
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-primary text-white text-xs px-2 py-1 rounded">畅销</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">高级学生款降E调中音萨克斯</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa-regular fa-star"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥7,680</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥9,280</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1096/400/300" alt="专业级降B调次中音萨克斯" class="w-full h-48 object-cover">
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-secondary text-white text-xs px-2 py-1 rounded">新品</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">专业级降B调次中音萨克斯</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa-regular fa-star-half-stroke"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥15,900</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥18,600</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1097/400/300" alt="豪华版降E调中音萨克斯套装" class="w-full h-48 object-cover">
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-red-500 text-white text-xs px-2 py-1 rounded" th:text="#{home.hot_sale}">热卖</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">豪华版降E调中音萨克斯套装</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥14,500</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥17,800</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1098/400/300" alt="专业萨克斯配件套装" class="w-full h-48 object-cover">
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">专业萨克斯配件套装</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa-regular fa-star"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥1,280</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥1,580</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center opacity-0 invisible transition-all z-50 hover:bg-primary/90">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script th:src="@{/js/mobile-menu.js}"></script>
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function() {
+                const mobileMenu = document.getElementById('mobile-menu');
+                if (mobileMenu) {
+                    mobileMenu.classList.toggle('hidden');
+                }
+            });
+        }
+        
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            const backToTop = document.getElementById('back-to-top');
+
+            if (window.scrollY > 100) {
+                if (navbar) {
+                    navbar.classList.add('shadow-md');
+                    navbar.classList.remove('bg-white/90');
+                    navbar.classList.add('bg-white');
+                }
+                if (backToTop) {
+                    backToTop.classList.remove('opacity-0', 'invisible');
+                    backToTop.classList.add('opacity-100', 'visible');
+                }
+            } else {
+                if (navbar) {
+                    navbar.classList.remove('shadow-md');
+                    navbar.classList.add('bg-white/90');
+                    navbar.classList.remove('bg-white');
+                }
+                if (backToTop) {
+                    backToTop.classList.add('opacity-0', 'invisible');
+                    backToTop.classList.remove('opacity-100', 'visible');
+                }
+            }
+        });
+
+        // 返回顶部功能
+        const backToTopBtn = document.getElementById('back-to-top');
+        if (backToTopBtn) {
+            backToTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        // 数量选择功能
+        function changeQuantity(change) {
+            const input = document.getElementById('quantity');
+            let currentValue = parseInt(input.value);
+            let newValue = currentValue + change;
+            
+            if (newValue < 1) {
+                newValue = 1;
+            } else if (newValue > 10) {
+                newValue = 10;
+            }
+            
+            input.value = newValue;
+        }
+        
+        // 标签页切换功能
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // 移除所有标签页的active类
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('text-primary', 'border-primary');
+                    btn.classList.add('text-neutral-500', 'border-transparent');
+                });
+                
+                // 给当前点击的标签页添加active类
+                this.classList.remove('text-neutral-500', 'border-transparent');
+                this.classList.add('text-primary', 'border-primary');
+                
+                // 隐藏所有内容
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // 显示对应内容
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // ===== 图片轮播 =====
+        (function initCarousel() {
+            var track = document.getElementById('carousel-track');
+            var dots = document.getElementById('carousel-dots');
+            var prev = document.getElementById('carousel-prev');
+            var next = document.getElementById('carousel-next');
+            if (!track) return;
+
+            var slides = track.querySelectorAll('.flex-shrink-0');
+            var total = slides.length;
+            var current = 0;
+            var startX = 0, isDragging = false;
+
+            if (total <= 1) {
+                if (prev) prev.style.display = 'none';
+                if (next) next.style.display = 'none';
+                return;
+            }
+
+            // 创建圆点
+            for (var i = 0; i < total; i++) {
+                var dot = document.createElement('span');
+                dot.className = 'w-2 h-2 rounded-full transition-colors cursor-pointer ' + (i === 0 ? 'bg-primary' : 'bg-neutral-300');
+                dot.setAttribute('data-index', i);
+                dot.addEventListener('click', function() { goTo(parseInt(this.getAttribute('data-index'))); });
+                dots.appendChild(dot);
+            }
+
+            function goTo(index) {
+                current = Math.max(0, Math.min(index, total - 1));
+                track.style.transform = 'translateX(-' + (current * 100) + '%)';
+                dots.querySelectorAll('span').forEach(function(d, i) {
+                    d.className = 'w-2 h-2 rounded-full transition-colors cursor-pointer ' + (i === current ? 'bg-primary' : 'bg-neutral-300');
+                });
+            }
+
+            prev.addEventListener('click', function(e) { e.stopPropagation(); goTo(current - 1); });
+            next.addEventListener('click', function(e) { e.stopPropagation(); goTo(current + 1); });
+
+            // 触摸滑动
+            track.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; isDragging = true; });
+            track.addEventListener('touchmove', function(e) { if (isDragging) e.preventDefault(); });
+            track.addEventListener('touchend', function(e) {
+                if (!isDragging) return; isDragging = false;
+                var diff = startX - e.changedTouches[0].clientX;
+                if (Math.abs(diff) > 40) goTo(current + (diff > 0 ? 1 : -1));
+            });
+
+            // 鼠标拖拽
+            track.addEventListener('mousedown', function(e) { startX = e.clientX; isDragging = true; e.preventDefault(); });
+            track.addEventListener('mouseup', function(e) {
+                if (!isDragging) return; isDragging = false;
+                var diff = startX - e.clientX;
+                if (Math.abs(diff) > 40) goTo(current + (diff > 0 ? 1 : -1));
+            });
+            track.addEventListener('mouseleave', function() { isDragging = false; });
+        })();
+        
+        // 型号选择功能 (卡片网格)
+        document.querySelectorAll('.model-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.model-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                    opt.classList.remove('border-primary', 'bg-primary/5');
+                    opt.classList.add('border-neutral-200');
+                });
+
+                this.classList.add('selected');
+                this.classList.remove('border-neutral-200');
+                this.classList.add('border-primary', 'bg-primary/5');
+
+                // 联动更新价格、图片、库存
+                if (typeof onSpecSelected === 'function') {
+                    onSpecSelected(this);
+                } else {
+                    // 内联降级处理（网格卡片场景，onSpecSelected可能未定义）
+                    var price = this.getAttribute('data-price');
+                    var stock = this.getAttribute('data-stock');
+                    var image = this.getAttribute('data-image');
+                    var priceDisplay = document.getElementById('main-price-display');
+                    var rangeHint = document.getElementById('price-range-hint');
+                    var stockInfo = document.getElementById('main-stock-info');
+                    var stockCount = document.getElementById('main-stock-count');
+                    if (priceDisplay) priceDisplay.textContent = '¥' + price;
+                    if (rangeHint) rangeHint.classList.add('hidden');
+                    if (stockInfo) stockInfo.classList.remove('hidden');
+                    if (stockCount) stockCount.textContent = stock;
+                    var badge1 = document.getElementById('stock-status-badge');
+                    if (badge1) {
+                        var s = parseInt(stock) || 0;
+                        badge1.innerHTML = s > 0 ? '<span class=\"text-green-600\"><i class=\"fa-solid fa-circle-check\"></i> 有货</span>' : '<span class=\"text-red-500\"><i class=\"fa-solid fa-circle-xmark\"></i> 缺货</span>';
+                    }
+                    if (image && image.trim()) {
+                        var trk = document.getElementById('carousel-track');
+                        if (trk) {
+                            var sEl = trk.querySelector('[data-sku=\"true\"]');
+                            if (!sEl) {
+                                sEl = document.createElement('div');
+                                sEl.className = 'w-full flex-shrink-0';
+                                sEl.setAttribute('data-sku', 'true');
+                                sEl.innerHTML = '<img class=\"w-full h-[320px] sm:h-[400px] object-cover\" src=\"' + image + '\">';
+                                trk.insertBefore(sEl, trk.firstChild);
+                            } else {
+                                sEl.querySelector('img').src = image;
+                            }
+                            trk.style.transform = 'translateX(0%)';
+                        }
+                    } else {
+                        var trk2 = document.getElementById('carousel-track');
+                        if (trk2) {
+                            var sOld = trk2.querySelector('[data-sku=\"true\"]');
+                            if (sOld) sOld.remove();
+                            trk2.style.transform = 'translateX(0%)';
+                        }
+                    }
+                }
+            });
+        });
+
+        // 多规格自定义下拉选择器
+        var specDropdownBtn = document.getElementById('spec-dropdown-btn');
+        var specDropdownPanel = document.getElementById('spec-dropdown-panel');
+        var specDropdownWrapper = document.getElementById('spec-dropdown-wrapper');
+        var specBtnName = document.getElementById('spec-btn-name');
+        var specBtnPrice = document.getElementById('spec-btn-price');
+        var specBtnArrow = document.getElementById('spec-btn-arrow');
+
+        // SKU选择联动：更新页面价格、图片、库存
+        function onSpecSelected(item) {
+            var name = item.getAttribute('data-name');
+            var price = item.getAttribute('data-price');
+            var stock = item.getAttribute('data-stock');
+            var image = item.getAttribute('data-image');
+
+            // 更新价格
+            var priceDisplay = document.getElementById('main-price-display');
+            if (priceDisplay) priceDisplay.textContent = '¥' + price;
+
+            // 更新库存
+            var stockInfo = document.getElementById('main-stock-info');
+            var stockCount = document.getElementById('main-stock-count');
+            var preorderInfo = document.getElementById('main-preorder-info');
+            var rangeHint = document.getElementById('price-range-hint');
+            if (stockInfo) stockInfo.classList.remove('hidden');
+            if (rangeHint) rangeHint.classList.add('hidden');
+            if (stockCount) stockCount.textContent = stock;
+            // 更新有货/缺货状态徽章
+            var badge2 = document.getElementById('stock-status-badge');
+            if (badge2) {
+                var skuStock = parseInt(stock) || 0;
+                badge2.innerHTML = skuStock > 0
+                    ? '<span class=\"text-green-600\"><i class=\"fa-solid fa-circle-check\"></i> 有货</span>'
+                    : '<span class=\"text-red-500\"><i class=\"fa-solid fa-circle-xmark\"></i> 缺货</span>';
+            }
+
+            // 更新主图（SKU有图片则切换首张，无图恢复默认）
+            var track = document.getElementById('carousel-track');
+            if (!track) return;
+            var skuSlide = track.querySelector('[data-sku=\"true\"]');
+            if (image && image.trim() !== '') {
+                if (!skuSlide) {
+                    skuSlide = document.createElement('div');
+                    skuSlide.className = 'w-full flex-shrink-0';
+                    skuSlide.setAttribute('data-sku', 'true');
+                    var img = document.createElement('img');
+                    img.className = 'w-full h-[320px] sm:h-[400px] object-cover';
+                    img.alt = name;
+                    skuSlide.appendChild(img);
+                    track.insertBefore(skuSlide, track.firstChild);
+                }
+                skuSlide.querySelector('img').src = image;
+                track.style.transform = 'translateX(0%)';
+                // 重置圆点
+                var dots = document.querySelectorAll('#carousel-dots span');
+                dots.forEach(function(d) { d.className = 'w-2 h-2 rounded-full transition-colors cursor-pointer bg-neutral-300'; });
+                if (dots.length > 0) dots[0].className = 'w-2 h-2 rounded-full transition-colors cursor-pointer bg-primary';
+            } else {
+                if (skuSlide) skuSlide.remove();
+                track.style.transform = 'translateX(0%)';
+            }
+        }
+
+        if (specDropdownBtn && specDropdownPanel) {
+            specDropdownBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var isOpen = !specDropdownPanel.classList.contains('hidden');
+                specDropdownPanel.classList.toggle('hidden');
+                if (specBtnArrow) {
+                    specBtnArrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (specDropdownWrapper && !specDropdownWrapper.contains(e.target)) {
+                    specDropdownPanel.classList.add('hidden');
+                    if (specBtnArrow) specBtnArrow.style.transform = 'rotate(0deg)';
+                }
+            });
+
+            specDropdownPanel.querySelectorAll('.spec-option-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    var name = this.getAttribute('data-name');
+                    var price = this.getAttribute('data-price');
+
+                    if (specBtnName) specBtnName.textContent = name;
+                    if (specBtnPrice) specBtnPrice.textContent = '¥' + price;
+
+                    specDropdownPanel.querySelectorAll('.spec-option-item').forEach(function(opt) {
+                        opt.classList.remove('bg-primary/5', 'border-l-2', 'border-l-primary');
+                        var circle = opt.querySelector('.w-5.h-5');
+                        if (circle) {
+                            circle.className = 'w-5 h-5 rounded-full border-2 border-neutral-200 flex-shrink-0';
+                            circle.innerHTML = '';
+                        }
+                    });
+                    this.classList.add('bg-primary/5', 'border-l-2', 'border-l-primary');
+                    var circle = this.querySelector('.w-5.h-5');
+                    if (circle) {
+                        circle.className = 'w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0';
+                        circle.innerHTML = '<i class=\"fa fa-check text-white text-xs\"></i>';
+                    }
+
+                    specDropdownPanel.classList.add('hidden');
+                    if (specBtnArrow) specBtnArrow.style.transform = 'rotate(0deg)';
+
+                    // 联动更新价格和图片
+                    onSpecSelected(this);
+                });
+            });
+        }
+
+        // FAQ折叠功能
+        document.querySelectorAll('.faq-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const icon = this.querySelector('i');
+                
+                // 切换内容显示/隐藏
+                content.classList.toggle('hidden');
+                
+                // 旋转图标
+                if (content.classList.contains('hidden')) {
+                    icon.style.transform = 'rotate(0deg)';
+                } else {
+                    icon.style.transform = 'rotate(180deg)';
+                }
+            });
+        });
+        
+        // 图片加载完成后移除加载状态
+        document.querySelectorAll('img').forEach(img => {
+            img.addEventListener('load', function() {
+                this.classList.remove('img-loading');
+            });
+        });
+
+        // ========== 立即购买 ==========
+        var buyNowBtn = document.getElementById('buy-now-btn');
+        if (buyNowBtn) {
+            buyNowBtn.addEventListener('click', function() {
+                var productId = parseInt(document.getElementById('add-to-cart-btn').getAttribute('data-product-id')) || 0;
+                var quantity = parseInt(document.getElementById('quantity').value) || 1;
+                var specValue = '';
+                var specDropdown = document.getElementById('spec-dropdown-panel');
+                if (specDropdown) {
+                    var sel = specDropdown.querySelector('.spec-option-item.bg-primary\\/5');
+                    if (sel) specValue = sel.getAttribute('data-name');
+                } else {
+                    var sc = document.querySelector('.model-option.selected');
+                    if (sc) specValue = sc.getAttribute('data-name');
+                }
+                // 有规格未选
+                if ((document.getElementById('spec-dropdown-panel') || document.querySelector('.model-option[data-spec-index]')) && !specValue) {
+                    showToast('请先选择产品型号', 'error');
+                    return;
+                }
+                window.location.href = '/checkout/direct?productId=' + productId + '&quantity=' + quantity + '&specValue=' + encodeURIComponent(specValue);
+            });
+        }
+
+        // ========== 购物车功能 ==========
+        var addToCartBtn = document.getElementById('add-to-cart-btn');
+        if (addToCartBtn) {
+            addToCartBtn.addEventListener('click', function() {
+                var productId = parseInt(this.getAttribute('data-product-id')) || 0;
+                var quantity = parseInt(document.getElementById('quantity').value) || 1;
+
+                // 获取当前选中的规格值
+                var specValue = '';
+                var specDropdown = document.getElementById('spec-dropdown-panel');
+                if (specDropdown) {
+                    // 下拉模式：取高亮选项
+                    var selected = specDropdown.querySelector('.spec-option-item.bg-primary\\/5');
+                    if (selected) specValue = selected.getAttribute('data-name');
+                } else {
+                    // 网格模式：取selected卡片
+                    var selectedCard = document.querySelector('.model-option.selected');
+                    if (selectedCard) specValue = selectedCard.getAttribute('data-name');
+                }
+                // 无规格数据时，取默认卡片
+                if (!specValue) {
+                    var modelCard = document.querySelector('.model-option.selected span.font-medium');
+                    if (modelCard) specValue = modelCard.textContent.trim();
+                }
+
+                // 有规格数据但未选择SKU → 提示
+                var hasSpecDropdown = document.getElementById('spec-dropdown-panel');
+                var hasSpecGrid = document.querySelector('.model-option[data-spec-index]');
+                if ((hasSpecDropdown || hasSpecGrid) && !specValue) {
+                    showToast('请先选择产品型号', 'error');
+                    return;
+                }
+
+                var btn = this;
+                var origHTML = btn.innerHTML;
+                btn.innerHTML = '<i class=\"fa fa-spinner fa-spin mr-2\"></i> 添加中...';
+                btn.disabled = true;
+
+                fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        productId: productId,
+                        quantity: quantity,
+                        specValue: specValue
+                    })
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    btn.innerHTML = origHTML;
+                    btn.disabled = false;
+                    if (data.success) {
+                        // 显示成功提示
+                        showToast('已加入购物车', 'success');
+                        // 更新header购物车badge
+                        updateCartBadge(data.cartCount);
+                    } else {
+                        showToast(data.message || '添加失败', 'error');
+                    }
+                })
+                .catch(function() {
+                    btn.innerHTML = origHTML;
+                    btn.disabled = false;
+                    showToast('网络错误，请重试', 'error');
+                });
+            });
+        }
+
+        function showToast(msg, type) {
+            var toast = document.createElement('div');
+            toast.className = 'fixed top-6 right-6 z-[9999] px-6 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all duration-300 transform translate-x-0 ' +
+                (type === 'success' ? 'bg-green-600' : 'bg-red-500');
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(function() { document.body.removeChild(toast); }, 300);
+            }, 2000);
+        }
+
+        function updateCartBadge(count) {
+            if (typeof refreshCartUI === 'function') refreshCartUI();
+        }
+    </script>
+</body>
+</html>

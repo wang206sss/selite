@@ -1,0 +1,319 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>特色产品管理 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+    
+    <script>
+        // 提前定义错误回退，确保 <img onerror> 能调用到（不依赖 DOMContentLoaded）
+        window.__fpImgErr = function(img){
+            try {
+                setTimeout(function(){
+                    // 先 mainImages
+                    var rawMain = img.getAttribute('data-main-images');
+                    if (rawMain) {
+                        try {
+                            var arrMain = JSON.parse(rawMain);
+                            if (Array.isArray(arrMain) && arrMain.length > 0 && typeof arrMain[0] === 'string' && arrMain[0].length > 0) {
+                                img.onerror = null;
+                                img.src = arrMain[0];
+                                var fb = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                                if (fb) fb.style.display = 'none';
+                                return;
+                            }
+                        } catch(e){}
+                    }
+                    // 再 imageUrl(JSON 数组)
+                    var rawUrl = img.getAttribute('data-image-url');
+                    if (rawUrl && rawUrl.startsWith('[')) {
+                        try {
+                            var arrUrl = JSON.parse(rawUrl);
+                            if (Array.isArray(arrUrl) && arrUrl.length > 0 && typeof arrUrl[0] === 'string' && arrUrl[0].length > 0) {
+                                img.onerror = null;
+                                img.src = arrUrl[0];
+                                var fb2 = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                                if (fb2) fb2.style.display = 'none';
+                                return;
+                            }
+                        } catch(e){}
+                    }
+                    // 占位
+                    var fallback = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                    if (fallback) fallback.style.display = 'flex';
+                }, 0);
+            } catch(e){}
+        };
+    </script>
+    <style>
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        /* 1:1 方形容器 */
+        .square {
+            position: relative;
+            width: 100%;
+            padding-top: 100%; /* 高度=宽度，保持1:1 */
+        }
+        .square .product-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .featured-badge {
+            background-color: #ffc107;
+            color: #333;
+        }
+    </style>
+</head>
+<body class="font-inter bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- 主内容区 -->
+    <div class="main-content p-8">
+        <!-- 顶部导航 -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">特色产品管理</h1>
+                <p class="text-gray-600">这些产品会在网站首页的特色产品区域展示</p>
+            </div>
+            <a href="/admin/products" class="bg-gradient-to-r from-primary to-primary/90 text-white px-3 py-3 rounded-xl hover:from-primary/90 hover:to-primary transition-all duration-300 transform hover:scale-105 shadow-lg">
+                <i class="fa fa-arrow-left mr-2"></i>
+                返回产品列表
+            </a>
+        </div>
+
+        <!-- 特色产品列表 -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 card-hover">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">特色产品列表</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" th:if="${not #lists.isEmpty(featuredProducts)}">
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover" th:each="product : ${featuredProducts}">
+                    <div class="relative square">
+                        <!-- 1) 绝对/内联地址直接使用 -->
+                        <img th:if="${product.imageUrl != null and (#strings.startsWith(product.imageUrl, 'http') or #strings.startsWith(product.imageUrl, 'data:'))}"
+                             th:src="${product.imageUrl}"
+                             th:attrappend="data-main-images=${product.mainImages},data-image-url=${product.imageUrl}"
+                             class="w-full product-image" alt="产品图片" onerror="window.__fpImgErr && __fpImgErr(this)">
+
+                        <!-- 2) 静态文件名路径（排除 JSON 数组情况） -->
+                        <img th:if="${product.imageUrl != null and !(#strings.startsWith(product.imageUrl, 'http') or #strings.startsWith(product.imageUrl, 'data:') or #strings.startsWith(product.imageUrl, '['))}"
+                             th:src="@{/product-images/{filename}(filename=${product.imageUrl})}"
+                             th:attrappend="data-main-images=${product.mainImages},data-image-url=${product.imageUrl}"
+                             class="w-full product-image" alt="产品图片" onerror="window.__fpImgErr && __fpImgErr(this)">
+
+                        <!-- 3) imageUrl 为 JSON 数组时解析首图 -->
+                        <img th:if="${product.imageUrl != null and #strings.startsWith(product.imageUrl, '[')}"
+                             src=""
+                             class="w-full product-image js-imageurl-json"
+                             th:attr="data-image-url=${product.imageUrl}"
+                             alt="产品图片">
+
+                        <!-- 4) 无 imageUrl，尝试从 mainImages(JSON) 回填第一张 -->
+                        <img th:if="${product.imageUrl == null}"
+                             src=""
+                             class="w-full product-image js-main-image"
+                             th:attr="data-main-images=${product.mainImages}"
+                             alt="产品图片">
+
+                        <!-- 5) 回退占位 -->
+                        <div class="absolute inset-0 flex items-center justify-center text-gray-300"
+                             data-fallback style="display:none;">
+                            <i class="fa fa-image text-5xl"></i>
+                        </div>
+
+                        <span class="absolute top-3 right-3 px-2 py-1 bg-yellow-400 text-gray-800 rounded-full text-xs font-semibold" th:if="${product.featured}">已推荐</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2" th:text="${product.name}"></h3>
+                        <p class="text-sm text-gray-500 mb-2" th:text="${product.model}"></p>
+                        <p class="text-xl font-bold text-primary mb-3" th:text="${'¥' + product.price}"></p>
+                        <p class="text-sm text-gray-600 mb-4" th:if="${product.briefDescription != null and !#strings.isEmpty(product.briefDescription)}" th:text="${product.briefDescription}" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"></p>
+                        <p class="text-sm text-gray-600 mb-4" th:unless="${product.briefDescription != null and !#strings.isEmpty(product.briefDescription)}" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">&nbsp;</p>
+                        <div class="flex justify-between items-center">
+                            <a th:href="@{/admin/products/{id}/edit(id=${product.id})}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fa-solid fa-pencil mr-1"></i> 编辑
+                            </a>
+                            <button class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors toggle-featured" th:data-id="${product.id}" th:data-featured="${product.featured}">
+                                <i class="fa fa-star mr-1"></i> 取消推荐
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg" th:if="${#lists.isEmpty(featuredProducts)}">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fa-solid fa-circle-info text-blue-500"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            暂无特色产品，请从<a href="/admin/products" class="text-blue-600 font-medium hover:underline">产品列表</a>中选择产品设置为特色产品。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // 切换特色状态按钮点击事件
+            $('.toggle-featured').click(function() {
+                var productId = $(this).data('id');
+                var isFeatured = $(this).data('featured');
+                var button = $(this);
+                var card = button.closest('.card');
+                var badge = card.find('.featured-badge');
+
+                // 发送请求更新特色状态
+                $.ajax({
+                    url: '/admin/products/' + productId + '/featured',
+                    type: 'POST',
+                    data: { featured: !isFeatured },
+                    success: function() {
+                        // 更新按钮文本和数据
+                        button.data('featured', !isFeatured);
+                        button.text(isFeatured ? '设为推荐' : '取消推荐');
+                        button.toggleClass('btn-outline-warning btn-outline-success');
+
+                        // 更新标签
+                        if (isFeatured) {
+                            badge.remove();
+                            // 如果是取消推荐，则从列表中移除该产品
+                            card.fadeOut(function() {
+                                card.remove();
+                                // 检查是否还有产品，如果没有则显示提示信息
+                                if ($('.product-card').length === 0) {
+                                    $('.alert-info').show();
+                                }
+                            });
+                        } else {
+                            if (badge.length === 0) {
+                                card.find('.card-body').prepend('<span class="badge featured-badge">已推荐</span>');
+                            }
+                        }
+                    },
+                    error: function() {
+                        alert('操作失败，请重试');
+                    }
+                });
+            });
+
+            // 错误回退处理函数（尽早挂到 window 保证内联 onerror 可用）
+            window.__fpImgErr = function(img){
+                try {
+                    // 延迟一帧，避免同一 error 循环
+                    setTimeout(function(){
+                        // 先 mainImages
+                        var rawMain = img.getAttribute('data-main-images');
+                        if (rawMain) {
+                            try {
+                                var arrMain = JSON.parse(rawMain);
+                                if (Array.isArray(arrMain) && arrMain.length > 0 && typeof arrMain[0] === 'string' && arrMain[0].length > 0) {
+                                    img.onerror = null; // 防止再次触发
+                                    img.src = arrMain[0];
+                                    var fb = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                                    if (fb) fb.style.display = 'none';
+                                    return;
+                                }
+                            } catch(e){}
+                        }
+                        // 再 imageUrl(JSON 数组)
+                        var rawUrl = img.getAttribute('data-image-url');
+                        if (rawUrl && rawUrl.startsWith('[')) {
+                            try {
+                                var arrUrl = JSON.parse(rawUrl);
+                                if (Array.isArray(arrUrl) && arrUrl.length > 0 && typeof arrUrl[0] === 'string' && arrUrl[0].length > 0) {
+                                    img.onerror = null;
+                                    img.src = arrUrl[0];
+                                    var fb2 = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                                    if (fb2) fb2.style.display = 'none';
+                                    return;
+                                }
+                            } catch(e){}
+                        }
+                        // 占位
+                        var fallback = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                        if (fallback) fallback.style.display = 'flex';
+                    }, 0);
+                } catch(e){}
+            };
+
+            // 回填 imageUrl 为 JSON 数组的首图
+            document.querySelectorAll('img.js-imageurl-json').forEach(function(img){
+                try {
+                    var raw = img.getAttribute('data-image-url');
+                    if (!raw) return;
+                    var arr = JSON.parse(raw);
+                    if (Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'string' && arr[0].length > 0) {
+                        img.src = arr[0];
+                        var fallback = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                        if (fallback) fallback.style.display = 'none';
+                    }
+                } catch (e) {}
+            });
+
+            // 回填 mainImages 的首图（当 imageUrl 为空时）
+            document.querySelectorAll('img.js-main-image').forEach(function(img){
+                try {
+                    var raw = img.getAttribute('data-main-images');
+                    if (!raw) return;
+                    var arr = JSON.parse(raw);
+                    if (Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'string' && arr[0].length > 0) {
+                        img.src = arr[0];
+                        var fallback = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                        if (fallback) fallback.style.display = 'none';
+                    }
+                } catch (e) {}
+            });
+
+            // 错误回退：当图片 404 时，尝试 mainImages / imageUrl JSON / 占位
+            document.querySelectorAll('img.product-image').forEach(function(img){
+                img.addEventListener('error', function(){
+                    try {
+                        // 先尝试从 mainImages 取第一张
+                        var rawMain = img.getAttribute('data-main-images');
+                        if (rawMain) {
+                            var arrMain = JSON.parse(rawMain);
+                            if (Array.isArray(arrMain) && arrMain.length > 0 && typeof arrMain[0] === 'string' && arrMain[0].length > 0) {
+                                img.src = arrMain[0];
+                                return;
+                            }
+                        }
+                        // 再尝试 imageUrl 作为 JSON 数组
+                        var rawImgUrl = img.getAttribute('data-image-url');
+                        if (rawImgUrl && rawImgUrl.startsWith('[')) {
+                            var arrUrl = JSON.parse(rawImgUrl);
+                            if (Array.isArray(arrUrl) && arrUrl.length > 0 && typeof arrUrl[0] === 'string' && arrUrl[0].length > 0) {
+                                img.src = arrUrl[0];
+                                return;
+                            }
+                        }
+                    } catch (e) {}
+                    // 显示占位
+                    var fallback = img.parentElement && img.parentElement.querySelector('[data-fallback]');
+                    if (fallback) fallback.style.display = 'flex';
+                }, { once: true });
+            });
+        });
+    </script>
+</body>
+</html>

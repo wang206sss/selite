@@ -1,0 +1,267 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>新闻管理 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+    <style>
+        .tab-btn { transition: all 0.2s; cursor: pointer; }
+        .tab-btn.active { color: #D4AF37; border-bottom: 3px solid #D4AF37; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-neutral-100">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content p-8">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">新闻管理</h1>
+            <a href="/admin/news/new" class="bg-primary text-white px-5 py-2.5 rounded-lg hover:bg-primary/90 shadow"><i class="fa fa-plus mr-2"></i>发布新闻</a>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-t-2xl border-b">
+            <button class="tab-btn active px-3 py-4 font-medium" data-tab="tab1"><i class="fa fa-newspaper-o mr-2"></i>文章管理</button>
+            <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab2"><i class="fa fa-comments mr-2"></i>评论管理</button>
+            <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab3"><i class="fa fa-folder-o mr-2"></i>分类管理</button>
+            <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab4"><i class="fa fa-star mr-2"></i>推荐新闻</button>
+            <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab5"><i class="fa fa-fire mr-2"></i>热门排行</button>
+        </div>
+
+        <!-- Tab 1: Articles -->
+        <div id="tab1" class="tab-panel active bg-white rounded-b-2xl shadow-lg p-6">
+            <div class="flex flex-wrap gap-4 mb-6">
+                <select id="statusFilter" class="px-4 py-2.5 border rounded-lg" onchange="filterNews()">
+                    <option value="">全部状态</option>
+                    <option value="true">已发布</option>
+                    <option value="false">草稿</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="搜索标题..." class="flex-1 px-4 py-2.5 border rounded-lg" onkeypress="if(event.key==='Enter')filterNews()">
+                <button onclick="filterNews()" class="bg-blue-500 text-white px-3 py-2.5 rounded-lg"><i class="fa fa-search mr-2"></i>搜索</button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="bg-blue-50 rounded-xl p-4 border-l-4 border-blue-500"><p class="text-sm text-gray-600">总文章</p><p class="text-2xl font-bold" th:text="${totalElements}">0</p></div>
+                <div class="bg-green-50 rounded-xl p-4 border-l-4 border-green-500"><p class="text-sm text-gray-600">已发布</p><p class="text-2xl font-bold" th:text="${publishedCount}">0</p></div>
+                <div class="bg-yellow-50 rounded-xl p-4 border-l-4 border-yellow-500"><p class="text-sm text-gray-600">草稿</p><p class="text-2xl font-bold" th:text="${draftCount}">0</p></div>
+                <div class="bg-purple-50 rounded-xl p-4 border-l-4 border-purple-500"><p class="text-sm text-gray-600">分类</p><p class="text-2xl font-bold" th:text="${newsCategories != null ? newsCategories.size() : 0}">0</p></div>
+            </div>
+
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-4 py-3">标题</th><th class="px-4 py-3">分类</th><th class="px-4 py-3">作者</th><th class="px-4 py-3">浏览</th><th class="px-4 py-3">状态</th><th class="px-4 py-3">操作</th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="news : ${newsList}" class="border-t hover:bg-gray-50">
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-sm" th:text="${news.title}">标题</div>
+                            <div class="text-xs text-gray-400" th:text="${#temporals.format(news.publishDate, 'yyyy-MM-dd')}">日期</div>
+                        </td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs" th:text="${news.category}">分类</span></td>
+                        <td class="px-4 py-3 text-sm" th:text="${news.author}">-</td>
+                        <td class="px-4 py-3 text-sm" th:text="${news.viewCount}">0</td>
+                        <td class="px-4 py-3">
+                            <span th:if="${news.published}" class="text-green-600 text-xs">已发布</span>
+                            <span th:unless="${news.published}" class="text-yellow-600 text-xs">草稿</span>
+                            <span th:if="${news.featured}" class="text-orange-500 text-xs ml-1">★</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a th:href="@{'/admin/news/' + ${news.id} + '/edit'}" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a href="#" th:if="${!news.published}" th:attr="onclick=|doPublish(${news.id})|" class="text-green-600 mr-2"><i class="fa fa-check"></i></a>
+                            <a href="#" th:if="${news.published}" th:attr="onclick=|doUnpublish(${news.id})|" class="text-yellow-600 mr-2"><i class="fa fa-pause"></i></a>
+                            <a href="#" th:attr="onclick=|doDelete(${news.id})|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table></div>
+            <div th:if="${#lists.isEmpty(newsList)}" class="text-center py-16 text-gray-400"><i class="fa fa-inbox text-4xl block mb-2"></i>暂无文章</div>
+
+            <div th:if="${totalPages > 1}" class="flex justify-center mt-6 gap-1">
+                <a th:if="${currentPage > 0}" th:href="@{/admin/news-management(page=${currentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
+                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                    <a th:href="@{/admin/news-management(page=${i})}" th:text="${i + 1}"
+                       th:classappend="${i == currentPage} ? 'bg-primary text-white' : ''"
+                       class="px-3 py-1 border rounded"></a>
+                </th:block>
+                <a th:if="${currentPage < totalPages - 1}" th:href="@{/admin/news-management(page=${currentPage + 1})}" class="px-3 py-1 border rounded">›</a>
+            </div>
+        </div>
+
+        <!-- Tab 2: Comments -->
+        <div id="tab2" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="bg-yellow-50 rounded-xl p-4 text-center"><p class="text-2xl font-bold text-yellow-700" th:text="${pendingCommentCount}">0</p><p class="text-sm text-yellow-600">待审核</p></div>
+                <div class="bg-green-50 rounded-xl p-4 text-center"><p class="text-2xl font-bold text-green-700" th:text="${publishedCommentCount}">0</p><p class="text-sm text-green-600">已发布</p></div>
+                <div class="bg-red-50 rounded-xl p-4 text-center"><p class="text-2xl font-bold text-red-700" th:text="${rejectedCommentCount}">0</p><p class="text-sm text-red-600">已拒绝</p></div>
+            </div>
+
+            <div class="space-y-3">
+                <div th:each="comment : ${comments}" class="border rounded-xl p-4">
+                    <div class="flex justify-between">
+                        <div>
+                            <strong class="text-sm" th:text="${comment.author}">作者</strong>
+                            <span class="text-xs text-gray-400 ml-2" th:text="${comment.email}">email</span>
+                            <span class="px-2 py-0.5 rounded-full text-xs ml-2"
+                                  th:classappend="${comment.status == 'PUBLISHED' ? 'bg-green-100 text-green-700' : (comment.status == 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}"
+                                  th:text="${comment.status == 'PUBLISHED' ? '已发布' : (comment.status == 'REJECTED' ? '已拒绝' : '待审核')}"></span>
+                        </div>
+                        <div class="flex gap-1">
+                            <a href="#" th:if="${comment.status != 'PUBLISHED'}" th:attr="onclick=|doApproveComment(${comment.id})|" class="text-green-600 p-1"><i class="fa fa-check"></i></a>
+                            <a href="#" th:if="${comment.status != 'REJECTED'}" th:attr="onclick=|doRejectComment(${comment.id})|" class="text-yellow-600 p-1"><i class="fa fa-ban"></i></a>
+                            <a href="#" th:attr="onclick=|doDeleteComment(${comment.id})|" class="text-red-600 p-1"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-700 mt-2" th:text="${comment.content}">内容</p>
+                    <p class="text-xs text-gray-400 mt-1" th:text="${#temporals.format(comment.createTime, 'yyyy-MM-dd HH:mm')}">时间</p>
+                </div>
+                <div th:if="${#lists.isEmpty(comments)}" class="text-center py-16 text-gray-400"><i class="fa fa-comments-o text-4xl block mb-2"></i>暂无评论</div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Categories -->
+        <div id="tab3" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+            <div class="flex flex-col gap-3 mb-6 max-w-2xl">
+                <div class="flex gap-3">
+                    <input type="text" id="newCatName" placeholder="分类名称..." class="flex-1 px-4 py-2.5 border rounded-lg">
+                    <input type="text" id="newCatDesc" placeholder="分类描述（选填）..." class="flex-1 px-4 py-2.5 border rounded-lg">
+                    <button onclick="addCategory()" class="bg-primary text-white px-3 py-2.5 rounded-lg hover:bg-primary/90 whitespace-nowrap"><i class="fa fa-plus mr-2"></i>添加</button>
+                </div>
+            </div>
+            <div class="space-y-2 max-w-2xl">
+                <div th:each="entity : ${newsCategoryEntities}" class="flex justify-between bg-gray-50 rounded-lg px-4 py-3 items-start">
+                    <div>
+                        <span class="font-medium" th:text="${entity.name}">分类名</span>
+                        <p th:if="${entity.description != null and !entity.description.isEmpty()}" class="text-xs text-gray-400 mt-0.5" th:text="${entity.description}">描述</p>
+                    </div>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <a href="#" th:attr="onclick=|editCategory('${entity.name}','${entity.description != null ? entity.description : ''}')|" class="text-blue-600 p-1"><i class="fa fa-edit"></i></a>
+                        <a href="#" th:attr="onclick=|deleteCategory('${entity.name}')|" class="text-red-600 p-1"><i class="fa fa-trash"></i></a>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(newsCategories)}" class="text-center py-16 text-gray-400"><i class="fa fa-folder-open-o text-4xl block mb-2"></i>暂无分类</div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Featured News -->
+        <div id="tab4" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+            <h3 class="font-bold text-lg mb-4"><i class="fa fa-star text-primary mr-2"></i>推荐新闻 <span class="text-sm font-normal text-gray-400" th:text="'（共 '+${featuredTotalElements}+' 条）'"></span></h3>
+            <div class="space-y-3 mb-6">
+                <div th:each="news : ${featuredNewsList}" class="flex justify-between bg-orange-50 rounded-lg px-4 py-3">
+                    <span class="font-medium" th:text="${news.title}">标题</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-gray-500">👁 <span th:text="${news.viewCount}">0</span></span>
+                        <a href="#" th:attr="onclick=|doToggleFeatured(${news.id},false)|" class="text-sm text-red-500">取消推荐</a>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(featuredNewsList)}" class="text-center py-8 text-gray-400">暂无推荐</div>
+            </div>
+            <!-- 推荐新闻分页 -->
+            <div th:if="${featuredTotalPages > 1}" class="flex justify-center gap-1">
+                <a th:if="${featuredCurrentPage > 0}" th:href="@{/admin/news-management(featuredPage=${featuredCurrentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
+                <th:block th:each="i : ${#numbers.sequence(0, featuredTotalPages - 1)}">
+                    <a th:href="@{/admin/news-management(featuredPage=${i})}" th:text="${i + 1}"
+                       th:classappend="${i == featuredCurrentPage ? 'bg-primary text-white' : ''}" class="px-3 py-1 border rounded"></a>
+                </th:block>
+                <a th:if="${featuredCurrentPage < featuredTotalPages - 1}" th:href="@{/admin/news-management(featuredPage=${featuredCurrentPage + 1})}" class="px-3 py-1 border rounded">›</a>
+            </div>
+        </div>
+
+        <!-- Tab 5: Popular by Views -->
+        <div id="tab5" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+            <h3 class="font-bold text-lg mb-4"><i class="fa fa-fire text-red-500 mr-2"></i>按浏览量排名 <span class="text-sm font-normal text-gray-400" th:text="'（共 '+${popularTotalElements}+' 条）'"></span></h3>
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-4 py-3">#</th><th class="px-4 py-3">标题</th><th class="px-4 py-3">浏览</th><th class="px-4 py-3">评论</th><th class="px-4 py-3">推荐</th><th class="px-4 py-3">操作</th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="news, stat : ${popularNews}" class="border-t hover:bg-gray-50">
+                        <td class="px-4 py-3 font-bold" th:text="${popularCurrentPage * 10 + stat.index + 1}">1</td>
+                        <td class="px-4 py-3 text-sm" th:text="${news.title}">标题</td>
+                        <td class="px-4 py-3 text-sm" th:text="${news.viewCount}">0</td>
+                        <td class="px-4 py-3 text-sm" th:text="${news.commentCount}">0</td>
+                        <td class="px-4 py-3">
+                            <span th:if="${news.featured}" class="text-primary"><i class="fa fa-star"></i></span>
+                            <span th:unless="${news.featured}" class="text-gray-300">-</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a href="#" th:attr="onclick=|doToggleFeatured(${news.id},${!news.featured})|" class="text-sm text-primary hover:underline">
+                                <span th:text="${news.featured ? '取消推荐' : '设为推荐'}"></span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table></div>
+            <!-- 热门新闻分页 -->
+            <div th:if="${popularTotalPages > 1}" class="flex justify-center mt-6 gap-1">
+                <a th:if="${popularCurrentPage > 0}" th:href="@{/admin/news-management(popularPage=${popularCurrentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
+                <th:block th:each="i : ${#numbers.sequence(0, popularTotalPages - 1)}">
+                    <a th:href="@{/admin/news-management(popularPage=${i})}" th:text="${i + 1}"
+                       th:classappend="${i == popularCurrentPage ? 'bg-primary text-white' : ''}" class="px-3 py-1 border rounded"></a>
+                </th:block>
+                <a th:if="${popularCurrentPage < popularTotalPages - 1}" th:href="@{/admin/news-management(popularPage=${popularCurrentPage + 1})}" class="px-3 py-1 border rounded">›</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Category Modal -->
+    <div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:50;align-items:center;justify-content:center;">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-lg font-bold mb-4">编辑分类</h3>
+            <label class="block text-sm text-gray-600 mb-1">分类名称</label>
+            <input type="text" id="editCatInput" class="w-full px-4 py-2.5 border rounded-lg mb-3">
+            <label class="block text-sm text-gray-600 mb-1">分类描述</label>
+            <input type="text" id="editCatDesc" class="w-full px-4 py-2.5 border rounded-lg mb-4" placeholder="简短描述该分类的内容...">
+            <input type="hidden" id="editCatOldName">
+            <div class="flex justify-end gap-3">
+                <button onclick="document.getElementById('editModal').style.display='none'" class="px-4 py-2 border rounded-lg">取消</button>
+                <button onclick="saveCategory()" class="px-4 py-2 bg-primary text-white rounded-lg">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching with sessionStorage persistence
+        function activateTab(tabId) {
+            var btns = document.querySelectorAll('.tab-btn');
+            var panels = document.querySelectorAll('.tab-panel');
+            for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+            for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+            var btn = document.querySelector('[data-tab="'+tabId+'"]');
+            var panel = document.getElementById(tabId);
+            if (btn) btn.classList.add('active');
+            if (panel) panel.classList.add('active');
+            try { sessionStorage.setItem('newsMgmtTab', tabId); } catch(e) {}
+        }
+        // Restore on load
+        (function(){
+            var saved = null;
+            try { saved = sessionStorage.getItem('newsMgmtTab'); } catch(e) {}
+            activateTab(saved || 'tab1');
+        })();
+        document.querySelectorAll('.tab-btn').forEach(function(b){
+            b.onclick = function(){ activateTab(this.dataset.tab); };
+        });
+
+        function reloadKeepState(){ location.reload(); }
+
+        function filterNews(){var s=document.getElementById('statusFilter').value;var k=document.getElementById('searchInput').value;var u=location.pathname+'?';if(s)u+='published='+s;if(k)u+='&keyword='+encodeURIComponent(k);u+=location.hash;location.href=u;}
+        function doPublish(id){if(confirm('确定发布？'))fetch('/admin/news/'+id+'/publish',{method:'POST'}).then(reloadKeepState)}
+        function doUnpublish(id){if(confirm('确定取消发布？'))fetch('/admin/news/'+id+'/unpublish',{method:'POST'}).then(reloadKeepState)}
+        function doDelete(id){if(confirm('确定删除？此操作不可恢复！'))fetch('/admin/news/'+id+'/delete',{method:'POST'}).then(reloadKeepState)}
+        function doToggleFeatured(id,f){var d=new FormData();d.append('featured',f);fetch('/admin/news-management/news/'+id+'/featured',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function doApproveComment(id){fetch('/admin/news-management/comments/approve/'+id,{method:'POST'}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function doRejectComment(id){fetch('/admin/news-management/comments/reject/'+id,{method:'POST'}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function doDeleteComment(id){if(!confirm('确定删除？'))return;var d=new FormData();d.append('ids',id);fetch('/admin/news-management/comments/batch-delete',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function addCategory(){var n=document.getElementById('newCatName').value.trim();if(!n){alert('请输入分类名称');return}var desc=document.getElementById('newCatDesc').value.trim();var d=new FormData();d.append('name',n);d.append('description',desc);fetch('/admin/news-management/categories/add',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function editCategory(o,d){document.getElementById('editCatOldName').value=o;document.getElementById('editCatInput').value=o;document.getElementById('editCatDesc').value=d||'';document.getElementById('editModal').style.display='flex'}
+        function saveCategory(){var o=document.getElementById('editCatOldName').value;var n=document.getElementById('editCatInput').value.trim();if(!n){alert('请输入分类名称');return}var desc=document.getElementById('editCatDesc').value.trim();var d=new FormData();d.append('oldName',o);d.append('newName',n);d.append('description',desc);fetch('/admin/news-management/categories/update',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function deleteCategory(n){if(!confirm('确定删除"'+n+'"？'))return;var d=new FormData();d.append('name',n);fetch('/admin/news-management/categories/delete',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+    </script>
+</body>
+</html>

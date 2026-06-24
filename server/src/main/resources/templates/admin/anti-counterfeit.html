@@ -1,0 +1,1043 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>防伪管理 - Rollins Saxophone</title>
+    <!-- 使用本地化的Tailwind CSS以提高加载速度 -->
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <!-- 直接加载Font Awesome以确保资源正确缓存 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+    
+    <style>
+        /* 分页样式 */
+        .pagination-item {
+            list-style: none;
+            display: inline-block;
+        }
+
+        .pagination-item-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            text-decoration: none;
+            border: 1px solid #d1d5db;
+            background-color: white;
+            color: #4b5563;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pagination-item-link:hover:not(:disabled) {
+            background-color: #f9fafb;
+            color: #165DFF;
+            border-color: #165DFF;
+        }
+
+        .pagination-item-active .pagination-item-link {
+            background-color: #165DFF;
+            border-color: #165DFF;
+            color: white;
+        }
+
+        .pagination-disabled .pagination-item-link {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-disabled .pagination-item-link:hover {
+            background-color: white;
+            color: #4b5563;
+            border-color: #d1d5db;
+        }
+
+        /* 移除页码之间的间隙 */
+        .pagination-item:not(:first-child) .pagination-item-link {
+            border-left: none;
+        }
+
+        /* 圆角处理 */
+        .pagination-item:first-child .pagination-item-link {
+            border-radius: 0.375rem 0 0 0.375rem;
+        }
+
+        .pagination-item:last-child .pagination-item-link {
+            border-radius: 0 0.375rem 0.375rem 0;
+        }
+
+        /* 选择框样式增强 */
+        #pageSize {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+    </style>
+    
+    <!-- DNS预取优化 -->
+    <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+</head>
+
+<body class="bg-gray-50 min-h-screen flex">
+    <!-- 侧边栏 -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- 主内容区 -->
+    <div class="flex-1 ml-64 p-6 transition-all duration-300">
+        <!-- 消息提示框 -->
+    <div id="messageContainer" class="mb-4 hidden">
+        <div id="messageBox" class="alert alert-dismissible fade show" role="alert">
+            <span id="messageContent"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+        </div>
+    </div>
+    
+    <!-- Thymeleaf消息占位符 - 用于从服务器端接收消息 -->
+    <th:block th:if="${message != null}">
+        <div 
+            data-message="${message}" 
+            data-message-type="${messageType != null ? messageType : 'info'}" 
+            class="hidden">
+        </div>
+    </th:block>
+    
+    <th:block th:if="${error != null}">
+        <div 
+            data-message="${error}" 
+            data-message-type="error" 
+            class="hidden">
+        </div>
+    </th:block>
+        <!-- 顶部导航 -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-gray-800">防伪管理系统</h1>
+                <p class="text-gray-500 mt-1">管理产品防伪信息，支持添加、编辑、查询和数据导出</p>
+            </div>
+            <div class="flex space-x-3">
+                <button id="importBtn" class="px-4 py-2 bg-green-500 text-white rounded-lg flex items-center btn-hover">
+                    <i class="fa fa-download mr-2"></i>导入数据
+                </button>
+                <button id="exportBtn" class="px-4 py-2 bg-blue-500 text-white rounded-lg flex items-center btn-hover">
+                    <i class="fa fa-upload mr-2"></i>导出数据
+                </button>
+                <button id="addBtn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg flex items-center btn-hover">
+                    <i class="fa fa-plus mr-2"></i>添加数据
+                </button>
+            </div>
+        </div>
+
+        <!-- 数据概览卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">总防伪数据</p>
+                        <h3 class="text-3xl font-bold mt-1" th:text="${totalItems}">1,284</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                        <i class="fa fa-database text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span th:class="${totalGrowth >= 0} ? 'text-green-500 flex items-center' : 'text-red-500 flex items-center'">
+                        <i th:class="${totalGrowth >= 0} ? 'fa fa-arrow-up mr-1' : 'fa fa-arrow-down mr-1'"></i><span th:text="${totalGrowth}">0</span>%
+                    </span>
+                    <span class="text-gray-500 ml-2">相比上月</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">今日查询量</p>
+                        <h3 class="text-3xl font-bold mt-1" th:text="${todayQueries}">328</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                        <i class="fa fa-search text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span th:class="${todayGrowth >= 0} ? 'text-green-500 flex items-center' : 'text-red-500 flex items-center'">
+                        <i th:class="${todayGrowth >= 0} ? 'fa fa-arrow-up mr-1' : 'fa fa-arrow-down mr-1'"></i><span th:text="${todayGrowth}">0</span>%
+                    </span>
+                    <span class="text-gray-500 ml-2">相比昨日</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">异常数据</p>
+                        <h3 class="text-3xl font-bold mt-1" th:text="${abnormalItems}">14</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span th:class="${abnormalGrowth <= 0} ? 'text-green-500 flex items-center' : 'text-red-500 flex items-center'">
+                        <i th:class="${abnormalGrowth <= 0} ? 'fa fa-arrow-down mr-1' : 'fa fa-arrow-up mr-1'"></i><span th:text="${abnormalGrowth}">0</span>%
+                    </span>
+                    <span class="text-gray-500 ml-2">相比上周</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 搜索区域 -->
+        <div class="bg-white rounded-xl p-6 mb-8 card-shadow">
+            <h2 class="text-lg font-semibold mb-4 text-gray-800">高级搜索</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">防伪号</label>
+                    <input type="text" id="searchCode" name="code" th:value="${code}" placeholder="输入防伪号查询"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">产品名称</label>
+                    <input type="text" id="searchProduct" name="productName" th:value="${productName}" placeholder="输入产品名称"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                    <input type="text" id="searchName" name="username" th:value="${username}" placeholder="输入姓名"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">品牌</label>
+                    <select id="searchBrand" name="brand"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                        <option value="">全部品牌</option>
+                        <th:block th:if="${brandList != null}">
+                            <option th:each="b : ${brandList}" th:value="${b}" th:text="${b}"
+                                th:selected="${brand != null and brand.equals(b)}">品牌名</option>
+                        </th:block>
+                    </select>
+                </div>
+                <!-- 查询次数范围过滤 -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">查询次数 ≥</label>
+                    <input type="number" id="minQueries" name="minQueries" th:value="${minQueries}" min="0"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="最小查询次数">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">查询次数 ≤</label>
+                    <input type="number" id="maxQueries" name="maxQueries" th:value="${maxQueries}" min="0"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="最大查询次数">
+                </div>
+
+            </div>
+            <div class="flex justify-end mt-4">
+                <button id="resetSearch"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 mr-3 hover:bg-gray-50 transition-colors">重置</button>
+                <button id="doSearch"
+                    class="px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                    <i class="fa fa-search mr-2"></i>执行搜索
+                </button>
+            </div>
+        </div>
+
+        <!-- 批量操作栏 -->
+        <div id="batchBar" class="hidden items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 mb-4">
+            <div class="flex items-center gap-3">
+                <span class="text-sm text-blue-700">已选 <strong id="batchCount">0</strong> 项</span>
+                <button id="batchClear" class="text-xs text-blue-500 hover:text-blue-700 underline">取消选择</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="batchSetNormal" class="px-3 py-1.5 text-xs font-medium rounded-md border border-green-300 text-green-700 bg-green-50 hover:bg-green-100">标记正常</button>
+                <button id="batchSetWarning" class="px-3 py-1.5 text-xs font-medium rounded-md border border-yellow-300 text-yellow-700 bg-yellow-50 hover:bg-yellow-100">标记需关注</button>
+                <button id="batchSetAbnormal" class="px-3 py-1.5 text-xs font-medium rounded-md border border-red-300 text-red-700 bg-red-50 hover:bg-red-100">标记异常</button>
+                <button id="batchDelete" class="px-3 py-1.5 text-xs font-medium rounded-md border border-red-400 text-red-700 bg-red-100 hover:bg-red-200">批量删除</button>
+            </div>
+        </div>
+
+        <!-- 数据表格 - 使用flex布局 -->
+        <div class="bg-white rounded-xl overflow-hidden card-shadow">
+            <div class="overflow-x-auto">
+                <!-- 表头 -->
+                <div class="bg-gray-50 border-b border-gray-200">
+                    <div class="flex min-w-full">
+                        <div class="w-8 px-2 py-4 text-center">
+                            <input type="checkbox" id="selectAll" class="h-4 w-4 text-blue-600 border-gray-300 rounded cursor-pointer">
+                        </div>
+                        <div class="w-1/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            序号</div>
+                        <div class="w-2/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            创建时间</div>
+                        <div class="w-2/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            防伪号</div>
+                        <div class="w-1/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            产品名称</div>
+                        <div class="w-1/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            品牌</div>
+                        <div class="w-1/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            姓名</div>
+                        <div class="w-1/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            查询次数</div>
+                        <div class="w-1/12 px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            状态</div>
+                        <div class="w-1/12 px-3 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            操作</div>
+                    </div>
+                </div>
+                
+                <!-- 数据行 -->
+                <div class="bg-white">
+                    <!-- 数据行 - 将通过Thymeleaf循环渲染 -->
+                    <div th:each="item : ${antiCounterfeitList}" class="flex min-w-full border-b border-gray-200 hover:bg-gray-50 transition-colors data-row" th:data-id="${item.id}">
+                        <div class="w-8 px-2 py-4 text-center">
+                            <input type="checkbox" class="row-checkbox h-4 w-4 text-blue-600 border-gray-300 rounded cursor-pointer" th:value="${item.id}">
+                        </div>
+                        <div class="w-1/12 px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900"
+                            th:text="${item.displayId}">1001</div>
+                        <div class="w-2/12 px-3 py-4 whitespace-nowrap text-sm text-gray-500"
+                            th:text="${#temporals.format(item.createTime, 'yyyy-MM-dd HH:mm')}">2023-06-15 09:23</div>
+                        <div class="w-2/12 px-3 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <span class="text-sm font-medium text-gray-900"
+                                    th:text="${item.code}">RSX-8729-1254</span>
+                                <button class="ml-2 text-blue-500 hover:text-blue-700" title="复制防伪号">
+                                    <i class="fa fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-1/12 px-3 py-4 whitespace-nowrap text-sm text-gray-900" th:text="${item.productName}">
+                            Rollins Alto Saxophone X7</div>
+                        <div class="w-1/12 px-3 py-4 whitespace-nowrap text-sm text-gray-900" th:text="${item.brand}">
+                            Rollins</div>
+                        <div class="w-1/12 px-3 py-4 whitespace-nowrap text-sm text-gray-900" th:text="${item.username}">
+                            张三</div>
+                        <div class="w-1/12 px-3 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-900" th:text="${item.queryCount}">12</span>
+                                <span class="ml-2 text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-800"
+                                    th:if="${item.queryCount > 5}">高频查询</span>
+                            </div>
+                        </div>
+                        <div class="w-1/12 px-3 py-4 whitespace-nowrap">
+                            <span
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800"
+                                th:if="${item.status.name() == 'NORMAL'}">正常</span>
+                            <span
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800"
+                                th:if="${item.status.name() == 'WARNING'}">需关注</span>
+                            <span
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800"
+                                th:if="${item.status.name() == 'ABNORMAL'}">异常</span>
+                        </div>
+                        <div class="w-1/12 px-3 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <div class="flex flex-wrap gap-2 i18n-action-group">
+                                <button class="text-blue-500 hover:text-blue-700 edit-btn"
+                                    th:data-id="${item.id}">编辑</button>
+                                <button class="text-red-500 hover:text-red-700 delete-btn"
+                                    th:data-id="${item.id}">删除</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 无数据状态 -->
+                    <div th:if="${antiCounterfeitList.isEmpty()}" class="py-12">
+                        <div class="px-3 py-12 text-center">
+                            <div class="flex flex-col items-center">
+                                <i class="fa fa-search text-gray-300 text-5xl mb-4"></i>
+                                <h3 class="text-lg font-medium text-gray-900">未找到数据</h3>
+                                <p class="mt-1 text-gray-500">请尝试调整搜索条件或添加新数据</p>
+                                <button id="addBtnEmpty" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg">
+                                    <i class="fa fa-plus mr-2"></i>添加数据
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页控件 -->
+            <div class="px-3 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    <a href="#"
+                        class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">上一页</a>
+                    <a href="#"
+                        class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">下一页</a>
+                </div>
+                <div class="mt-6" th:if="${totalItems > 0}">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            共 <span class="font-medium text-gray-800" th:text="${totalItems}">0</span> 条结果
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                <ul class="flex">
+                                    <!-- 上一页 -->
+                                    <li th:if="${currentPage > 0}" title="上一页" class="pagination-item">
+                                        <a th:href="@{/admin/anti-counterfeit(page=${currentPage - 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
+                                            class="pagination-item-link">
+                                            <span class="sr-only">上一页</span>
+                                            <i class="fa fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                    <li th:unless="${currentPage > 0}" title="上一页" class="pagination-item pagination-disabled">
+                                        <button class="pagination-item-link" disabled title="上一页" aria-label="上一页">
+                                            <span class="sr-only">上一页</span>
+                                            <i class="fa fa-chevron-left"></i>
+                                        </button>
+                                    </li>
+
+                                    <!-- 页码 - 只显示当前页码左右各3个页码 -->
+                                    <!-- 显示第一页 -->
+                                    <li th:if="${currentPage > 3}" title="1" class="pagination-item">
+                                        <a th:href="@{/admin/anti-counterfeit(page=0, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}" th:text="1" class="pagination-item-link"></a>
+                                    </li>
+                                    
+                                    <!-- 显示前省略号 -->
+                                    <li th:if="${currentPage > 3}" class="pagination-item pagination-ellipsis">
+                                        <span>...</span>
+                                    </li>
+                                    
+                                    <!-- 显示当前页码左右各3个页码 -->
+                                    <li th:each="pageNum : ${#numbers.sequence(currentPage - 3 > 0 ? currentPage - 3 : 0, currentPage + 3 < totalPages - 1 ? currentPage + 3 : totalPages - 1)}"
+                                        th:title="${pageNum + 1}"
+                                        th:class="${pageNum == currentPage ? 'pagination-item pagination-item-active' : 'pagination-item'}">
+                                        <a th:href="@{/admin/anti-counterfeit(page=${pageNum}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
+                                            th:text="${pageNum + 1}"
+                                            class="pagination-item-link">
+                                        </a>
+                                    </li>
+                                    
+                                    <!-- 显示后省略号 -->
+                                    <li th:if="${currentPage < totalPages - 4}" class="pagination-item pagination-ellipsis">
+                                        <span>...</span>
+                                    </li>
+                                    
+                                    <!-- 显示最后一页 -->
+                                    <li th:if="${currentPage < totalPages - 4}" th:title="${totalPages}" class="pagination-item">
+                                        <a th:href="@{/admin/anti-counterfeit(page=${totalPages - 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}" th:text="${totalPages}" class="pagination-item-link"></a>
+                                    </li>
+
+                                    <!-- 下一页 -->
+                                    <li th:if="${currentPage < totalPages - 1}" title="下一页" class="pagination-item">
+                                        <a th:href="@{/admin/anti-counterfeit(page=${currentPage + 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
+                                            class="pagination-item-link">
+                                            <span class="sr-only">下一页</span>
+                                            <i class="fa fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                    <li th:unless="${currentPage < totalPages - 1}" title="下一页" class="pagination-item pagination-disabled">
+                                        <button class="pagination-item-link" disabled title="下一页" aria-label="下一页">
+                                            <span class="sr-only">下一页</span>
+                                            <i class="fa fa-chevron-right"></i>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </nav>
+
+                            <!-- 每页显示数量 -->
+                            <div class="pagination-options ml-4">
+                                <select id="pageSize" class="appearance-none bg-white border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer pr-8" onchange="changePageSize(this.value)" title="选择每页显示的数量" aria-label="每页显示数量">
+                                    <option value="10" th:selected="${size == 10}">10条/页</option>
+                                    <option value="20" th:selected="${size == 20}">20条/页</option>
+                                    <option value="50" th:selected="${size == 50}">50条/页</option>
+                                    <option value="100" th:selected="${size == 100}">100条/页</option>
+                                </select>
+                            </div>
+
+                            <!-- 页码跳转 -->
+                            <div class="pagination-options ml-4">
+                                <div class="flex flex-wrap gap-2 i18n-action-group">
+                                    <span class="text-gray-600">跳至</span>
+                                    <input type="number" id="jumpToPage" th:max="${totalPages}" min="1"
+                                        class="w-16 appearance-none bg-white border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="页码" title="输入要跳转的页码" aria-label="跳转页码">
+                                    <button onclick="jumpToPage()" class="bg-white border border-gray-300 rounded px-3 py-1.5 text-sm hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer">
+                                        确定
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑数据模态框 -->
+    <div id="dataModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transform transition-all">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 id="modalTitle" class="text-xl font-semibold text-gray-900">添加防伪数据</h3>
+                    <button id="closeModal" class="text-gray-400 hover:text-gray-500">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <form id="dataForm">
+                    <input type="hidden" id="dataId" name="id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="code" class="block text-sm font-medium text-gray-700 mb-1">防伪号 <span
+                                    class="text-red-500">*</span></label>
+                            <input type="text" id="code" name="code" required
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                            <p class="mt-1 text-xs text-gray-500">请输入唯一的防伪编码</p>
+                        </div>
+                        <div>
+                            <label for="productName" class="block text-sm font-medium text-gray-700 mb-1">产品名称 <span
+                                    class="text-red-500">*</span></label>
+                            <input type="text" id="productName" name="productName" required
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                        </div>
+                        <div>
+                            <label for="brand" class="block text-sm font-medium text-gray-700 mb-1">品牌 <span
+                                    class="text-red-500">*</span></label>
+                            <select id="brand" name="brand" required
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                                <option value="">选择品牌</option>
+                                <th:block th:if="${brandList != null}">
+                                    <option th:each="b : ${brandList}" th:value="${b}" th:text="${b}">品牌</option>
+                                </th:block>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                            <input type="text" id="username" name="username"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                        </div>
+                        <div>
+                            <label for="queryCount" class="block text-sm font-medium text-gray-700 mb-1">查询次数</label>
+                            <input type="number" id="queryCount" name="queryCount" min="0" value="0"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                        </div>
+                        <div>
+                            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">状态</label>
+                            <select id="status" name="status"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                                <option value="normal">正常</option>
+                                <option value="warning">需关注</option>
+                                <option value="abnormal">异常</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="remarks" class="block text-sm font-medium text-gray-700 mb-1">备注信息</label>
+                            <textarea id="remarks" name="remarks" rows="3"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <button id="cancelBtn"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">取消</button>
+                <button id="saveBtn"
+                    class="px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">保存数据</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入数据模态框 -->
+    <div id="importModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl w-full max-w-md transform transition-all">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold text-gray-900">导入防伪数据</h3>
+                    <button id="closeImportModal" class="text-gray-400 hover:text-gray-500">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="text-center p-6 border-2 border-dashed border-gray-300 rounded-lg mb-6">
+                    <i class="fa fa-cloud-upload text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-500 mb-2">拖放文件到此处或</p>
+                    <label
+                        class="inline-block px-4 py-2 bg-blue-500 text-white rounded-lg cursor-pointer hover:bg-blue-600 transition-colors">
+                        选择文件
+                        <input type="file" id="importFile" accept=".csv,.xlsx,.xls" class="hidden">
+                    </label>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                    <h4 class="font-medium text-gray-900 mb-2">导入说明</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mt-1 mr-2"></i>
+                            <span>支持CSV、Excel格式文件导入</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mt-1 mr-2"></i>
+                            <span>文件大小不超过10MB</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mt-1 mr-2"></i>
+                            <span>请确保数据格式与模板一致</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="flex justify-center">
+                    <a href="/admin/anti-counterfeit/download-template" class="text-blue-500 hover:text-blue-700 text-sm flex items-center">
+                        <i class="fa fa-download mr-1"></i>下载导入模板
+                    </a>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <button id="cancelImportBtn"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">取消</button>
+                <button id="confirmImportBtn"
+                    class="px-3 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+                    disabled>确认导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl w-full max-w-md p-6 transform transition-all">
+            <div class="text-center mb-6">
+                <div
+                    class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center text-red-500 mx-auto mb-4">
+                    <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900">确认删除</h3>
+                <p class="text-gray-500 mt-2">您确定要删除这条数据吗？此操作不可撤销。</p>
+            </div>
+            <div class="flex justify-center space-x-4">
+                <button id="cancelDeleteBtn"
+                    class="px-3 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">取消</button>
+                <button id="confirmDeleteBtn"
+                    class="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 简化优化后的JavaScript代码
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM元素引用
+            const elements = {
+                modals: {
+                    data: document.getElementById('dataModal'),
+                    import: document.getElementById('importModal'),
+                    delete: document.getElementById('deleteModal')
+                },
+                buttons: {
+                    add: document.getElementById('addBtn'),
+                    addEmpty: document.getElementById('addBtnEmpty'),
+                    import: document.getElementById('importBtn'),
+                    export: document.getElementById('exportBtn'),
+                    closeModal: document.getElementById('closeModal'),
+                    closeImportModal: document.getElementById('closeImportModal'),
+                    cancel: document.getElementById('cancelBtn'),
+                    cancelImport: document.getElementById('cancelImportBtn'),
+                    save: document.getElementById('saveBtn'),
+                    confirmImport: document.getElementById('confirmImportBtn'),
+                    cancelDelete: document.getElementById('cancelDeleteBtn'),
+                    confirmDelete: document.getElementById('confirmDeleteBtn'),
+                    search: document.getElementById('doSearch'),
+                    resetSearch: document.getElementById('resetSearch')
+                },
+                others: {
+                    modalTitle: document.getElementById('modalTitle'),
+                    dataForm: document.getElementById('dataForm'),
+                    dataId: document.getElementById('dataId'),
+                    importFile: document.getElementById('importFile')
+                }
+            };
+
+            let currentOperationId = null;
+
+            // 统一的模态框操作函数
+            const modalActions = {
+                openAdd: () => {
+                    elements.others.modalTitle.textContent = '添加防伪数据';
+                    elements.others.dataForm.reset();
+                    elements.others.dataId.value = '';
+                    elements.modals.data.classList.remove('hidden');
+                },
+                openEdit: (id) => {
+                    elements.others.modalTitle.textContent = '编辑防伪数据';
+                    elements.others.dataId.value = id;
+                    
+                    // 从后端加载实际数据
+                    fetch(`/admin/anti-counterfeit/get/${id}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('网络响应错误');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // 填充表单数据
+                        document.getElementById('code').value = data.code || '';
+                        document.getElementById('productName').value = data.productName || '';
+                        document.getElementById('brand').value = data.brand || '';
+                        document.getElementById('username').value = data.username || '';
+                        document.getElementById('queryCount').value = data.queryCount || 0;
+                        document.getElementById('status').value = data.status || 'normal';
+                        document.getElementById('remarks').value = data.remarks || '';
+                        
+                        elements.modals.data.classList.remove('hidden');
+                    })
+                    .catch(error => {
+                        console.error('加载数据失败:', error);
+                        alert('加载数据失败：' + error.message);
+                    });
+                },
+                openDelete: (id) => {
+                    currentOperationId = id;
+                    elements.modals.delete.classList.remove('hidden');
+                },
+                closeAll: () => {
+                    Object.values(elements.modals).forEach(modal => modal.classList.add('hidden'));
+                    currentOperationId = null;
+                }
+            };
+
+            // 统一的操作函数
+            const apiActions = {
+                checkCodeUniqueness: (code, id, callback) => {
+              // 发送AJAX请求检查管体编码唯一性
+              const xhr = new XMLHttpRequest();
+              // 修复：确保当id存在（即使是空字符串）时也能正确处理，排除当前记录
+              const url = `/admin/anti-counterfeit/check-code?code=${encodeURIComponent(code)}${id !== undefined && id !== null ? '&id=' + id : ''}`;
+              
+              xhr.open('GET', url, true);
+              xhr.onreadystatechange = function() {
+                  if (xhr.readyState === 4) {
+                      if (xhr.status === 200) {
+                          const response = JSON.parse(xhr.responseText);
+                          callback(response.exists);
+                      } else {
+                          console.error('检查管体编码失败');
+                          callback(false); // 默认允许提交
+                      }
+                  }
+              };
+              xhr.send();
+          },
+              
+              saveData: () => {
+              const form = elements.others.dataForm;
+              const dataId = elements.others.dataId;
+              const codeInput = document.getElementById('code');
+              const queryCountInput = document.getElementById('queryCount');
+              const codeValue = codeInput.value.trim();
+              
+              // 确保在编辑模式下，id字段被正确包含在表单中并启用
+              dataId.disabled = false; // 确保ID字段始终启用，无论是否有值
+              
+              // 确保查询次数为有效的整数值，至少为0
+              if (queryCountInput) {
+                  const queryCountValue = parseInt(queryCountInput.value);
+                  if (isNaN(queryCountValue) || queryCountValue < 0) {
+                      queryCountInput.value = 0;
+                  }
+              }
+              
+              // 前端验证管体编码唯一性
+              apiActions.checkCodeUniqueness(codeValue, dataId.value, function(isDuplicate) {
+                  if (isDuplicate) {
+                      alert('管体编码已存在，请修改后重试！');
+                      codeInput.focus();
+                      return;
+                  }
+                  
+                  form.action = '/admin/anti-counterfeit/save';
+                  form.method = 'POST';
+                  form.submit();
+              });
+          },
+                importData: () => {
+                    if (elements.others.importFile.files.length === 0) {
+                        alert('请先选择要导入的文件');
+                        return;
+                    }
+                    
+                    // 创建临时表单并提交
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '/admin/anti-counterfeit/import';
+                    form.enctype = 'multipart/form-data';
+                    form.style.display = 'none';
+                    
+                    // 创建文件输入字段的副本
+                    const fileInput = elements.others.importFile.cloneNode(true);
+                    fileInput.name = 'file';
+                    form.appendChild(fileInput);
+                    
+                    document.body.appendChild(form);
+                    form.submit();
+                },
+                deleteData: () => {
+                    if (currentOperationId) {
+                        // 确认删除操作，添加更详细的提示信息
+                        if (confirm('确定要删除这条数据吗？删除后将从数据库中永久移除。')) {
+                            window.location.href = `/admin/anti-counterfeit/delete/${currentOperationId}`;
+                        } else {
+                            modalActions.closeAll(); // 关闭模态框
+                        }
+                    }
+                },
+                exportData: () => {
+                    window.location.href = '/admin/anti-counterfeit/export';
+                },
+                performSearch: () => {
+                    // 提交搜索表单
+                    const searchForm = document.createElement('form');
+                    searchForm.method = 'GET';
+                    searchForm.action = '/admin/anti-counterfeit';
+                    
+                    // 添加所有搜索字段到表单
+                    const searchFields = [
+                        { id: 'searchCode', name: 'code' },
+                        { id: 'searchProduct', name: 'productName' },
+                        { id: 'searchName', name: 'username' },
+                        { id: 'searchBrand', name: 'brand' },
+                        { id: 'minQueries', name: 'minQueries' },
+                        { id: 'maxQueries', name: 'maxQueries' }
+                    ];
+                    searchFields.forEach(field => {
+                        const element = document.getElementById(field.id);
+                        if (element && element.value) {
+                            const input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = field.name;
+                            input.value = element.value;
+                            searchForm.appendChild(input);
+                        }
+                    });
+                    
+                    document.body.appendChild(searchForm);
+                    searchForm.submit();
+                },
+                resetSearchFields: () => {
+                    // 重置所有搜索字段
+                    document.querySelectorAll('#searchCode, #searchProduct, #searchName, #minQueries, #maxQueries').forEach(input => {
+                        input.value = '';
+                    });
+                    document.getElementById('searchBrand').value = '';
+                    // 重置后自动搜索显示全部数据
+                    window.location.href = '/admin/anti-counterfeit';
+                    apiActions.performSearch();
+                }
+            };
+
+            // 事件监听设置
+            const setupEventListeners = () => {
+                // 添加按钮
+                elements.buttons.add.addEventListener('click', modalActions.openAdd);
+                if (elements.buttons.addEmpty) {
+                    elements.buttons.addEmpty.addEventListener('click', modalActions.openAdd);
+                }
+                
+                // 导入/导出
+                elements.buttons.import.addEventListener('click', () => {
+                    elements.modals.import.classList.remove('hidden');
+                });
+                elements.buttons.export.addEventListener('click', apiActions.exportData);
+                
+                // 关闭按钮
+                Object.values(elements.buttons).filter(btn => 
+                    btn !== null && btn !== undefined && (btn.id.includes('close') || btn.id.includes('cancel'))
+                ).forEach(btn => btn.addEventListener('click', modalActions.closeAll));
+                
+                // 编辑/删除按钮
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => modalActions.openEdit(btn.getAttribute('data-id')));
+                });
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', () => modalActions.openDelete(btn.getAttribute('data-id')));
+                });
+                
+                // 操作按钮
+                elements.buttons.save.addEventListener('click', apiActions.saveData);
+                elements.buttons.confirmImport.addEventListener('click', apiActions.importData);
+                elements.buttons.confirmDelete.addEventListener('click', apiActions.deleteData);
+                
+                // 搜索/重置
+                elements.buttons.search.addEventListener('click', apiActions.performSearch);
+                elements.buttons.resetSearch.addEventListener('click', apiActions.resetSearchFields);
+
+                // Enter 键触发搜索
+                document.querySelectorAll('#searchCode, #searchProduct, #searchName, #minQueries, #maxQueries').forEach(function(el) {
+                    el.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') apiActions.performSearch();
+                    });
+                });
+
+                // ====== 批量操作 ======
+                var batchBar = document.getElementById('batchBar');
+                var batchCount = document.getElementById('batchCount');
+                var selectAll = document.getElementById('selectAll');
+
+                function getSelectedIds() {
+                    var ids = [];
+                    document.querySelectorAll('.row-checkbox:checked').forEach(function(cb) { ids.push(parseInt(cb.value)); });
+                    return ids;
+                }
+
+                function updateBatchBar() {
+                    var ids = getSelectedIds();
+                    batchCount.textContent = ids.length;
+                    batchBar.classList.toggle('hidden', ids.length === 0);
+                    var total = document.querySelectorAll('.row-checkbox').length;
+                    selectAll.checked = ids.length > 0 && ids.length === total;
+                    document.querySelectorAll('.data-row').forEach(function(r) { r.classList.remove('bg-blue-50'); });
+                    document.querySelectorAll('.row-checkbox:checked').forEach(function(cb) { cb.closest('.data-row').classList.add('bg-blue-50'); });
+                }
+
+                selectAll.addEventListener('change', function() {
+                    document.querySelectorAll('.row-checkbox').forEach(function(cb) { cb.checked = selectAll.checked; });
+                    updateBatchBar();
+                });
+
+                document.addEventListener('change', function(e) {
+                    if (e.target.classList.contains('row-checkbox')) updateBatchBar();
+                });
+
+                document.getElementById('batchClear').addEventListener('click', function() {
+                    document.querySelectorAll('.row-checkbox').forEach(function(cb) { cb.checked = false; });
+                    updateBatchBar();
+                });
+
+                function batchAction(url, data, successMsg) {
+                    fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) })
+                        .then(function(r) { return r.json(); })
+                        .then(function(res) { alert(res.message || successMsg); if (res.success) window.location.reload(); })
+                        .catch(function() { alert('操作失败'); });
+                }
+
+                document.getElementById('batchDelete').addEventListener('click', function() {
+                    var ids = getSelectedIds();
+                    if (!ids.length) return;
+                    if (!confirm('确定删除选中的 ' + ids.length + ' 条数据吗？')) return;
+                    batchAction('/admin/anti-counterfeit/batch-delete', {ids: ids}, '删除成功');
+                });
+
+                document.getElementById('batchSetNormal').addEventListener('click', function() {
+                    var ids = getSelectedIds(); if (!ids.length) return;
+                    batchAction('/admin/anti-counterfeit/batch-status', {ids: ids, status: 'NORMAL'}, '已标记为正常');
+                });
+
+                document.getElementById('batchSetWarning').addEventListener('click', function() {
+                    var ids = getSelectedIds(); if (!ids.length) return;
+                    batchAction('/admin/anti-counterfeit/batch-status', {ids: ids, status: 'WARNING'}, '已标记为需关注');
+                });
+
+                document.getElementById('batchSetAbnormal').addEventListener('click', function() {
+                    var ids = getSelectedIds(); if (!ids.length) return;
+                    batchAction('/admin/anti-counterfeit/batch-status', {ids: ids, status: 'ABNORMAL'}, '已标记为异常');
+                });
+                
+                // 文件上传
+                elements.others.importFile.addEventListener('change', (e) => {
+                    const hasFile = e.target.files.length > 0;
+                    elements.buttons.confirmImport.disabled = !hasFile;
+                    if (hasFile) {
+                        document.querySelector('#importModal .text-gray-500').textContent = e.target.files[0].name;
+                    }
+                });
+                
+                // 点击模态框外部关闭
+                Object.values(elements.modals).forEach(modal => {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) modalActions.closeAll();
+                    });
+                });
+                
+                // 复制功能
+                document.querySelectorAll('.fa-copy').forEach(icon => {
+                    icon.addEventListener('click', (e) => {
+                        const code = e.target.closest('div').querySelector('span').textContent;
+                        navigator.clipboard.writeText(code).then(() => {
+                            const originalIcon = e.target.className;
+                            e.target.className = 'fa fa-check text-green-500';
+                            setTimeout(() => { e.target.className = originalIcon; }, 2000);
+                        });
+                        e.stopPropagation();
+                    });
+                });
+            };
+            
+            // 显示消息提示
+            const showMessage = (message, messageType) => {
+                const messageContainer = document.getElementById('messageContainer');
+                const messageBox = document.getElementById('messageBox');
+                const messageContent = document.getElementById('messageContent');
+                
+                // 设置消息内容
+                messageContent.textContent = message;
+                
+                // 设置消息类型（成功/错误）
+                messageBox.className = 'alert alert-dismissible fade show';
+                if (messageType === 'error') {
+                    messageBox.classList.add('alert-danger');
+                } else if (messageType === 'success') {
+                    messageBox.classList.add('alert-success');
+                } else {
+                    messageBox.classList.add('alert-info');
+                }
+                
+                // 显示消息容器
+                messageContainer.classList.remove('hidden');
+                
+                // 3秒后自动隐藏（如果用户没有手动关闭）
+                setTimeout(() => {
+                    messageContainer.classList.add('hidden');
+                }, 3000);
+            };
+            
+            // 初始化
+            setupEventListeners();
+            
+            // 检查是否有消息需要显示
+            // Thymeleaf会在服务器端渲染这些消息
+            const messageElement = document.querySelector('[data-message]');
+            if (messageElement) {
+                const message = messageElement.getAttribute('data-message');
+                const messageType = messageElement.getAttribute('data-message-type') || 'info';
+                showMessage(message, messageType);
+            }
+        });
+
+        // 切换每页显示数量
+        function changePageSize(size) {
+            const searchParams = new URLSearchParams(window.location.search);
+            searchParams.set('size', size);
+            searchParams.set('page', '0'); // 重置为第一页
+            window.location.search = searchParams.toString();
+        }
+
+        // 跳转到指定页码
+        function jumpToPage() {
+            const pageInput = document.getElementById('jumpToPage');
+            const page = parseInt(pageInput.value.trim());
+            const searchParams = new URLSearchParams(window.location.search);
+            // 从页面中获取总页数
+            const totalPagesElement = document.querySelector('.pagination-item:last-child a');
+            const totalPages = totalPagesElement ? parseInt(totalPagesElement.textContent) : 1;
+            
+            if (isNaN(page) || page < 1 || page > totalPages) {
+                showMessage('请输入有效的页码', 'error');
+                return;
+            }
+            
+            searchParams.set('page', (page - 1).toString()); // 页码从0开始
+            window.location.search = searchParams.toString();
+        }
+    </script>
+</body>
+
+</html>

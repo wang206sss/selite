@@ -1,0 +1,65 @@
+[33mdb6a580[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m fix: yishujia page crash - th:text was on <i> tag instead of <span>
+[33m08e2b7a[m fix: remove duplicate th:text on contact.send_message
+[33m9072a02[m fix: add i18n for contact section title and send message button on homepage
+[33m35bfb90[m fix: add i18n for homepage contact form labels - name, email, phone, subject, message
+[33m430e41e[m fix: add i18n for homepage stats - satisfaction, sales, brands
+[33m8a5018a[m fix: add i18n keys for homepage anti-counterfeit section
+[33md2975ce[m fix: restore 7 homepage section keys (testimonials, shipping, etc.) and rename to home.*
+[33m9b2d67e[m fix: nav.anti-counterfeit -> nav.anti_counterfeit key mismatch causing ??placeholder??
+[33m7ae8aaf[m fix: language switcher now updates URL lang parameter instead of stale reload
+[33m29a7e69[m fix: Japanese translations verified working - hero, brand, nav all rendering
+[33mba7c30c[m fix: remove all auto.* keys and bindings - 347 clean named keys, all pages working
+[33mdf24061[m fix: manual bind for featured badge, add-to-cart button, hot-sale text
+[33mfe4a7f8[m fix: manual th:text binding for homepage section headers - safe, no script damage
+[33m85e44ff[m i18n: header cart/user/search text + homepage featured sections now translated
+[33mccc21b6[m i18n: 347 keys across 10 languages - zero ??placeholders?? on all pages
+[33m93184f1[m fix: product translate-all now works - added NOW() for JPA NOT NULL time columns
+[33me6ebe26[m fix: add GET /api/mp/i18n/translate-all with browser UI for one-click translation
+[33mcab27b4[m feat: category_i18n table + CategoryI18nService + translate-all endpoint
+[33mfb48354[m fix: restore 39 missing i18n keys causing ??key?? placeholders
+[33mbbf25b3[m i18n: 197 keys across 10 languages - full static text coverage for all pages
+[33mdecae2b[m i18n: complete infrastructure rebuild - I18nConfig + locale files + index homepage
+[33mcded5be[m feat: add Russian (ru_RU) as 10th supported language
+[33m0ba48d5[m fix: authentication page crash - th:text on <i> tag broke HTML rendering
+[33m073fd5a[m refactor: eliminate all hardcoded lang strings in Product + Article modules
+[33mbad1920[m fix: add shortCode field to LanguageEnum - compute once at construction
+[33m9f86166[m refactor: LanguageEnum to eliminate hardcoded lang strings
+[33m883e705[m feat: async auto-translation + admin all-langs endpoint for article module
+[33md4cef44[m fix: 6 bug fixes for article i18n module
+[33md7f9474[m feat: MyBatis-Plus article multi-language module - complete CRUD with i18n
+[33m0accdd7[m feat: MyBatis-Plus product multi-language module - complete CRUD with i18n
+[33m7171ba2[m i18n: remove @tr.t() from templates - I18nService handles it server-side now
+[33m191d959[m i18n: MySQL multi-language tables + JPA entities + I18nService + controller integration
+[33m1aed7f5[m i18n: complete all 8 languages via MyMemory API - 95%+ translation coverage on 264 keys each
+[33mfc0e8a0[m i18n: fix all language files - remove Chinese fallback, translate critical nav/footer keys
+[33m7500ebb[m i18n: complete footer translation + HTML content auto-translate for articles
+[33mb477d3d[m i18n: auto-translation service with MyMemory API + DB cache for dynamic content
+[33m1043046[m i18n: translate footer, products, news, contact, auth pages with 246 keys across 10 languages
+[33m3ce0c50[m i18n: working language switcher - nav menus now use th:text with 10 languages
+[33m86df0fe[m i18n: Spring Boot internationalization with 10 languages + auto-currency
+[33mf9cd23c[m header: fix locale dropdown with inline style display toggle
+[33m6e770bf[m header: fix locale-toggle click + auto-currency on language switch
+[33md336e28[m header: add language/currency switcher with 10 languages + 8 currencies
+[33mfca3098[m contact: mobile font sizes + route cards changed to square grid
+[33m9e28d1b[m news-detail: mobile optimize title and body text sizes
+[33m51d96dc[m news: hide sidebar categories on mobile (top filter buttons serve same purpose)
+[33m905259d[m news: mobile optimize text sizes, card layout, tag arrangement
+[33me51bb20[m authentication: add global overflow-x-hidden to html and body
+[33m016f373[m 修复移动端页面宽度溢出 + 菜单按钮被挤出屏幕
+[33m30b0e86[m authentication 修复协议弹窗移动端右侧溢出
+[33m4f7c942[m authentication 调整滚动定位：scroll-mt缩小 + block:nearest
+[33m85ce400[m authentication 修复查询结果滚动定位不准确
+[33m502eb44[m authentication 调整验证顺序：空输入先提示再弹协议
+[33mfa15b3e[m authentication 修复协议弹窗拦截失效 + 结果文字溢出被裁切
+[33m56bbbef[m authentication 防伪技术三卡片图标与标题改为同行排列
+[33m7f2da69[m authentication 防伪码位置/验证小贴士 图标与标题改为同行排列
+[33mc34b54e[m @ authentication防伪验证页面移动端全面优化
+[33m4544fd4[m @ admin/gifts 移除多余的header引用
+[33m928bc37[m @ header-content片段内嵌移动菜单核心CSS，修复所有页面菜单背景问题
+[33m4d36557[m @ executive-detail 时间线圆点与标题拉开水平间距
+[33mc5daa5c[m @ executive-detail 修复时间线圆点重叠 + 缩小卡片间距
+[33m83fedd8[m @ executive-detail 时间线年份标签改为跟随文字流排列
+[33m04a0712[m @ executive-detail 时间线年份标签改用em单位，移动端跟随文字比例缩放
+[33mfa6f463[m @ executive-detail页面移动端全面优化
+[33m383840b[m @ v2.0 - 移动端菜单修复 + 艺术家页面全面优化
+[33m8bbbd12[m[33m ([m[1;31morigin/master[m[33m)[m Initial commit

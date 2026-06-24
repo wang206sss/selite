@@ -1,0 +1,661 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表单管理 - 管理后台</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+    <style>
+        .form-row { transition: all 0.2s ease; }
+        .form-row:hover { background-color: rgba(59, 130, 246, 0.05); }
+        .action-btn { transition: all 0.2s ease; }
+        .action-btn:hover { transform: translateY(-1px); }
+        .message-preview {
+            max-width: 260px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-stat { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card-stat:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+
+        /* 批量操作栏 */
+        .batch-bar {
+            display: none;
+            animation: slideDown 0.2s ease-out;
+        }
+        .batch-bar.visible { display: flex; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 分页样式 */
+        .pagination-item {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 32px; height: 32px; margin: 0 2px;
+            border: 1px solid #d9d9d9; border-radius: 6px;
+            background: #fff; cursor: pointer; transition: all 0.2s; user-select: none;
+        }
+        .pagination-item:hover { border-color: #D4AF37; color: #D4AF37; }
+        .pagination-item-active { border-color: #D4AF37; background: #D4AF37; color: #fff; }
+        .pagination-item-active:hover { background: #c49b2e; color: #fff; }
+        .pagination-disabled { cursor: not-allowed; color: rgba(0,0,0,0.25); border-color: #d9d9d9; background: #f5f5f5; }
+        .pagination-disabled:hover { border-color: #d9d9d9; color: rgba(0,0,0,0.25); }
+        .pagination-item-link {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; height: 100%; color: inherit; text-decoration: none; border-radius: 6px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            min-width: 280px; padding: 12px 20px; border-radius: 8px; color: #fff;
+            font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: toastIn 0.3s ease-out; display: flex; align-items: center; gap: 8px;
+        }
+        .toast.success { background: #10B981; }
+        .toast.error { background: #EF4444; }
+        .toast.info { background: #3B82F6; }
+        .toast.fade-out { animation: toastOut 0.3s ease-out forwards; }
+        @keyframes toastIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes toastOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* 选中行高亮 */
+        .row-checkbox:checked + label + * { /* sibling highlight via JS instead */ }
+        tr.row-selected { background-color: rgba(212, 175, 55, 0.08); }
+    </style>
+</head>
+<body class="bg-gray-50 font-inter">
+    <div class="flex h-screen overflow-hidden">
+        <th:block th:replace="~{fragments/sidebar :: sidebar}"></th:block>
+
+        <div class="flex-1 overflow-y-auto bg-gray-50 p-4 ml-64">
+            <div class="max-w-full mx-auto">
+                <!-- 页面标题 -->
+                <div class="mb-4 flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">表单管理</h1>
+                        <p class="mt-1 text-sm text-gray-500">查看和管理用户提交的表单信息</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 flex space-x-3">
+                        <select id="status-filter" class="block pl-3 pr-10 py-2 text-sm border-gray-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary rounded-md bg-white">
+                            <option value="all" th:selected="${status == 'all'}">所有表单</option>
+                            <option value="unprocessed" th:selected="${status == 'unprocessed'}">未处理</option>
+                            <option value="processed" th:selected="${status == 'processed'}">已处理</option>
+                        </select>
+                        <button id="refresh-btn" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors">
+                            <i class="fa fa-refresh mr-2"></i>刷新
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-white overflow-hidden shadow rounded-lg card-stat border-l-4 border-accent">
+                        <div class="px-4 py-4 sm:px-6 sm:py-5">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">总表单数</dt>
+                                <dd class="mt-1 text-3xl font-semibold text-gray-900" th:text="${totalForms}">0</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow rounded-lg card-stat border-l-4 border-yellow-500">
+                        <div class="px-4 py-4 sm:px-6 sm:py-5">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">未处理表单</dt>
+                                <dd class="mt-1 text-3xl font-semibold text-yellow-600" th:text="${unprocessedForms}">0</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow rounded-lg card-stat border-l-4 border-green-500">
+                        <div class="px-4 py-4 sm:px-6 sm:py-5">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">已处理表单</dt>
+                                <dd class="mt-1 text-3xl font-semibold text-green-600" th:text="${processedForms}">0</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 批量操作栏 -->
+                <div id="batch-bar" class="batch-bar items-center justify-between bg-white border border-gray-200 rounded-lg px-4 py-3 mb-4 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-gray-600">
+                            已选 <strong id="batch-count" class="text-accent">0</strong> 项
+                        </span>
+                        <button id="batch-clear" class="text-xs text-gray-400 hover:text-gray-600 underline">取消选择</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="batch-mark-processed" class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md border border-green-300 text-green-700 bg-green-50 hover:bg-green-100 transition-colors">
+                            <i class="fa-solid fa-circle-check mr-1"></i>标记已处理
+                        </button>
+                        <button id="batch-mark-unprocessed" class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md border border-yellow-300 text-yellow-700 bg-yellow-50 hover:bg-yellow-100 transition-colors">
+                            <i class="fa fa-undo mr-1"></i>标记未处理
+                        </button>
+                        <button id="batch-delete" class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 transition-colors">
+                            <i class="fa-solid fa-trash mr-1"></i>批量删除
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 表单列表 -->
+                <div class="bg-white shadow overflow-hidden rounded-lg">
+                    <div class="overflow-x-auto">
+                        <div class="i18n-table-wrapper"><table class="i18n-table min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="pl-4 pr-2 py-3 w-10 text-center">
+                                        <input type="checkbox" id="select-all" class="h-4 w-4 text-accent border-gray-300 rounded cursor-pointer focus:ring-accent">
+                                    </th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交时间</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">来源</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">姓名</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">邮箱</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">主题</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">消息内容</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                                    <th scope="col" class="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="forms-table-body">
+                                <tr th:each="form : ${forms}" class="form-row" th:attr="data-id=${form.id}">
+                                    <td class="pl-4 pr-2 py-4 text-center">
+                                        <input type="checkbox" class="row-checkbox h-4 w-4 text-accent border-gray-300 rounded cursor-pointer focus:ring-accent" th:value="${form.id}">
+                                    </td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${#temporals.format(form.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                                    <td class="px-3 py-4 whitespace-nowrap">
+                                        <span th:if="${form.source != null and !form.source.isEmpty()}"
+                                              class="px-2 py-1 text-xs rounded-full"
+                                              th:classappend="${form.source == '首页'} ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'"
+                                              th:text="${form.source}">-</span>
+                                        <span th:unless="${form.source != null and !form.source.isEmpty()}" class="text-gray-400">-</span>
+                                    </td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${form.name}"></td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${form.email}"></td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${form.subject}"></td>
+                                    <td class="px-3 py-4 text-sm text-gray-500">
+                                        <div class="message-preview" th:text="${form.message}" th:title="${form.message}"></div>
+                                    </td>
+                                    <td class="px-3 py-4 whitespace-nowrap">
+                                        <span th:if="${form.processed}" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">已处理</span>
+                                        <span th:unless="${form.processed}" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">未处理</span>
+                                    </td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button th:attr="data-id=${form.id}" class="text-accent hover:text-blue-700 mr-2 view-btn action-btn">
+                                            <i class="fa fa-eye mr-1"></i>查看
+                                        </button>
+                                        <button th:attr="data-id=${form.id}" class="text-yellow-600 hover:text-yellow-700 mr-2 edit-btn action-btn">
+                                            <i class="fa-solid fa-pencil mr-1"></i>编辑
+                                        </button>
+                                        <button th:attr="data-id=${form.id}" class="text-red-600 hover:text-red-500 delete-btn action-btn">
+                                            <i class="fa-solid fa-trash mr-1"></i>删除
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr th:if="${forms.empty}">
+                                    <td colspan="9" class="px-3 py-16 text-center text-sm text-gray-400">
+                                        <i class="fa fa-inbox text-4xl block mb-3"></i>暂无表单记录
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table></div>
+                </div>
+
+                <!-- 分页组件 -->
+                <div class="mt-4" th:if="${totalForms > 0}">
+                    <ul class="flex items-center justify-end space-x-1 text-sm flex-wrap gap-y-2">
+                        <li class="text-gray-600 mr-4">
+                            共 <span class="font-medium text-gray-800" th:text="${totalForms}">0</span> 条
+                        </li>
+                        <!-- 上一页 -->
+                        <li th:if="${currentPage > 0}" title="上一页" class="pagination-item">
+                            <a th:href="@{/admin/forms(page=${currentPage - 1}, size=${pageSize}, status=${status})}" class="pagination-item-link">
+                                <i class="fa fa-chevron-left text-xs"></i>
+                            </a>
+                        </li>
+                        <li th:unless="${currentPage > 0}" title="上一页" class="pagination-item pagination-disabled">
+                            <button class="pagination-item-link" disabled><i class="fa fa-chevron-left text-xs"></i></button>
+                        </li>
+                        <!-- 第一页 -->
+                        <li th:if="${currentPage > 3}" title="1" class="pagination-item">
+                            <a th:href="@{/admin/forms(page=0, size=${pageSize}, status=${status})}" th:text="1" class="pagination-item-link"></a>
+                        </li>
+                        <li th:if="${currentPage > 3}" class="pagination-item" style="cursor:default;">
+                            <span class="text-gray-400">...</span>
+                        </li>
+                        <!-- 页码范围 -->
+                        <li th:each="pageNum : ${#numbers.sequence(currentPage - 3 > 0 ? currentPage - 3 : 0, currentPage + 3 < totalPages - 1 ? currentPage + 3 : totalPages - 1)}"
+                            th:title="${pageNum + 1}"
+                            th:class="${pageNum == currentPage ? 'pagination-item pagination-item-active' : 'pagination-item'}">
+                            <a th:href="@{/admin/forms(page=${pageNum}, size=${pageSize}, status=${status})}" th:text="${pageNum + 1}" class="pagination-item-link"></a>
+                        </li>
+                        <!-- 最后一页 -->
+                        <li th:if="${currentPage < totalPages - 4}" class="pagination-item" style="cursor:default;">
+                            <span class="text-gray-400">...</span>
+                        </li>
+                        <li th:if="${currentPage < totalPages - 4}" th:title="${totalPages}" class="pagination-item">
+                            <a th:href="@{/admin/forms(page=${totalPages - 1}, size=${pageSize}, status=${status})}" th:text="${totalPages}" class="pagination-item-link"></a>
+                        </li>
+                        <!-- 下一页 -->
+                        <li th:if="${currentPage < totalPages - 1}" title="下一页" class="pagination-item">
+                            <a th:href="@{/admin/forms(page=${currentPage + 1}, size=${pageSize}, status=${status})}" class="pagination-item-link">
+                                <i class="fa fa-chevron-right text-xs"></i>
+                            </a>
+                        </li>
+                        <li th:unless="${currentPage < totalPages - 1}" title="下一页" class="pagination-item pagination-disabled">
+                            <button class="pagination-item-link" disabled><i class="fa fa-chevron-right text-xs"></i></button>
+                        </li>
+                        <!-- 每页条数 -->
+                        <li class="ml-4">
+                            <select id="page-size-select" class="appearance-none bg-white border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer pr-8"
+                                    onchange="changePageSize(this.value)">
+                                <option value="10" th:selected="${pageSize == 10}">10 条/页</option>
+                                <option value="20" th:selected="${pageSize == 20}">20 条/页</option>
+                                <option value="50" th:selected="${pageSize == 50}">50 条/页</option>
+                                <option value="100" th:selected="${pageSize == 100}">100 条/页</option>
+                            </select>
+                        </li>
+                        <!-- 跳转 -->
+                        <li class="ml-4 flex items-center space-x-1 text-sm">
+                            <span class="text-gray-600">跳至</span>
+                            <input type="number" id="jump-page" min="1" th:max="${totalPages}" th:value="${currentPage + 1}"
+                                   class="w-14 px-2 py-1.5 border border-gray-300 rounded text-center text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                                   onkeydown="if(event.key==='Enter') jumpToPage()">
+                            <span class="text-gray-600">页</span>
+                            <button onclick="jumpToPage()" class="px-2 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-50 transition-colors">GO</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ 查看模态框 ============ -->
+    <div id="view-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between px-3 py-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-900">查看表单详情</h3>
+                <button onclick="closeViewModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+            </div>
+            <div class="px-3 py-4 overflow-y-auto flex-1 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-xs font-medium text-gray-500 mb-1">提交时间</label><p class="text-sm text-gray-900" id="view-created-at">-</p></div>
+                    <div><label class="block text-xs font-medium text-gray-500 mb-1">来源</label><p class="text-sm text-gray-900" id="view-source">-</p></div>
+                    <div><label class="block text-xs font-medium text-gray-500 mb-1">姓名</label><p class="text-sm text-gray-900" id="view-name">-</p></div>
+                    <div><label class="block text-xs font-medium text-gray-500 mb-1">邮箱</label><p class="text-sm text-gray-900" id="view-email">-</p></div>
+                    <div><label class="block text-xs font-medium text-gray-500 mb-1">电话</label><p class="text-sm text-gray-900" id="view-phone">-</p></div>
+                    <div><label class="block text-xs font-medium text-gray-500 mb-1">状态</label><p class="text-sm" id="view-status">-</p></div>
+                </div>
+                <div><label class="block text-xs font-medium text-gray-500 mb-1">主题</label><p class="text-sm text-gray-900" id="view-subject">-</p></div>
+                <div><label class="block text-xs font-medium text-gray-500 mb-1">消息内容</label><p class="text-sm text-gray-900 whitespace-pre-wrap bg-gray-50 rounded p-3" id="view-message">-</p></div>
+            </div>
+            <div class="px-3 py-4 border-t bg-gray-50 flex justify-end rounded-b-lg">
+                <button onclick="closeViewModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">关闭</button>
+                <button onclick="viewPrev()" id="view-prev-btn" class="px-4 py-2 bg-gray-100 border border-gray-300 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors ml-2 hidden">
+                    <i class="fa fa-arrow-left mr-1"></i>上一条
+                </button>
+                <button onclick="viewNext()" id="view-next-btn" class="px-4 py-2 bg-gray-100 border border-gray-300 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors ml-2 hidden">
+                    下一条<i class="fa fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ 编辑模态框 ============ -->
+    <div id="edit-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between px-3 py-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-900">编辑表单</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+            </div>
+            <form id="edit-form" onsubmit="submitEditForm(event)">
+                <div class="px-3 py-4 overflow-y-auto flex-1 space-y-4">
+                    <input type="hidden" id="edit-id">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label for="edit-name" class="block text-xs font-medium text-gray-500 mb-1">姓名</label><input type="text" id="edit-name" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary text-sm px-3 py-2 border"></div>
+                        <div><label for="edit-email" class="block text-xs font-medium text-gray-500 mb-1">邮箱</label><input type="email" id="edit-email" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary text-sm px-3 py-2 border"></div>
+                        <div><label for="edit-phone" class="block text-xs font-medium text-gray-500 mb-1">电话</label><input type="text" id="edit-phone" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary text-sm px-3 py-2 border"></div>
+                        <div><label for="edit-subject" class="block text-xs font-medium text-gray-500 mb-1">主题</label><input type="text" id="edit-subject" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary text-sm px-3 py-2 border"></div>
+                    </div>
+                    <div><label for="edit-message" class="block text-xs font-medium text-gray-500 mb-1">消息内容</label><textarea id="edit-message" rows="4" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-1 focus:ring-primary text-sm px-3 py-2 border"></textarea></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" id="edit-processed" class="h-4 w-4 text-primary border-gray-300 rounded focus:ring-primary"><span class="ml-2 text-sm text-gray-700">标记为已处理</span></label></div>
+                </div>
+                <div class="px-3 py-4 border-t bg-gray-50 flex justify-end gap-3 rounded-b-lg">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-md text-sm font-medium hover:bg-yellow-600 transition-colors"><i class="fa fa-check mr-1"></i>保存修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ 删除确认模态框 ============ -->
+    <div id="delete-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+            <div class="flex items-center justify-between px-3 py-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-900" id="delete-modal-title">确认删除</h3>
+                <button onclick="closeDeleteModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+            </div>
+            <div class="px-3 py-4">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-yellow-500 text-2xl"></i>
+                    <p class="text-sm text-gray-700" id="delete-modal-msg">确定要删除这些表单记录吗？此操作不可恢复。</p>
+                </div>
+                <input type="hidden" id="delete-id">
+                <input type="hidden" id="delete-is-batch" value="false">
+            </div>
+            <div class="px-3 py-4 border-t bg-gray-50 flex justify-end gap-3 rounded-b-lg">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">取消</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 transition-colors"><i class="fa-solid fa-trash mr-1"></i>确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        $(function() {
+            // ============ 状态筛选 ============
+            $('#status-filter').on('change', function() {
+                window.location.href = '/admin/forms?status=' + $(this).val();
+            });
+
+            // ============ 刷新按钮 ============
+            $('#refresh-btn').on('click', function() { window.location.reload(); });
+
+            // ============ 全选 / 单选用 ============
+            var $batchBar = $('#batch-bar');
+            var $batchCount = $('#batch-count');
+            var $selectAll = $('#select-all');
+
+            function getSelectedIds() {
+                return $('.row-checkbox:checked').map(function() { return parseInt(this.value); }).get();
+            }
+
+            function updateBatchBar() {
+                var ids = getSelectedIds();
+                var count = ids.length;
+                $batchCount.text(count);
+                if (count > 0) {
+                    $batchBar.addClass('visible');
+                } else {
+                    $batchBar.removeClass('visible');
+                    $selectAll.prop('checked', false);
+                }
+                // 同步全选框
+                var total = $('.row-checkbox').length;
+                $selectAll.prop('checked', count > 0 && count === total);
+                // 行高亮
+                $('.form-row').removeClass('row-selected');
+                $('.row-checkbox:checked').closest('.form-row').addClass('row-selected');
+            }
+
+            $selectAll.on('change', function() {
+                $('.row-checkbox').prop('checked', this.checked);
+                updateBatchBar();
+            });
+
+            $(document).on('change', '.row-checkbox', updateBatchBar);
+
+            // 取消选择
+            $('#batch-clear').on('click', function() {
+                $('.row-checkbox').prop('checked', false);
+                updateBatchBar();
+            });
+
+            // ============ 批量标记已处理 ============
+            $('#batch-mark-processed').on('click', function() {
+                var ids = getSelectedIds();
+                if (!ids.length) return;
+                $.ajax({
+                    url: '/admin/forms/batch-process',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ ids: ids, processed: true }),
+                    success: function(res) {
+                        showToast(res.message || '操作成功', 'success');
+                        setTimeout(function() { window.location.reload(); }, 600);
+                    },
+                    error: function(xhr) {
+                        var msg = '操作失败';
+                        try { msg = JSON.parse(xhr.responseText).message || msg; } catch(e) {}
+                        showToast(msg, 'error');
+                    }
+                });
+            });
+
+            // ============ 批量标记未处理 ============
+            $('#batch-mark-unprocessed').on('click', function() {
+                var ids = getSelectedIds();
+                if (!ids.length) return;
+                $.ajax({
+                    url: '/admin/forms/batch-process',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ ids: ids, processed: false }),
+                    success: function(res) {
+                        showToast(res.message || '操作成功', 'success');
+                        setTimeout(function() { window.location.reload(); }, 600);
+                    },
+                    error: function(xhr) {
+                        var msg = '操作失败';
+                        try { msg = JSON.parse(xhr.responseText).message || msg; } catch(e) {}
+                        showToast(msg, 'error');
+                    }
+                });
+            });
+
+            // ============ 批量删除 ============
+            $('#batch-delete').on('click', function() {
+                var ids = getSelectedIds();
+                if (!ids.length) return;
+                $('#delete-id').val(ids.join(','));
+                $('#delete-is-batch').val('true');
+                $('#delete-modal-title').text('批量删除');
+                $('#delete-modal-msg').text('确定要删除选中的 ' + ids.length + ' 条表单记录吗？此操作不可恢复。');
+                $('#delete-modal-overlay').removeClass('hidden');
+            });
+
+            // ============ 单条查看 ============
+            $(document).on('click', '.view-btn', function() {
+                var id = $(this).data('id');
+                loadFormDetail(id);
+            });
+
+            // 查看模态框中的上一条/下一条
+            window.viewPrev = function() {
+                var ids = getTableIdsInOrder();
+                var cur = parseInt($('#view-modal-overlay').data('current-id'));
+                var idx = ids.indexOf(cur);
+                if (idx > 0) loadFormDetail(ids[idx - 1]);
+            };
+            window.viewNext = function() {
+                var ids = getTableIdsInOrder();
+                var cur = parseInt($('#view-modal-overlay').data('current-id'));
+                var idx = ids.indexOf(cur);
+                if (idx < ids.length - 1) loadFormDetail(ids[idx + 1]);
+            };
+
+            function getTableIdsInOrder() {
+                return $('.form-row').map(function() { return parseInt($(this).data('id')); }).get();
+            }
+
+            function loadFormDetail(id) {
+                $.ajax({
+                    url: '/admin/api/forms/' + id,
+                    method: 'GET',
+                    beforeSend: function() {
+                        $('#view-created-at, #view-source, #view-name, #view-email, #view-phone, #view-status, #view-subject, #view-message').text('加载中...');
+                        $('#view-modal-overlay').removeClass('hidden').data('current-id', id);
+                    },
+                    success: function(res) {
+                        if (res.success) {
+                            var f = res.form;
+                            $('#view-created-at').text(f.createdAt ? f.createdAt.substring(0, 16).replace('T', ' ') : '-');
+                            $('#view-source').text(f.source || '-');
+                            $('#view-name').text(f.name || '-');
+                            $('#view-email').text(f.email || '-');
+                            $('#view-phone').text(f.phone || '-');
+                            $('#view-status').html(f.processed
+                                ? '<span class="px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-700">已处理</span>'
+                                : '<span class="px-2 py-0.5 text-xs rounded-full bg-yellow-100 text-yellow-700">未处理</span>');
+                            $('#view-subject').text(f.subject || '-');
+                            $('#view-message').text(f.message || '-');
+                            // 显示/隐藏导航按钮
+                            var ids = getTableIdsInOrder();
+                            var idx = ids.indexOf(id);
+                            $('#view-prev-btn').toggleClass('hidden', idx <= 0);
+                            $('#view-next-btn').toggleClass('hidden', idx >= ids.length - 1);
+                        } else {
+                            showToast('加载失败: ' + (res.message || '未知错误'), 'error');
+                            closeViewModal();
+                        }
+                    },
+                    error: function() { showToast('网络错误，请重试', 'error'); closeViewModal(); }
+                });
+            }
+
+            // ============ 编辑按钮 ============
+            $(document).on('click', '.edit-btn', function() {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: '/admin/api/forms/' + id,
+                    method: 'GET',
+                    beforeSend: function() {
+                        $('#edit-id').val(''); $('#edit-name, #edit-email, #edit-phone, #edit-subject').val('加载中...');
+                        $('#edit-message').val(''); $('#edit-processed').prop('checked', false);
+                        $('#edit-modal-overlay').removeClass('hidden');
+                    },
+                    success: function(res) {
+                        if (res.success) {
+                            var f = res.form;
+                            $('#edit-id').val(f.id); $('#edit-name').val(f.name || '');
+                            $('#edit-email').val(f.email || ''); $('#edit-phone').val(f.phone || '');
+                            $('#edit-subject').val(f.subject || ''); $('#edit-message').val(f.message || '');
+                            $('#edit-processed').prop('checked', f.processed);
+                        } else {
+                            showToast('加载失败: ' + (res.message || '未知错误'), 'error');
+                            closeEditModal();
+                        }
+                    },
+                    error: function() { showToast('网络错误，请重试', 'error'); closeEditModal(); }
+                });
+            });
+
+            // ============ 单条删除按钮 ============
+            $(document).on('click', '.delete-btn', function() {
+                var id = $(this).data('id');
+                $('#delete-id').val(id);
+                $('#delete-is-batch').val('false');
+                $('#delete-modal-title').text('确认删除');
+                $('#delete-modal-msg').text('确定要删除这条表单记录吗？此操作不可恢复。');
+                $('#delete-modal-overlay').removeClass('hidden');
+            });
+
+            // ============ 确认删除 ============
+            $('#confirm-delete-btn').on('click', function() {
+                var isBatch = $('#delete-is-batch').val() === 'true';
+                var $btn = $(this);
+                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i>删除中...');
+
+                var requestData, url;
+                if (isBatch) {
+                    url = '/admin/forms/batch-delete';
+                    var idStr = $('#delete-id').val();
+                    requestData = JSON.stringify({ ids: idStr.split(',').map(Number) });
+                } else {
+                    url = '/admin/forms/' + $('#delete-id').val() + '/delete';
+                }
+
+                $.ajax({
+                    url: url,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: requestData,
+                    success: function(res) {
+                        closeDeleteModal();
+                        showToast(res && res.message ? res.message : '删除成功', 'success');
+                        setTimeout(function() { window.location.reload(); }, 800);
+                    },
+                    error: function(xhr) {
+                        var msg = '删除失败，请重试';
+                        try { msg = JSON.parse(xhr.responseText).message || msg; } catch(e) {}
+                        showToast(msg, 'error');
+                        $btn.prop('disabled', false).html('<i class="fa-solid fa-trash mr-1"></i>确认删除');
+                    }
+                });
+            });
+
+            // ============ 编辑提交 ============
+            window.submitEditForm = function(e) {
+                e.preventDefault();
+                var id = $('#edit-id').val();
+                $.ajax({
+                    url: '/admin/forms/' + id + '/edit',
+                    method: 'POST',
+                    data: {
+                        name: $('#edit-name').val(),
+                        email: $('#edit-email').val(),
+                        phone: $('#edit-phone').val(),
+                        subject: $('#edit-subject').val(),
+                        message: $('#edit-message').val(),
+                        processed: $('#edit-processed').is(':checked')
+                    },
+                    success: function() {
+                        closeEditModal();
+                        showToast('表单更新成功', 'success');
+                        setTimeout(function() { window.location.reload(); }, 800);
+                    },
+                    error: function() { showToast('保存失败，请重试', 'error'); }
+                });
+            };
+        });
+
+        // ============ 模态框控制 ============
+        function closeViewModal() { $('#view-modal-overlay').addClass('hidden'); }
+        function closeEditModal() { $('#edit-modal-overlay').addClass('hidden'); }
+        function closeDeleteModal() { $('#delete-modal-overlay').addClass('hidden'); }
+
+        $(document).on('click', '#view-modal-overlay', function(e) { if (e.target === this) closeViewModal(); });
+        $(document).on('click', '#edit-modal-overlay', function(e) { if (e.target === this) closeEditModal(); });
+        $(document).on('click', '#delete-modal-overlay', function(e) { if (e.target === this) closeDeleteModal(); });
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape') { closeViewModal(); closeEditModal(); closeDeleteModal(); }
+        });
+
+        // ============ 分页工具 ============
+        function changePageSize(size) {
+            var params = new URLSearchParams(window.location.search);
+            params.set('size', size); params.set('page', '0');
+            window.location.href = '/admin/forms?' + params.toString();
+        }
+        function jumpToPage() {
+            var page = parseInt($('#jump-page').val());
+            var maxPage = /*[[${totalPages}]]*/ 1;
+            if (isNaN(page) || page < 1) page = 1;
+            if (page > maxPage) page = maxPage;
+            var params = new URLSearchParams(window.location.search);
+            params.set('page', page - 1);
+            window.location.href = '/admin/forms?' + params.toString();
+        }
+
+        // ============ Toast ============
+        function showToast(message, type) {
+            type = type || 'success';
+            var icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle');
+            var $toast = $('<div class="toast ' + type + '"><i class="fa ' + icon + '"></i> ' + message + '</div>');
+            $('body').append($toast);
+            setTimeout(function() { $toast.addClass('fade-out'); setTimeout(function() { $toast.remove(); }, 300); }, 2500);
+        }
+    </script>
+</body>
+</html>

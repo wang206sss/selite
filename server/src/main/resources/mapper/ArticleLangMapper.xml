@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.instrument.mp.mapper.ArticleLangMapper">
+
+    <select id="selectByArticleIdsAndLangs" resultType="com.instrument.mp.entity.ArticleLang">
+        SELECT id, article_id AS articleId, lang_code AS langCode,
+               title, summary, content,
+               create_time AS createTime, update_time AS updateTime
+        FROM article_i18n
+        WHERE article_id IN
+        <foreach collection="articleIds" item="aid" open="(" separator="," close=")">
+            #{aid}
+        </foreach>
+        AND lang_code IN
+        <foreach collection="langs" item="lc" open="(" separator="," close=")">
+            #{lc}
+        </foreach>
+    </select>
+
+    <delete id="deleteByArticleId">
+        DELETE FROM article_i18n WHERE article_id = #{articleId}
+    </delete>
+
+</mapper>

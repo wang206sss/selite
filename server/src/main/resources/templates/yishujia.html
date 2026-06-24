@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萨克斯艺术家合集 - 探索顶尖演奏家</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/v4-shims.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <!-- 导航栏 -->
+    <th:block th:replace="fragments/header :: header-content"></th:block>
+    <div class="h-16 md:h-20"></div>
+
+    <!-- 页面标题区域 -->
+    <section class="pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-14 lg:pb-16 bg-gradient-to-b from-secondary to-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 text-shadow-lg" th:text="#{artist.list_title}">
+                    全球顶尖萨克斯艺术家合集
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-8" th:text="#{artist.list_subtitle}">
+                    探索来自世界各地的杰出萨克斯演奏家，感受不同风格、流派的独特魅力，发现属于你的音乐灵感
+                </p>
+                <div class="relative max-w-2xl mx-auto">
+                    <input type="text" th:placeholder="#{artist.search_placeholder}" placeholder="搜索艺术家、风格或作品..." 
+                        class="w-full py-3 pl-12 pr-4 rounded-full border border border-white/30 bg-white/10 backdrop-blur-sm text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                    <i class="fa fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家分类筛选 -->
+    <section class="py-8 bg-white shadow-md -mt-8 relative z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="text-sm text-neutral-500">
+                    <span th:text="#{artist.total_prefix}">共</span> <span class="font-semibold text-neutral-800" th:text="${artists != null ? artists.size() : 0}">0</span> <span th:text="#{artist.total_suffix}">位艺术家</span>
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    <button class="filter-btn filter-active px-4 py-2 rounded-full text-sm font-medium transition-colors" data-filter="all" th:text="#{artist.ally}">
+                        全部艺术家
+                    </button>
+                    <button th:each="genre : ${genres}" th:text="${genre}"
+                        th:attr="data-filter=${genre}"
+                        class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-neutral-100 hover:bg-neutral-200 transition-colors"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家合集展示 -->
+    <section class="py-12 sm:py-14 lg:py-16 bg-neutral-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- 精选艺术家 -->
+            <div id="featured-artists" class="mb-16" th:if="${featuredArtists != null && !featuredArtists.isEmpty()}">
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-8" th:text="#{artist.featured}">精选艺术家</h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+                    <div th:each="a : ${featuredArtists}" class="artist-card bg-white rounded-xl shadow-card overflow-hidden group" th:attr="data-category=${a.genre}">
+                        <div class="relative h-48 sm:h-56 lg:h-64 overflow-hidden">
+                            <img th:src="${a.imageUrl != null && !a.imageUrl.isEmpty()} ? ${a.imageUrl} : 'https://picsum.photos/800/600'"
+                                 th:alt="${a.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-4 sm:p-5 lg:p-6">
+                                <span class="inline-block px-2 sm:px-6 py-1 bg-primary text-white rounded-full text-[10px] sm:text-xs font-medium mb-1 sm:mb-2" th:text="${a.genre}">风格</span>
+                                <h3 class="text-lg sm:text-xl lg:text-2xl font-bold text-white mb-1" th:text="${a.name}">艺术家名</h3>
+                                <p class="text-white/80 text-xs sm:text-sm" th:text="${a.nationality}">国籍</p>
+                            </div>
+                        </div>
+                        <div class="p-4 sm:p-5 lg:p-6">
+                            <p class="text-neutral-600 text-sm sm:text-base mb-3 sm:mb-4 line-clamp-3 text-auto-wrap text-auto-wrap" th:text="${a.biography} ?: '杰出萨克斯演奏家'">简介</p>
+                            <div class="flex flex-wrap gap-1 sm:gap-2 mb-3 sm:mb-4" th:if="${a.tagList != null && !a.tagList.isEmpty()}">
+                                <span th:each="tag : ${a.tagList}" class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-[10px] sm:text-xs text-auto-wrap" th:text="${tag}"></span>
+                            </div>
+                            <a th:href="@{/saxophone_artists/{id}(id=${a.id})}" class="inline-flex items-center text-primary text-sm sm:text-base font-medium hover:text-primary/80 transition-colors">
+                                查看艺术家详情 <i class="fa fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 所有艺术家 -->
+            <div id="artists-grid">
+                <div class="flex flex-wrap items-center justify-between mb-8">
+                    <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800" th:text="#{artist.all}">
+                        所有艺术家
+                    </h2>
+                    <div class="flex items-center mt-4 sm:mt-0">
+                        <label for="sort-artists" class="text-neutral-600 mr-2 text-auto-wrap" th:text="#{artist.paixu}">排序方式:</label>
+                        <select id="sort-artists" class="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            <option value="popular" th:text="#{artist.sort_popular}">按人气</option>
+                            <option value="newest" th:text="#{artist.sort_newest}">最新加入</option>
+                            <option value="name" th:text="#{artist.sort_name}">按姓名</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+                    <div th:each="a : ${artists}" class="artist-card bg-white rounded-xl shadow-card overflow-hidden group fade-in" th:attr="data-category=${a.genre}">
+                        <div class="relative h-36 sm:h-48 lg:h-56 overflow-hidden">
+                            <img th:src="${a.imageUrl != null && !a.imageUrl.isEmpty()} ? ${a.imageUrl} : 'https://picsum.photos/600/400'"
+                                 th:alt="${a.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
+                                <h3 class="text-sm sm:text-base lg:text-lg font-bold text-white truncate" th:text="${a.name}">艺术家名</h3>
+                                <p class="text-white/80 text-[10px] sm:text-xs" th:text="${a.genre}">风格</p>
+                            </div>
+                        </div>
+                        <div class="p-3 sm:p-4">
+                            <div class="flex items-center mb-2 sm:mb-3">
+                                <div class="flex text-yellow-400 text-[10px] sm:text-xs">
+                                    <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                                </div>
+                                <span class="text-neutral-500 text-[10px] sm:text-xs ml-1 sm:ml-2">5.0</span>
+                            </div>
+                            <a th:href="@{/saxophone_artists/{id}(id=${a.id})}" class="text-primary text-xs sm:text-sm font-medium hover:text-primary/80 transition-colors">
+                                查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 加载更多按钮 -->
+                <div class="text-center mt-12">
+                    <button id="load-more" class="px-4 py-3 bg-white text-neutral-800 border border-neutral-300 rounded-lg hover:bg-neutral-50 transition-all font-medium shadow-sm hover:shadow-md text-clamp-btn" th:text="#{artist.load_more}">
+                        加载更多艺术家 <i class="fa fa-refresh ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家风格分类展示 -->
+    <section class="py-12 sm:py-14 lg:py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-12 lg:mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-4" th:text="#{artist.explore_style}">按风格探索</h2>
+                <p class="text-neutral-600 max-w-3xl mx-auto text-auto-wrap text-auto-wrap" th:text="#{artist.explore_style_desc}">不同风格的萨克斯音乐带给你截然不同的听觉体验，探索你喜爱的音乐风格</p>
+            </div>
+            
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6" th:if="${genreList != null && !genreList.isEmpty()}">
+                <a th:each="g : ${genreList}" href="#" class="genre-card group relative h-48 sm:h-64 lg:h-80 rounded-xl overflow-hidden gallery-item" th:attr="data-genre=${g.name}">
+                    <img th:src="${g.cover}" th:alt="${g.name}" class="w-full h-full object-cover img-loading">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent group-hover:from-secondary/80 transition-colors duration-300"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <div class="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                            <i class="fa fa-music text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2" th:text="${g.name}">风格名称</h3>
+                        <p class="text-white/80 text-sm mb-4" th:text="${g.count} + '位艺术家'">0位艺术家</p>
+                        <span class="inline-flex items-center text-white text-sm group-hover:translate-x-2 transition-transform duration-300">
+                            探索艺术家 <i class="fa fa-arrow-right ml-2"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 视频内容板块 - 新样式 -->
+    <section class="py-12 sm:py-14 lg:py-16 bg-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-white mb-4" th:text="#{artist.wonderful_videos}">精彩视频</h2>
+                <p class="text-neutral-300 max-w-3xl mx-auto" th:text="#{artist.videos_subtitle}">欣赏顶尖萨克斯艺术家的精彩演奏视频，感受现场音乐的独特魅力</p>
+            </div>
+            
+            <!-- 主推视频 -->
+            <div class="mb-12 max-w-5xl mx-auto" th:if="${featuredVideo != null}">
+                <div class="bg-neutral-900 rounded-2xl overflow-hidden shadow-video">
+                    <!-- 视频播放区 -->
+                    <div class="relative">
+                        <div class="aspect-video">
+                            <video th:if="${featuredVideo.videoUrl != null}"
+                                   th:src="@{/api/video/stream(file=${#strings.substringAfter(featuredVideo.videoUrl, '/uploads/videos/')})}"
+                                   class="w-full h-full object-cover" controls playsinline></video>
+                            <img th:unless="${featuredVideo.videoUrl != null}"
+                                 th:src="${featuredVideo.thumbnailUrl} ?: 'https://picsum.photos/id/1088/1600/900'"
+                                 class="w-full h-full object-cover" alt="视频封面">
+                        </div>
+                        <div class="absolute top-4 left-4 pointer-events-none">
+                            <span class="bg-primary text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg text-nowrap"><i class="fa fa-fire mr-2"></i><span th:text="#{artist.hot_pick}">热门推荐</span></span>
+                        </div>
+                        <div class="absolute top-4 right-4 video-duration text-white text-sm font-medium px-3 py-1 rounded-full pointer-events-none" th:text="${featuredVideo.duration}">00:00</div>
+                    </div>
+                    <!-- 视频信息区 - 移动端堆叠布局 -->
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4">
+                        <div class="flex items-center gap-3">
+                            <img th:src="${featuredVideo.performerAvatar} ?: 'https://picsum.photos/id/1074/100/100'" class="w-10 h-10 rounded-full border-2 border-primary object-cover flex-shrink-0" alt="头像">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-white text-base sm:text-lg truncate" th:text="${featuredVideo.title}">视频标题</h3>
+                                <p class="text-neutral-400 text-xs sm:text-sm" th:text="${featuredVideo.performer}">演奏者</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 sm:gap-5 text-neutral-400 text-xs sm:text-sm flex-wrap">
+                            <span class="flex items-center gap-1"><i class="fa fa-eye"></i><span th:text="${featuredVideo.viewCount}">0</span> 次观看</span>
+                            <span class="flex items-center gap-1"><i class="fa fa-thumbs-up"></i><span th:text="${featuredVideo.likeCount}">0</span></span>
+                            <span class="flex items-center gap-1"><i class="fa fa-comment"></i><span th:text="${featuredVideo.commentCount}">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频列表 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto" th:if="${videos != null && !videos.isEmpty()}">
+                <div th:each="v : ${videos}" th:if="${featuredVideo == null || v.id != featuredVideo.id}"
+                     class="video-card flex flex-col sm:flex-row bg-neutral-700 rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 group cursor-pointer"
+                     th:with="streamUrl=${v.videoUrl != null ? '/api/video/stream?file=' + #strings.substringAfter(v.videoUrl, '/uploads/videos/') : ''}"
+                     th:attr="data-video-url=${streamUrl}">
+                    <div class="relative sm:w-2/5 aspect-video sm:aspect-auto h-48 sm:h-auto overflow-hidden flex-shrink-0">
+                        <img th:src="${v.thumbnailUrl} ?: 'https://picsum.photos/600/400'"
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading" alt="缩略图">
+                        <div class="absolute inset-0 video-overlay pointer-events-none"></div>
+                        <div class="play-button absolute top-1/2 left-1/2 w-14 h-14 sm:w-12 sm:h-12 rounded-full bg-primary/90 flex items-center justify-center pointer-events-none">
+                            <i class="fa fa-play text-white text-lg sm:text-base"></i>
+                        </div>
+                        <div class="absolute top-3 right-3 video-duration text-white text-xs font-medium px-2 py-1 rounded pointer-events-none" th:text="${v.duration}">00:00</div>
+                    </div>
+                    <div class="p-4 sm:p-5 sm:w-3/5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg text-white mb-1 sm:mb-2 group-hover:text-primary transition-colors line-clamp-2" th:text="${v.title}">视频标题</h3>
+                            <p class="text-neutral-300 text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-2" th:text="${v.title}">视频描述</p>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <img th:src="${v.performerAvatar} ?: 'https://picsum.photos/100/100'" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full mr-2" alt="头像">
+                                <span class="text-neutral-300 text-xs sm:text-sm" th:text="${v.performer}">演奏者</span>
+                            </div>
+                            <span class="text-neutral-400 text-xs"><i class="fa fa-eye mr-1"></i><span th:text="${v.viewCount}">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80 transition-colors">
+                    查看更多视频 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 动态订阅板块 -->
+    <section class="py-12 sm:py-14 lg:py-16 bg-gradient-to-r from-secondary to-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4 text-shadow" th:text="#{artist.subscribe_title}">订阅艺术家动态</h2>
+                    <p class="text-white/80 max-w-2xl mx-auto" th:text="#{artist.subscribe_desc}">
+                        第一时间获取您喜爱的萨克斯艺术家最新动态、演出信息和独家内容，不错过任何精彩时刻
+                    </p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 lg:p-8 shadow-lg">
+                    <form id="subscription-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium mb-2" th:text="#{contact.name}">姓名</label>
+                                <input type="text" id="name" name="name" th:placeholder="#{contact.name_placeholder}"  placeholder="请输入您的姓名" 
+                                    class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium mb-2" th:text="#{artist.subscribe_email}">电子邮箱</label>
+                                <input type="email" id="email" name="email" th:placeholder="#{artist.subscribe_placeholder}"  placeholder="请输入您的邮箱地址" 
+                                    class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2" th:text="#{artist.subscribe_styles}">您感兴趣的艺术家风格（可多选）</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="jazz" class="mr-2 text-primary">
+                                    <span th:text="#{artist.style_jazz}">爵士风格</span>
+                                </label>
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="classical" class="mr-2 text-primary">
+                                    <span th:text="#{artist.style_classical}">古典风格</span>
+                                </label>
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="modern" class="mr-2 text-primary">
+                                    <span th:text="#{artist.style_modern}">现代流行</span>
+                                </label>
+                                <label class="flex items-center p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
+                                    <input type="checkbox" name="styles" value="latin" class="mr-2 text-primary">
+                                    <span th:text="#{artist.style_latin}">拉丁风格</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" required class="mr-2 text-primary">
+                                <span class="text-sm text-white/80" th:text="#{artist.subscribe_agreement}">我同意接收艺术家动态和相关资讯，并且已阅读并同意<a href="#" class="text-primary hover:underline" ><span th:text="#{footer.privacy}">隐私政策</span></a>
+                            </label>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="px-4 py-3 bg-primary text-white font-medium rounded-lg shadow-button hover:bg-primary/90 transition-all transform hover:-translate-y-1 text-clamp-btn" th:text="#{artist.subscribe_button}">
+                                立即订阅
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="mt-10 text-center text-white/70 text-sm" >
+                    <p th:text="#{artist.subscribe_privacy}">我们尊重您的隐私，您可以随时取消订阅。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+
+    <!-- 视频播放模态框 -->
+    <div id="video-modal" class="fixed inset-0 bg-black/95 z-50 hidden items-center justify-center">
+        <div class="relative w-full max-w-4xl px-2 sm:px-4">
+            <button id="close-modal" class="absolute -top-10 sm:-top-12 right-2 sm:right-4 text-white hover:text-primary transition-colors p-2" aria-label="关闭视频">
+                <i class="fa fa-times text-2xl sm:text-3xl"></i>
+            </button>
+            <div class="w-full aspect-video bg-black rounded-lg overflow-hidden">
+                <video id="video-player" class="w-full h-full" controls playsinline></video>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知提示容器 -->
+    <div id="notification-container" class="fixed top-20 right-4 z-50"></div>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white', 'shadow-md');
+                navbar.classList.remove('bg-white/90');
+            } else {
+                navbar.classList.remove('bg-white', 'shadow-md');
+                navbar.classList.add('bg-white/90');
+            }
+        });
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    // 如果是移动端，点击后关闭菜单
+                    // const mobileMenu = document.getElementById('mobile-menu');
+                    // if (!mobileMenu.classList.contains('hidden')) {
+                    //     mobileMenu.classList.add('hidden');
+                    // }
+                }
+            });
+        });
+        // 艺术家分类筛选功能 - 包含精选艺术家显示/隐藏逻辑
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const artistCards = document.querySelectorAll('.artist-card');
+        const featuredArtists = document.getElementById('featured-artists');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('filter-active');
+                    btn.classList.add('bg-neutral-100', 'hover:bg-neutral-200');
+                });
+                this.classList.add('filter-active');
+                this.classList.remove('bg-neutral-100', 'hover:bg-neutral-200');
+                const filter = this.getAttribute('data-filter');
+                if (filter === 'all') {
+                    featuredArtists.style.display = 'block';
+                } else {
+                    featuredArtists.style.display = 'none';
+                }
+                artistCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                        setTimeout(() => {
+                            card.classList.add('fade-in');
+                        }, 50);
+                    } else {
+                        card.style.display = 'none';
+                        card.classList.remove('fade-in');
+                    }
+                });
+            });
+        });
+        // 按风格探索 - 点击风格卡片触发筛选
+        document.querySelectorAll('.genre-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                e.preventDefault();
+                const genre = this.getAttribute('data-genre');
+                // 找到匹配的筛选按钮并触发点击
+                const targetBtn = document.querySelector(`.filter-btn[data-filter="${genre}"]`);
+                if (targetBtn) {
+                    targetBtn.click();
+                    // 滚动到艺术家区域
+                    const artistsSection = document.getElementById('featured-artists') || document.querySelector('#artists-grid');
+                    if (artistsSection) {
+                        artistsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+
+        // 加载更多艺术家
+        document.getElementById('load-more').addEventListener('click', function() {
+            const button = this;
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 加载中...';
+            setTimeout(() => {
+                button.disabled = false;
+                button.innerHTML = originalText;
+                showNotification('已加载全部艺术家', 'success');
+            }, 1500);
+        });
+        // 订阅表单提交处理
+        document.getElementById('subscription-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 提交中...';
+            setTimeout(() => {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+                showNotification('订阅成功！您将收到艺术家最新动态', 'success');
+                this.reset();
+            }, 1500);
+        });
+        // 视频弹窗播放功能
+        const videoModal = document.getElementById('video-modal');
+        const videoPlayer = document.getElementById('video-player');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        function openVideoModal(videoUrl) {
+            videoPlayer.src = videoUrl;
+            videoModal.classList.remove('hidden');
+            videoModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVideoModal() {
+            videoPlayer.pause();
+            videoPlayer.src = '';
+            videoModal.classList.add('hidden');
+            videoModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        closeModalBtn.addEventListener('click', closeVideoModal);
+        videoModal.addEventListener('click', function(e) {
+            if (e.target === videoModal) closeVideoModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !videoModal.classList.contains('hidden')) closeVideoModal();
+        });
+
+        // 点击视频列表卡片 → 弹出弹窗播放
+        document.querySelectorAll('.video-card[data-video-url]').forEach(card => {
+            card.addEventListener('click', function() {
+                const url = this.getAttribute('data-video-url');
+                if (url) openVideoModal(url);
+            });
+        });
+        function showNotification(message, type) {
+            const notificationContainer = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `px-6 py-4 rounded-lg shadow-lg flex items-center mb-4 transform transition-all duration-300 translate-x-full ${
+                type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'
+            }`;
+            notification.innerHTML = `
+                <i class="fa ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-3 text-xl"></i>
+                <span>${message}</span>
+            `;
+            notificationContainer.appendChild(notification);
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 10);
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+        // 图片加载处理
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                img.onload = function() {
+                    img.classList.remove('opacity-0', 'img-loading');
+                    img.classList.add('opacity-100');
+                };
+                img.onerror = function() {
+                    img.classList.remove('img-loading');
+                    img.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" fill="%23f0f0f0"/%3E%3Cpath d="M40 40 L60 60 M60 40 L40 60" stroke="%23999" stroke-width="2"/%3E%3C/svg%3E';
+                    img.alt = '图片加载失败';
+                    img.classList.remove('opacity-0');
+                    img.classList.add('opacity-100');
+                };
+                if (img.complete) {
+                    img.onload();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

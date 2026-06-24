@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赠品管理 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="ml-64 p-12 min-h-screen">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800"><i class="fa fa-gift text-yellow-500 mr-3"></i>赠品套餐管理</h1>
+                <p class="text-sm text-gray-500 mt-2">创建赠品套餐包，每个套餐包含多项赠品，编辑产品时可选择关联</p>
+            </div>
+            <button onclick="openAddDialog()" class="px-5 py-2.5 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors font-medium">
+                <i class="fa fa-plus mr-2"></i>新增套餐
+            </button>
+        </div>
+
+        <div id="gift-list" class="space-y-3">
+            <p class="text-center text-gray-400 py-8"><i class="fa fa-spinner fa-spin"></i> 加载中...</p>
+        </div>
+    </main>
+
+    <!-- 编辑对话框 -->
+    <div id="gift-dialog" class="hidden fixed inset-0 z-50 bg-black/50 flex items-start justify-center pt-10 overflow-y-auto">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 p-6 mb-10" onclick="event.stopPropagation()">
+            <h3 id="dialog-title" class="text-xl font-bold text-gray-800 mb-4">新增赠品套餐</h3>
+            <form id="gift-form" onsubmit="saveGift(event)">
+                <input type="hidden" id="gift-id">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">套餐名称 <span class="text-red-500">*</span></label>
+                    <input type="text" id="gift-name" required maxlength="200"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500" placeholder="例如：A1中音萨克斯套餐">
+                </div>
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-medium text-gray-700">套餐赠品项</label>
+                        <button type="button" onclick="addItemRow()" class="text-xs text-yellow-600 hover:text-yellow-700">
+                            <i class="fa-solid fa-circle-plus mr-1"></i>添加赠品项
+                        </button>
+                    </div>
+                    <div id="items-container" class="space-y-3"></div>
+                </div>
+                <div class="flex gap-3 justify-end border-t pt-4">
+                    <button type="button" onclick="closeDialog()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600">保存套餐</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        var editItems = [];
+
+        function loadList() {
+            fetch('/admin/gifts/api/all')
+                .then(function(r) { return r.json(); })
+                .then(function(gifts) {
+                    var container = document.getElementById('gift-list');
+                    if (!gifts || gifts.length === 0) {
+                        container.innerHTML = '<div class="text-center py-12"><i class="fa fa-gift text-5xl text-gray-300 mb-3 block"></i><p class="text-gray-400">暂无赠品套餐</p></div>';
+                        return;
+                    }
+                    var html = '';
+                    gifts.forEach(function(g) {
+                        var items = g.items || [];
+                        var count = items.length;
+                        html += '<div class="bg-white border border-gray-200 rounded-lg p-5 hover:shadow transition-shadow">';
+                        html += '<div class="flex items-start justify-between">';
+                        html += '<div class="flex-1">';
+                        html += '<h4 class="font-semibold text-gray-800 text-lg">' + g.name + '</h4>';
+                        html += '<p class="text-xs text-gray-500 mt-1">包含 ' + count + ' 件赠品</p>';
+                        if (items.length > 0) {
+                            html += '<div class="flex flex-wrap gap-2 mt-3">';
+                            items.forEach(function(it) {
+                                html += '<span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-gray-700">';
+                                if (it.image) html += '<img src="' + it.image + '" class="w-5 h-5 rounded object-cover" onerror="this.style.display=\'none\'">';
+                                html += '<i class="fa fa-gift text-yellow-400 text-xs"></i> ' + it.name + '</span>';
+                            });
+                            html += '</div>';
+                        }
+                        html += '</div>';
+                        html += '<div class="flex gap-2 ml-4">';
+                        html += '<button onclick="openEditDialog(' + g.id + ')" class="px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"><i class="fa fa-edit mr-1"></i>编辑</button>';
+                        html += '<button onclick="deleteGift(' + g.id + ')" class="px-3 py-1.5 text-sm text-red-500 hover:bg-red-50 rounded transition-colors"><i class="fa-solid fa-trash mr-1"></i>删除</button>';
+                        html += '</div></div></div>';
+                    });
+                    container.innerHTML = html;
+                })
+                .catch(function() { document.getElementById('gift-list').innerHTML = '<p class="text-red-500 text-center py-4">加载失败</p>'; });
+        }
+
+        function renderItems() {
+            var c = document.getElementById('items-container');
+            if (editItems.length === 0) {
+                c.innerHTML = '<p class="text-sm text-gray-400 text-center py-4 border border-dashed rounded-lg">暂无赠品项，点击"添加赠品项"添加</p>';
+                return;
+            }
+            var html = '';
+            editItems.forEach(function(it, i) {
+                html += '<div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border">';
+                html += '<div class="flex-1 space-y-2">';
+                html += '<input type="text" value="' + (it.name||'').replace(/"/g,'&quot;') + '" placeholder="赠品名称" onchange="editItems['+i+'].name=this.value" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">';
+                html += '<div class="flex items-center gap-2">';
+                html += '<input type="text" value="' + (it.image||'').replace(/"/g,'&quot;') + '" placeholder="图片URL或本地上传" id="item-img-'+i+'" onchange="editItems['+i+'].image=this.value" class="flex-1 px-2 py-1.5 border border-gray-300 rounded text-sm text-gray-600">';
+                html += '<label class="px-3 py-1.5 bg-blue-50 text-blue-600 rounded text-xs cursor-pointer hover:bg-blue-100 border border-blue-200 whitespace-nowrap"><i class="fa fa-upload mr-1"></i>上传<input type="file" accept="image/*" style="display:none" onchange="uploadImage('+i+',this)"></label>';
+                if (it.image) html += '<img src="'+it.image+'" class="w-8 h-8 rounded object-cover" onerror="this.style.display=\'none\'">';
+                html += '</div></div>';
+                html += '<button type="button" onclick="editItems.splice('+i+',1);renderItems();" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-circle-xmark text-lg"></i></button>';
+                html += '</div>';
+            });
+            c.innerHTML = html;
+        }
+
+        function addItemRow() { editItems.push({name:'',image:''}); renderItems(); }
+
+        function uploadImage(idx, input) {
+            var f = input.files[0]; if (!f) return;
+            var fd = new FormData(); fd.append('file', f);
+            fetch('/admin/gifts/api/upload', {method:'POST',body:fd})
+                .then(function(r){return r.json();})
+                .then(function(d){ if(d.success){editItems[idx].image=d.url;renderItems();} else alert(d.message); })
+                .catch(function(){alert('上传失败');});
+        }
+
+        function openAddDialog() {
+            document.getElementById('dialog-title').textContent='新增赠品套餐';
+            document.getElementById('gift-id').value=''; document.getElementById('gift-name').value='';
+            editItems=[]; renderItems(); document.getElementById('gift-dialog').classList.remove('hidden');
+        }
+
+        function openEditDialog(id) {
+            document.getElementById('dialog-title').textContent='编辑赠品套餐'; document.getElementById('gift-id').value=id;
+            fetch('/admin/gifts/api/all').then(function(r){return r.json();}).then(function(gifts){
+                var g = gifts.find(function(x){return x.id==id;});
+                if(g){ document.getElementById('gift-name').value=g.name; editItems=(g.items||[]).map(function(it){return{name:it.name||'',image:it.image||''};}); renderItems(); }
+                document.getElementById('gift-dialog').classList.remove('hidden');
+            });
+        }
+
+        function closeDialog() { document.getElementById('gift-dialog').classList.add('hidden'); }
+
+        function saveGift(e) {
+            e.preventDefault();
+            var id=document.getElementById('gift-id').value, name=document.getElementById('gift-name').value.trim();
+            if(!name){alert('请输入套餐名称');return;}
+            var items=[];
+            document.querySelectorAll('#items-container > div').forEach(function(row){
+                var ins=row.querySelectorAll('input[type="text"]');
+                var n=ins[0]?ins[0].value.trim():'', img=ins[1]?ins[1].value.trim():'';
+                if(n) items.push({name:n,image:img});
+            });
+            if(items.length===0 && editItems.length>0) items=editItems.filter(function(it){return it.name&&it.name.trim();});
+            var body={name:name,items:items}; if(id) body.id=parseInt(id);
+            fetch('/admin/gifts/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+                .then(function(r){return r.json();})
+                .then(function(d){if(d.success){closeDialog();loadList();alert('保存成功');}else alert(d.message);})
+                .catch(function(){alert('网络异常');});
+        }
+
+        function deleteGift(id) {
+            if(!confirm('确定删除该套餐？')) return;
+            fetch('/admin/gifts/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+                .then(function(r){return r.json();})
+                .then(function(d){if(d.success){loadList();alert('删除成功');}else alert(d.message);})
+                .catch(function(){alert('网络异常');});
+        }
+
+        document.getElementById('gift-dialog').addEventListener('click',function(e){if(e.target===this)closeDialog();});
+        loadList();
+    </script>
+</body>
+</html>

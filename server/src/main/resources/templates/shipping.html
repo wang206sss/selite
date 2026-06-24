@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
+    <title>配送信息 - ROLLINS·罗林斯</title>
+</head>
+<body class="font-inter bg-neutral-100">
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <section class="pt-28 pb-12 bg-secondary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center ">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4" th:text="#{footer.shipping_info}">配送信息</h1>
+            <p class="text-neutral-300 max-w-xl mx-auto" th:text="#{footer.shi_desc}">安全可靠的物流配送，让您的乐器安心到家</p>
+        </div>
+    </section>
+
+    <section class="py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl ">
+            <div class="bg-white rounded-2xl shadow-elegant p-8 md:p-12 space-y-8 text-neutral-700 leading-relaxed">
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{footer.shi_info}">一、配送区域</h3>
+                    <p th:text="#{footer.shi_desc}">目前支持全球范围内配送（下单前请与客服联系配送方式）。海外客户请联系客服获取国际物流方案。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{footer.shi_method}">二、配送方式</h3>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li><a href="/contact"><strong th:text="#{footer.shi_method_desc1}">联系工作人员：</strong></a><span th:text="#{footer.shi_method_desc2}">我们在全球有多家货运服务商，根据您的要求选择适合您的配送方式</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{footer.shi_time}">三、配送时效</h3>
+                    <p th:text="#{footer.shi_time_desc}">订单确认后，有库存商品通常在24-48小时内发货。定制乐器或预售商品以产品页面标注的发货时间为准。一般情况下：</p>
+                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                        <li th:text="#{footer.shi_time_desc1}">南美：15-17个工作日</li>
+                        <li th:text="#{footer.shi_time_desc2}">北美：10-15工作日</li>
+                        <li th:text="#{footer.shi_time_desc3}">东亚：10-12个工作日</li>
+                        <li th:text="#{footer.shi_time_desc4}">南亚：10-12个工作日</li>
+                        <li th:text="#{footer.shi_time_desc5}">非洲：8-15个工作日</li>
+                        <li th:text="#{footer.shi_time_desc6}">东欧：10-15个工作日</li>
+                        <li th:text="#{footer.shi_time_desc7}">西欧：8-15个工作日</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{footer.shi_fee}">四、运费说明</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li th:text="#{footer.shi_fee_desc}">订单配送费用按照配送服务商实际收取费用计算</li>
+                        <li th:text="#{footer.shi_fee_desc2}">配送价格因船运、空运，时长不等，根据商品重量、体积、距离等因素而定，具体价格请在下单前咨询客服</li>
+                        <li th:text="#{footer.shi_fee_desc3}">配送时间因配送方式不同而异，具体请咨询客服，具体请参考配送时效</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{footer.shi_pack}">五、包装标准</h3>
+                    <p th:text="#{footer.shi_pack_desc}">所有乐器均采用专业防震包装，外箱加固处理，确保运输安全。萨克斯使用原厂琴盒+外层纸箱双重保护，配件独立包装防刮花。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{footer.shi_sign}">六、签收须知</h3>
+                    <p th:text="#{footer.shi_sign_desc}">请在签收时当面检查包裹外观是否完好。如发现外包装有明显破损或变形，请拒收并立即联系客服。签收后如发现产品问题，请在24小时内联系我们处理。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+</html>

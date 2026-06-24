@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新闻编辑 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-zh-CN.min.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="container mx-auto p-8 ml-64">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold" th:text="${news.id == null ? '发布新闻' : '编辑新闻'}">新闻编辑</h1>
+            <a href="/admin/news-management" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                <i class="fa fa-arrow-left mr-2"></i>返回列表
+            </a>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <form th:action="@{/admin/news}" th:object="${news}" method="post" class="space-y-6">
+                <input type="hidden" th:field="*{id}">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">新闻标题 *</label>
+                        <input type="text" th:field="*{title}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="请输入新闻标题">
+                        <span th:if="${#fields.hasErrors('title')}" class="text-red-500 text-sm" th:errors="*{title}"></span>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">分类</label>
+                        <select th:field="*{category}" 
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">请选择分类</option>
+                            <option th:each="category : ${categories}" th:value="${category}" th:text="${category}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">作者</label>
+                        <input type="text" th:field="*{author}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="请输入作者姓名">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">图片URL</label>
+                        <input type="url" th:field="*{imageUrl}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="请输入图片链接">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">摘要</label>
+                    <textarea th:field="*{summary}" rows="3"
+                              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="请输入新闻摘要"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">新闻内容 *</label>
+                    <textarea id="newsContent" th:field="*{content}" rows="10"
+                              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="请输入新闻内容"></textarea>
+                    <span th:if="${#fields.hasErrors('content')}" class="text-red-500 text-sm" th:errors="*{content}"></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">标签</label>
+                        <input type="text" th:field="*{tags}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="请输入标签，用逗号分隔">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">SEO关键词</label>
+                        <input type="text" th:field="*{seoKeywords}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="请输入SEO关键词">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">SEO描述</label>
+                    <textarea th:field="*{seoDescription}" rows="3"
+                              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="请输入SEO描述"></textarea>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center">
+                        <input type="checkbox" th:field="*{published}" id="published" 
+                               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="published" class="ml-2 block text-sm text-gray-900">立即发布</label>
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <input type="checkbox" th:field="*{featured}" id="featured" 
+                               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="featured" class="ml-2 block text-sm text-gray-900">设为推荐</label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-4">
+                    <a href="/admin/news-management" class="bg-gray-500 text-white px-3 py-2 rounded hover:bg-gray-600">
+                        取消
+                    </a>
+                    <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600">
+                        <i class="fa fa-save mr-2"></i>
+                        <span th:text="${news.id == null ? '发布新闻' : '保存修改'}">保存</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#newsContent').summernote({
+                lang: 'zh-CN',
+                height: 400,
+                placeholder: '请输入新闻内容...',
+                toolbar: [
+                    ['style', ['style', 'bold', 'italic', 'underline', 'clear']],
+                    ['font', ['fontname', 'fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph', 'height']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'picture', 'video', 'hr']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ],
+                callbacks: {
+                    onImageUpload: function(files) {
+                        for (let file of files) {
+                            let formData = new FormData();
+                            formData.append('file', file);
+                            fetch('/admin/upload', {
+                                method: 'POST',
+                                body: formData
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    $('#newsContent').summernote('insertImage', data.url);
+                                } else {
+                                    alert('图片上传失败: ' + (data.message || '未知错误'));
+                                }
+                            })
+                            .catch(err => {
+                                alert('图片上传失败: ' + err.message);
+                            });
+                        }
+                    }
+                }
+            });
+
+            // 表单验证
+            $('form').on('submit', function(e) {
+                const title = $('input[name="title"]').val().trim();
+                const content = $('#newsContent').summernote('code').trim();
+
+                if (!title) {
+                    alert('请输入新闻标题');
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!content || content === '<p><br></p>') {
+                    alert('请输入新闻内容');
+                    e.preventDefault();
+                    return;
+                }
+            });
+
+            // 自动生成摘要
+            $('#newsContent').on('summernote.change', function() {
+                const content = $('#newsContent').summernote('code');
+                const summaryField = $('textarea[name="summary"]');
+                if (!summaryField.val() && content.length > 100) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = content;
+                    const text = tempDiv.textContent || tempDiv.innerText || '';
+                    summaryField.val(text.substring(0, 150) + '...');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

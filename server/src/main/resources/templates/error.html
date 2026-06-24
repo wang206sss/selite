@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错误 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <div class="max-w-lg w-full bg-white rounded-lg shadow-lg p-8 i18n-container">
+        <div class="text-center">
+            <div class="text-red-500 text-6xl mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-4">出错了！</h1>
+            <p class="text-gray-600 mb-6">抱歉，页面加载时遇到了问题</p>
+            
+            <div class="bg-gray-50 rounded-lg p-4 mb-6 text-left">
+                <h3 class="font-semibold text-gray-900 mb-2">错误信息</h3>
+                <p class="text-sm text-gray-600" th:text="${error}">Internal Server Error</p>
+                
+                <h3 class="font-semibold text-gray-900 mb-2 mt-4">状态码</h3>
+                <p class="text-sm text-gray-600" th:text="${status}">500</p>
+                
+                <h3 class="font-semibold text-gray-900 mb-2 mt-4">时间</h3>
+                <p class="text-sm text-gray-600" th:text="${timestamp}">Tue Jul 29 18:25:16 CST 2025</p>
+            </div>
+            
+            <div class="flex space-x-4">
+                <a href="/" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">
+                    返回首页
+                </a>
+                <a href="/products" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600">
+                    产品列表
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

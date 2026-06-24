@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rollins 萨克斯 - 防伪验证</title>
+    <style>
+        html,body{overflow-x:hidden}img,svg,video,iframe,table{max-width:100%}
+        /* 防伪标识光泽扫过动画 */
+        .security-badge {
+            position: relative;
+            overflow: hidden;
+        }
+        .security-badge::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right,
+                rgba(255,255,255,0) 0%,
+                rgba(255,255,255,0.3) 50%,
+                rgba(255,255,255,0) 100%);
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        @keyframes shine {
+            0%   { transform: rotate(30deg) translateX(-100%); }
+            100% { transform: rotate(30deg) translateX(100%); }
+        }
+    </style>
+    <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
+    
+    
+    
+    
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700 overflow-x-hidden">
+    <!-- 导航栏 -->
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <!-- 页面标题区 -->
+    <section class="pt-24 md:pt-0 min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
+            <div class="max-w-3xl mx-auto text-center">
+                <span class="inline-block px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium mb-4" th:text="#{ac.genuine_label}">
+                    正品保障
+                </span>
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 text-shadow leading-tight" th:text="#{ac.title}">
+                    ROLLINS防伪验证
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-8 max-w-2xl mx-auto" th:text="#{ac.description}">
+                    每一支ROLLINS萨克斯都拥有唯一的防伪标识，确保您购买的是正品乐器
+                </p>
+                
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-4">
+                    <div class="flex items-center bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg">
+                        <i class="fa fa-shield text-primary text-lg sm:text-xl mr-2 sm:mr-3"></i>
+                        <span class="text-sm sm:text-base" th:text="#{ac.genuine_label}">正品保障</span>
+                    </div>
+                    <div class="flex items-center bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg">
+                        <i class="fa fa-key text-primary text-lg sm:text-xl mr-2 sm:mr-3"></i>
+                        <span class="text-sm sm:text-base" th:text="#{ac.unique_badge}">唯一标识</span>
+                    </div>
+                    <div class="flex items-center bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg">
+                        <i class="fas fa-circle-check text-primary text-lg sm:text-xl mr-2 sm:mr-3"></i>
+                        <span class="text-sm sm:text-base" th:text="#{ac.easy_badge}">便捷验证</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 防伪查询区 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-neutral-50 rounded-2xl shadow-card p-4 sm:p-6 md:p-8 mb-12 relative">
+                    <div class="absolute -right-12 -top-12 w-40 h-40 bg-primary/5 rounded-full"></div>
+                    <div class="absolute -left-8 -bottom-8 w-32 h-32 bg-secondary/5 rounded-full"></div>
+                    
+                    <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-neutral-800 mb-6 relative z-10" th:text="#{ac.input_title}">
+                        输入防伪码验证
+                    </h2>
+                    
+                    <form id="authentication-form" class="space-y-6 relative z-10">
+                        <div>
+                            <label for="security-code" class="block text-sm font-medium text-neutral-700 mb-2" th:text="#{ac.input_label}">
+                                防伪验证码
+                            </label>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <input type="text" id="security-code"
+                                    class="flex-grow px-5 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-lg" th:placeholder="#{ac.input_placeholder}"
+                                    placeholder="请输入防伪验证码" maxlength="16">
+                                <button type="submit" id="verify-btn"
+                                    class="px-4 py-3 bg-primary text-white font-medium rounded-lg shadow-lg hover:bg-primary/90 transition-all transform hover:-translate-y-1 whitespace-nowrap text-clamp-btn">
+                                    <i class="fa fa-search mr-2"></i>
+                                    <span th:text="#{ac.verify_btn}">立即验证</span>
+                                </button>
+                            </div>
+                            <p class="mt-2 text-sm text-neutral-500" th:text="#{ac.input_placeholder}">
+                                防伪码位于保修卡正面或萨克斯管身底部，由字母+数字或纯数字组成
+                            </p>
+                        </div>
+                    </form>
+                    
+                    <!-- 验证结果 - 默认隐藏 -->
+                    <div id="verification-result" class="mt-8 hidden relative z-10 scroll-mt-16 sm:scroll-mt-20">
+                        <!-- 正品结果 -->
+                        <div id="genuine-result" class="hidden p-6 bg-green-50 border border-green-200 rounded-xl">
+                            <div class="flex flex-col md:flex-row md:items-start gap-6">
+                                <div class="flex-shrink-0 w-16 h-16 rounded-full bg-green-100 flex items-center justify-center text-green-500">
+                                    <i class="fa fa-check text-3xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-green-800 mb-2" th:text="#{ac.genuine}">验证成功 - 正品保障</h3>
+                                    <p class="text-neutral-700 mb-4" th:text="#{ac.genuine_hint}">
+                                        您所查询的产品为ROLLINS正品萨克斯，请放心使用。
+                                    </p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <span class="text-sm text-neutral-500" th:text="#{ac.product_model}">产品型号</span>
+                                            <div class="font-medium" id="result-model">RSA-9902</div>
+                                        </div>
+                                        <div>
+                                            <span class="text-sm text-neutral-500" th:text="#{brand}">品牌</span>
+                                            <div class="font-medium" id="result-batch">2023-Q4-058</div>
+                                        </div>
+                                        <div>
+                                            <span class="text-sm text-neutral-500">注册时间</span>
+                                            <div class="font-medium" id="result-date">2023年11月15日</div>
+                                        </div>
+                                        <div>
+                                            <span class="text-sm text-neutral-500" th:text="#{ac.verification_count}">验证次数</span>
+                                            <div class="font-medium" id="result-count">第1次验证</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2 sm:gap-3">
+                                        <button id="save-result" class="inline-flex items-center px-3 sm:px-4 py-2 bg-green-100 text-green-800 text-sm font-medium rounded-lg hover:bg-green-200 transition-colors">
+                                            <i class="fa fa-download mr-2"></i> <span th:text="#{ac.save_result}">保存验证结果</span>
+                                        </button>
+                                        <button id="check-again" class="inline-flex items-center px-4 py-2 bg-neutral-200 text-neutral-800 font-medium rounded-lg hover:bg-neutral-300 transition-colors">
+                                            <i class="fas fa-arrows-rotate mr-2"></i> <span th:text="#{ac.verify_again}">再次验证</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 伪品结果 -->
+                        <div id="fake-result" class="hidden p-6 bg-red-50 border border-red-200 rounded-xl">
+                            <div class="flex flex-col md:flex-row md:items-start gap-6">
+                                <div class="flex-shrink-0 w-16 h-16 rounded-full bg-red-100 flex items-center justify-center text-red-500">
+                                    <i class="fas fa-xmark text-3xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-red-800 mb-2" th:text="#{ac.fake}">验证失败 - 疑似伪品</h3>
+                                    <p class="text-neutral-700 mb-4" th:text="#{ac.fake_hint}">
+                                        您所查询的防伪码不存在或已失效，该产品可能为仿冒品。
+                                    </p>
+                                    <div class="mb-4 p-4 bg-red-50 border border-red-100 rounded-lg">
+                                        <p class="text-red-700 font-medium mb-2" th:text="#{ac.warning_channels}">请警惕以下购买渠道：</p>
+                                        <ul class="list-disc pl-5 space-y-1 text-neutral-700">
+                                            <li th:text="#{ac.warning_channel_official}">非官方授权的线上平台</li>
+                                            <li th:text="#{ac.warning_channel_low_price}">价格远低于市场价的渠道</li>
+                                            <li th:text="#{ac.warning_channel_no_invoice}">无正规发票和保修卡的销售点</li>
+                                        </ul>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2 sm:gap-3">
+                                        <a href="#" class="inline-flex items-center px-3 sm:px-4 py-2 bg-red-100 text-red-800 text-sm font-medium rounded-lg hover:bg-red-200 transition-colors">
+                                            <i class="fas fa-triangle-exclamation mr-2"></i> <span th:text="#{ac.report_fake}">举报疑似假货</span>
+                                        </a>
+                                        <button id="retry-verify" class="inline-flex items-center px-4 py-2 bg-neutral-200 text-neutral-800 font-medium rounded-lg hover:bg-neutral-300 transition-colors">
+                                            <i class="fas fa-arrows-rotate mr-2"></i> <span th:text="#{ac.re_enter}">重新输入</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 验证中 -->
+                        <div id="verifying" class="hidden p-6 bg-neutral-50 border border-neutral-200 rounded-xl text-center">
+                            <div class="inline-block w-12 h-12 border-4 border-neutral-200 border-t-primary rounded-full animate-spin mb-4"></div>
+                            <h3 class="text-xl font-bold text-neutral-800 mb-2" th:text="#{ac.verifying}">验证中，请稍候...</h3>
+                            <p class="text-neutral-600 text-sm text-auto-wrap" th:text="#{ac.verifying_hint}">
+                                我们正在验证您输入的防伪码，这可能需要几秒钟时间
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 防伪码位置说明 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+                    <div class="bg-neutral-50 rounded-xl p-4 sm:p-6 shadow-card">
+                        <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                            <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                <i class="fa fa-map-marker text-lg sm:text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-neutral-800" th:text="#{ac.code_position}">防伪码位置</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base mb-4 sm:mb-6 text-auto-wrap text-auto-wrap" th:text="#{ac.code_position_hint}">
+                            ROLLINS萨克斯的防伪码位于两个位置，您可以通过以下方式找到：
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 mt-1">
+                                    <span>1</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-neutral-800 mb-1" th:text="#{ac.warranty_card}">保修卡正面</h4>
+                                    <p class="text-neutral-600 text-sm text-auto-wrap text-auto-wrap" th:text="#{ac.warranty_card_hint}">
+                                        打开乐器包装盒，可以看到保修卡片，在防伪码的位置上标明着防伪码
+                                    </p>
+                                </div>
+                            </li>
+                            <li class="flex">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 mt-1">
+                                    <span>2</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-neutral-800 mb-1" th:text="#{ac.body_bottom}">萨克斯管身底部</h4>
+                                    <p class="text-neutral-600 text-sm text-auto-wrap text-auto-wrap" th:text="#{ac.body_bottom_hint}">
+                                        在乐器主管底部靠近拇指托的位置，刻有针刺工艺防伪标识和管体编码
+                                    </p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-neutral-50 rounded-xl p-4 sm:p-6 shadow-card">
+                        <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                            <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                <i class="fa fa-lightbulb text-lg sm:text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-neutral-800" th:text="#{ac.tips}">验证小贴士</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base mb-4 sm:mb-6 text-auto-wrap text-auto-wrap" th:text="#{ac.tips_hint}">
+                            为确保您能顺利完成验证并保障权益，请留意以下事项：
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 mt-1">
+                                    <i class="fa fa-check"></i>
+                                </div>
+                                <div>
+                                    <p class="text-neutral-600 text-sm text-auto-wrap" th:text="#{ac.tips_1}">
+                                        请确保输入防伪码准确无误，区分大小写字母
+                                    </p>
+                                </div>
+                            </li>
+                            <li class="flex">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 mt-1">
+                                    <i class="fa fa-check"></i>
+                                </div>
+                                <div>
+                                    <p class="text-neutral-600 text-sm text-auto-wrap" th:text="#{ac.tips_2}">
+                                        每支乐器的防伪码只能验证10次，超过次数后被锁定
+                                    </p>
+                                </div>
+                            </li>
+                            <li class="flex">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 mt-1">
+                                    <i class="fa fa-check"></i>
+                                </div>
+                                <div>
+                                    <p class="text-neutral-600 text-sm text-auto-wrap" th:text="#{ac.tips_3}">
+                                        建议保留验证结果截图或打印保存，作为售后服务凭证
+                                    </p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 防伪技术介绍 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium mb-3" th:text="#{ac.tech_title}">
+                    多重防伪技术
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-white mb-4" th:text="#{ac.tech_title_hint}">
+                    我们的防伪技术
+                </h2>
+                <p class="max-w-2xl mx-auto text-white/80" th:text="#{ac.tech_title_desc}">
+                    ROLLINS采用多重先进防伪技术，确保每一支乐器都可被准确识别，为您的权益保驾护航
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+                <!-- 技术1 -->
+                <div class="bg-neutral-700/50 backdrop-blur-sm rounded-xl p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                            <i class="fa fa-barcode text-lg sm:text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white" th:text="#{ac.tech_title_1}">防伪码唯一性</h3>
+                    </div>
+                    <p class="text-white/80 mb-4" th:text="#{ac.tech_title_1_desc}">
+                        每支乐器配备防伪码都是独一无二的，在乐器上获取防伪码并验证真伪，防伪码使用次数有限制，防止复制盗用。
+                    </p>
+                    <div class="pt-4 border-t border-neutral-600">
+                        <div class="flex items-center text-primary">
+                            <span class="font-medium" th:text="#{ac.tech_title_1_copy}">无法无法复制</span>
+                            <i class="fa fa-lock ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技术2 -->
+                <div class="bg-neutral-700/50 backdrop-blur-sm rounded-xl p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                            <i class="fa fa-microchip text-lg sm:text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white" th:text="#{ac.tech_title_2}">针刻防伪标识</h3>
+                    </div>
+                    <p class="text-white/80 mb-4" th:text="#{ac.tech_title_2_desc}">
+                        在乐器特定位置采用针刺工艺技术，刻有肉眼难以识别的微型标识，需专用设备才能读取，有效防止仿冒。
+                    </p>
+                    <div class="pt-4 border-t border-neutral-600">
+                        <div class="flex items-center text-primary">
+                            <span class="font-medium" th:text="#{ac.tech_title_2_copy}">高精度识别</span>
+                            <i class="fas fa-circle-check ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技术3 -->
+                <div class="bg-neutral-700/50 backdrop-blur-sm rounded-xl p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                            <i class="fa fa-key text-lg sm:text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white" th:text="#{ac.tech_title_3}">材料防伪技术</h3>
+                    </div>
+                    <p class="text-white/80 mb-4" th:text="#{ac.tech_title_3_desc}">
+                        采用特殊合金材料，含有独特化学标记，通过专业检测设备可分析材料成分，确认为ROLLINS原厂生产。
+                    </p>
+                    <div class="pt-4 border-t border-neutral-600">
+                        <div class="flex items-center text-primary">
+                            <span class="font-medium" th:text="#{ac.tech_title_3_copy}">源头追溯</span>
+                            <i class="fa fa-certificate ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 防伪标识展示 -->
+            <div class="mt-16 max-w-4xl mx-auto">
+                <div class="bg-neutral-700/30 backdrop-blur-sm rounded-2xl overflow-hidden">
+                    <div class="p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-white mb-6 text-center" th:text="#{ac.tech_title_4}">正品防伪标识展示</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+                            <div class="bg-neutral-800/50 rounded-xl p-4">
+                                <div class="aspect-video bg-neutral-900 rounded-lg overflow-hidden mb-4 relative security-badge">
+                                    <img src="https://picsum.photos/id/1060/600/400" alt="Rollins萨克斯防伪标签示例" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
+                                        <div class="p-4 text-white">
+                                            <div class="font-medium" th:text="#{ac.tech_title_4_copy}">保修卡防伪标签</div>
+                                            <div class="text-sm text-white/80" th:text="#{ac.tech_title_4_desc}">打开包装可见防伪码</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-white/80 text-sm" th:text="#{ac.tech_title_4_desc}">
+                                    位于保修卡的防伪标签，包含产品型号和防伪码，需打开包装获取
+                                </div>
+                            </div>
+                            <div class="bg-neutral-800/50 rounded-xl p-4">
+                                <div class="aspect-video bg-neutral-900 rounded-lg overflow-hidden mb-4 relative security-badge">
+                                    <img src="https://picsum.photos/id/1061/600/400" alt="Rollins萨克斯管身防伪标识" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
+                                        <div class="p-4 text-white">
+                                            <div class="font-medium" th:text="#{ac.tech2_title}">管身针刺防伪标识</div>
+                                            <div class="text-sm text-white/80" th:text="#{ac.tech2_desc}">包含独特的针刺工艺和产品编号</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-white/80 text-sm" th:text="#{ac.tech2_desc}">
+                                    位于管身底部的针刺防伪标识，包含产品唯一编号和品牌Logo信息
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 常见问题 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-12 lg:mb-16">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3" th:text="#{ac.faq_title}">
+                    常见问题
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4" th:text="#{ac.faq_title}">
+                    防伪验证常见问题
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap" th:text="#{ac.faq_desc}">
+                    我们收集了用户在防伪验证过程中常见的问题及解答，如有其他疑问请联系客服
+                </p>
+            </div>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="space-y-4">
+                    <!-- 问题1 -->
+                    <div class="border border-neutral-200 rounded-xl overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-4 sm:p-5 text-left bg-neutral-50 hover:bg-neutral-100 transition-colors text-base">
+                            <span class="font-medium text-neutral-800" th:text="#{ac.faq_question1}">如何判断我购买的Rollins萨克斯是否为正品？</span>
+                            <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden p-5 border-t border-neutral-200 bg-white">
+                            <p class="text-neutral-600 text-sm text-auto-wrap" >
+                                <span th:text="#{ac.faq_answer1-1}">您可以通过以下方式判断：</span><br>
+                               <span th:text="#{ac.faq_answer1-2}"> 1) 检查产品是否有ROLLINS官方防伪标识；</span><br>
+                               <span th:text="#{ac.faq_answer1-3}"> 2) 使用本页面的防伪验证功能输入防伪码进行验证；</span><br>
+                                <span th:text="#{ac.faq_answer1-4}"> 3) 确认购买渠道为ROLLINS官方授权经销商；</span><br>  
+                                <span th:text="#{ac.faq_answer1-5}"> 4) 检查是否有完整的产品说明书、保修卡和合格证。我们建议您通过官方验证系统进行确认，这是最可靠的方式。</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 问题2 -->
+                    <div class="border border-neutral-200 rounded-xl overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-4 sm:p-5 text-left bg-neutral-50 hover:bg-neutral-100 transition-colors text-base">
+                            <span class="font-medium text-neutral-800" th:text="#{ac.faq_question2}">为什么我的防伪码验证失败？</span>
+                            <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden p-5 border-t border-neutral-200 bg-white">
+                            <p class="text-neutral-600 text-sm text-auto-wrap">
+                                <span th:text="#{ac.faq_answer2-1}">验证原因：</span><br>
+                            </p>
+                            <p class="text-neutral-600 text-sm text-auto-wrap">
+                                <span th:text="#{ac.faq_answer2-2}">1) 输入的防伪码有误，请检查并重新输入；</span><br>
+                                 <span th:text="#{ac.faq_answer2-3}">2) 防伪码已超过最大验证次数（10次）；</span><br>   
+                                <span th:text="#{ac.faq_answer2-4}">3) 该防伪码已被注销（通常是因为产品被召回或确认有问题）；</span><br>    
+                                 <span th:text="#{ac.faq_answer2-5}">4) 您购买的可能是仿冒产品。如果您确认输入正确但验证失败，建议立即联系我们的客服进行进一步确认。</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 问题3 -->
+                    <div class="border border-neutral-200 rounded-xl overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-4 sm:p-5 text-left bg-neutral-50 hover:bg-neutral-100 transition-colors text-base">
+                            <span class="font-medium text-neutral-800" th:text="#{ac.faq_question3}">防伪码可以重复使用吗？</span>
+                            <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden p-5 border-t border-neutral-200 bg-white">
+                            <p class="text-neutral-600 text-sm text-auto-wrap" th:text="#{ac.faq_answer3-1}">
+                                每支Rollins萨克斯的防伪码设计为最多可验证10次，超过次数后系统将自动锁定该防伪码。这一设计是为了防止防伪码被恶意复制和滥用。如果您需要多次验证，建议保存首次验证的结果截图作为凭证。如因特殊情况需要解锁防伪码，请联系客服并提供购买凭证。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 问题4 -->
+                    <div class="border border-neutral-200 rounded-xl overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-4 sm:p-5 text-left bg-neutral-50 hover:bg-neutral-100 transition-colors text-base">
+                            <span class="font-medium text-neutral-800" th:text="#{ac.faq_question4}">我购买的二手Rollins萨克斯如何验证真伪？</span>
+                            <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden p-5 border-t border-neutral-200 bg-white">
+                            <p class="text-neutral-600 text-sm text-auto-wrap" th:text="#{ac.faq_answer4-1}">
+                                二手Rollins萨克斯同样可以通过本页面的防伪验证系统进行验证。您需要找到乐器上的防伪码（通常在管身底部或原包装盒上），按照正常流程输入验证即可。需要注意的是，如果该乐器的防伪码已达到最大验证次数，可能会验证失败，此时您可以联系客服并提供乐器编号和购买凭证，我们将协助您进行人工验证。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 问题5 -->
+                    <div class="border border-neutral-200 rounded-xl overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-4 sm:p-5 text-left bg-neutral-50 hover:bg-neutral-100 transition-colors text-base">
+                            <span class="font-medium text-neutral-800" th:text="#{ac.faq_question5}">如果我发现购买了假冒的Rollins萨克斯，该怎么办？</span>
+                            <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden p-5 border-t border-neutral-200 bg-white">
+                            <p class="text-neutral-600 text-sm text-auto-wrap">
+                                <span th:text="#{ac.faq_answer5-1}">如果您怀疑购买了假冒产品，请立即采取以下措施：</span><br>
+                                <span th:text="#{ac.faq_answer5-2}">1) 保留所有购买凭证（发票、收据等）；</span><br>
+                                 <span th:text="#{ac.faq_answer5-3}">2) 拍摄乐器多角度照片，特别是标识和细节部分；</span><br>
+                                <span th:text="#{ac.faq_answer5-4}">3) 通过本页面的"举报疑似伪品"功能提交相关信息；</span><br>
+                                <span th:text="#{ac.faq_answer5-5}">4) 联系购买渠道要求退货或赔偿；</span><br>
+                                <span th:text="#{ac.faq_answer5-6}">5) 必要时向当地消费者协会或执法部门投诉。ROLLINS公司非常重视知识产权保护，会积极配合打击假冒产品。</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- 问题6 -->
+                    <div class="border border-neutral-200 rounded-xl overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-4 sm:p-5 text-left bg-neutral-50 hover:bg-neutral-100 transition-colors text-base">
+                            <span class="font-medium text-neutral-800" th:text="#{ac.faq_question6}">Rollins的防伪系统多久更新一次？</span>
+                            <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden p-5 border-t border-neutral-200 bg-white">
+                            <p class="text-neutral-600 text-sm text-auto-wrap" th:text="#{ac.faq_answer6-1}">
+                                为了有效防范伪造技术的升级，ROLLINS的防伪系统每12-18个月会进行一次技术升级，包括防伪码生成算法、标识设计和验证系统的更新。每次升级后，新生产的乐器将采用最新的防伪技术，而旧的防伪码仍可在系统中验证。我们建议用户定期查看官方网站了解最新的防伪技术特征，以便更好地识别正品。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 官方购买渠道 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-neutral-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3" th:text="#{ac.genuine_badge}">
+                    正品保障
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4" th:text="#{ac.channels_title}">
+                    官方授权购买渠道
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap" th:text="#{ac.channels_desc}">
+                    为确保您购买的是正品Rollins萨克斯，请通过以下官方授权渠道购买
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-8 max-w-5xl mx-auto">
+                <!-- 渠道1 -->
+                <div class="bg-white rounded-xl p-3 sm:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto mb-3 sm:mb-6">
+                        <i class="fa fa-globe text-lg sm:text-2xl"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-neutral-800 mb-2 sm:mb-3" th:text="#{ac.channel_web}">官方网站</h3>
+                    <p class="text-neutral-600 text-xs sm:text-base mb-3 sm:mb-4 text-auto-wrap text-auto-wrap" th:text="#{ac.channel_web_desc}">
+                        Rollins官方网站是最可靠的购买渠道，提供全系列产品和定制服务
+                    </p>
+                    <a href="/products" class="inline-flex items-center justify-center px-5 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors" th:text="#{ac.channel_web_product}">
+                        产品列表
+                    </a>
+                </div>
+                
+                <!-- 渠道2 -->
+                <div class="bg-white rounded-xl p-3 sm:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto mb-3 sm:mb-6">
+                        <i class="fa fa-map-marker text-lg sm:text-2xl"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-neutral-800 mb-2 sm:mb-3" th:text="#{ac.channel_store}">品牌体验店</h3>
+                    <p class="text-neutral-600 text-xs sm:text-base mb-3 sm:mb-4 text-auto-wrap text-auto-wrap" th:text="#{ac.channel_store_desc}">
+                        北京线下设有体验地，全球其他地区亦有代理，提供专业试奏和购买咨询服务
+                    </p>
+                    <a href="/contact" class="inline-flex items-center justify-center px-5 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors" th:text="#{ac.channel_store_find}">
+                        查找门店
+                    </a>
+                </div>
+                
+                <!-- 渠道3 -->
+                <div class="bg-white rounded-xl p-3 sm:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto mb-3 sm:mb-6">
+                        <i class="fa fa-shopping-bag text-lg sm:text-2xl"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-neutral-800 mb-2 sm:mb-3" th:text="#{ac.channel_dealer}">授权经销商</h3>
+                    <p class="text-neutral-600 text-xs sm:text-base mb-3 sm:mb-4 text-auto-wrap text-auto-wrap" th:text="#{ac.channel_dealer_desc}">
+                        全球超过160家授权经销商，提供专业的销售和售后服务
+                    </p>
+                    <a href="/contact" class="inline-flex items-center justify-center px-5 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors" th:text="#{ac.channel_dealer_list}">
+                        经销商列表
+                    </a>
+                </div>
+                
+                <!-- 渠道4 -->
+                <div class="bg-white rounded-xl p-3 sm:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto mb-3 sm:mb-6">
+                        <i class="fa fa-music text-lg sm:text-2xl"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-neutral-800 mb-2 sm:mb-3" th:text="#{ac.channel_school}">合作音乐学院</h3>
+                    <p class="text-neutral-600 text-xs sm:text-base mb-3 sm:mb-4 text-auto-wrap text-auto-wrap" th:text="#{ac.channel_school_desc}">
+                        与全球知名音乐学院合作，提供学生特惠和专业定制服务
+                    </p>
+                    <a href="/contact" class="inline-flex items-center justify-center px-5 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors" th:text="#{ac.channel_school_list}">
+                        合作院校
+                    </a>
+                </div>
+            </div>
+            
+            <div class="max-w-3xl mx-auto mt-12 bg-secondary/10 rounded-xl p-6 text-center">
+                <h3 class="text-xl font-bold text-neutral-800 mb-3" th:text="#{ac.warning_title}">警惕非授权渠道</h3>
+                <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap" th:text="#{ac.warning_desc}">
+                    以下渠道未获得Rollins官方授权，可能销售假冒产品，购买时请务必谨慎：
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 text-sm text-neutral-700">
+                    <span class="px-3 py-1 bg-white rounded-full shadow-sm" th:text="#{ac.warning_channel_official}">非官方授权的线上平台</span>
+                    <span class="px-3 py-1 bg-white rounded-full shadow-sm" th:text="#{ac.warning_channel_low_price}">价格远低于市场价的渠道</span>
+                    <span class="px-3 py-1 bg-white rounded-full shadow-sm" th:text="#{ac.warning_channel_no_invoice}">无正规发票和保修卡的销售点</span>
+                    <span class="px-3 py-1 bg-white rounded-full shadow-sm" th:text="#{ac.warning_channel_second_hand}">个人二手交易（建议先验证）</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系客服 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto bg-secondary rounded-2xl overflow-hidden shadow-card">
+                <div class="p-5 sm:p-8 md:p-12 text-center">
+                    <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-white mb-4" th:text="#{ac.contact_cta}">
+                        有疑问？联系我们
+                    </h2>
+                    <p class="text-white/80 mb-8 max-w-2xl mx-auto" th:text="#{ac.contact_desc}">
+                        如果您在防伪验证过程中有任何问题，或需要进一步确认产品真伪，请通过以下方式联系我们的客服团队
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-5">
+                            <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary mx-auto mb-4">
+                                <i class="fa fa-phone text-xl"></i>
+                            </div>
+                            <h3 class="text-white font-medium mb-2" th:text="#{ac.phone_consult}">电话咨询</h3>
+                            <p class="text-white/80 mb-3" th:text="#{ac.phone_consult_time}">工作日 9:00-18:00</p>
+                            <a href="tel:+8613253155362" class="text-primary hover:underline font-medium">+86-13253155362</a>
+                        </div>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-5">
+                            <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary mx-auto mb-4">
+                                <i class="fa fa-envelope text-xl"></i>
+                            </div>
+                            <h3 class="text-white font-medium mb-2" th:text="#{ac.email_consult}">邮件咨询</h3>
+                            <p class="text-white/80 mb-3" th:text="#{ac.email_consult_time}">24小时内回复</p>
+                            <a href="mailto:security@rollinssax.com" class="text-primary hover:underline font-medium">rollinsax@qq.com</a>
+                        </div>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-5">
+                            <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary mx-auto mb-4">
+                                <i class="fa fa-comments text-xl"></i>
+                            </div>
+                            <h3 class="text-white font-medium mb-2" th:text="#{ac.online_consult}">在线客服</h3>
+                            <p class="text-white/80 mb-3" th:text="#{ac.online_consult_time}">工作日 9:00-18:00</p>
+                            <a href="/contact" class="text-primary hover:underline font-medium" th:text="#{ac.online_consult}">立即咨询</a>
+                        </div>
+                    </div>
+                    
+                    <a href="/contact" class="inline-flex items-center justify-center px-3 py-3 bg-primary text-white font-medium rounded-lg shadow-lg hover:bg-primary/90 transition-all transform hover:-translate-y-1">
+                        <i class="fas fa-file-lines mr-2"></i> <span th:text="#{ac.submit_ticket}">提交防伪查询工单</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 协议弹窗 -->
+    <div id="agreement-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center hidden p-4" style="backdrop-filter: blur(4px);">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden i18n-container">
+            <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-bold text-secondary truncate"><i class="fas fa-file-lines text-primary mr-2"></i><span th:text="#{ac.agreement_title}">服务协议与隐私政策</span></h3>
+                <button onclick="closeAgreement()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none shrink-0">&times;</button>
+            </div>
+            <div class="px-4 sm:px-6 py-4 overflow-y-auto text-sm text-neutral-600 leading-relaxed space-y-4 break-words text-auto-wrap">
+                <h4 class="font-semibold text-secondary" th:text="#{ac.agreement_title1}">一、服务条款</h4>
+                <p th:text="#{ac.agreement_desc}">欢迎使用ROLLINS·罗林斯防伪验证服务。使用本服务即表示您同意以下条款：</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li th:text="#{ac.agreement_item1}">本服务仅用于验证通过正规渠道购买的ROLLINS品牌乐器产品真伪。</li>
+                    <li th:text="#{ac.agreement_item2}">每个防伪码仅供个人查询使用，禁止商业性批量查询。</li>
+                    <li th:text="#{ac.agreement_item3}">防伪查询结果为实时数据，仅供参考，最终解释权归本公司所有。</li>
+                </ul>
+                <h4 class="font-semibold text-secondary" th:text="#{ac.privacy_title2}">二、隐私保护</h4>
+                <p th:text="#{ac.privacy_desc}">我们重视您的隐私：</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li th:text="#{ac.privacy_item1}">您的查询记录仅用于防伪验证目的，不会用于其他商业用途。</li>
+                    <li th:text="#{ac.privacy_item2}">我们不会将您的个人信息出售或分享给第三方。</li>
+                    <li th:text="#{ac.privacy_item3}">查询数据将按照相关法律法规进行保存和保护。</li>
+                </ul>
+                <h4 class="font-semibold text-secondary" th:text="#{ac.mz_title3}">三、免责声明</h4>
+                <p th:text="#{ac.mz_desc}">防伪验证结果基于现有数据库信息，如对结果有疑问，请联系客服进行人工核实。</p>
+            </div>
+            <div class="px-4 sm:px-6 py-4 border-t bg-gray-50 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:justify-between rounded-b-2xl">
+                <label class="flex items-center cursor-pointer text-xs sm:text-sm text-neutral-600 text-auto-wrap">
+                    <input type="checkbox" id="agree-checkbox" class="h-4 w-4 text-primary border-gray-300 rounded focus:ring-primary mr-2 shrink-0">
+                    <span th:text="#{ac.agree_text}">我已阅读并同意以上条款</span>
+                </label>
+                <button id="agree-confirm-btn" onclick="confirmAgreement()"
+                        class="px-3 py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-yellow-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap text-sm"
+                        disabled>
+                    <span th:text="#{ac.confirm_btn}">确认并继续查询</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+
+    <!-- 自定义弹窗样式 -->
+    <style>
+        /* 弹窗背景 */
+        .custom-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .custom-alert-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* 弹窗容器 */
+        .custom-alert {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            padding: 32px;
+            max-width: 420px;
+            width: 90%;
+            transform: scale(0.9) translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 弹窗装饰条 */
+        .custom-alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #d4af37, #f0c85d);
+        }
+        
+        .custom-alert-overlay.show .custom-alert {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        
+        /* 弹窗头部 */
+        .custom-alert-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        /* 弹窗图标 */
+        .custom-alert-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            margin-right: 20px;
+            flex-shrink: 0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .custom-alert-icon.success {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .custom-alert-icon.error {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .custom-alert-icon.warning {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+        
+        .custom-alert-icon.info {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1e40af;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* 弹窗标题 */
+        .custom-alert-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0 0 8px 0;
+            line-height: 1.3;
+        }
+        
+        /* 弹窗内容 */
+        .custom-alert-content {
+            color: #4b5563;
+            margin-bottom: 24px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        
+        /* 弹窗按钮 */
+        .custom-alert-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        .custom-alert-button {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .custom-alert-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .custom-alert-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .custom-alert-button span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .custom-alert-button.primary {
+            background: linear-gradient(135deg, #d4af37, #f0c85d);
+            color: white;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+        
+        .custom-alert-button.primary:hover {
+            background: linear-gradient(135deg, #c59b2e, #e6ba3e);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.4);
+        }
+        
+        .custom-alert-button.secondary {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            color: #374151;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .custom-alert-button.secondary:hover {
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* 适配移动端 */
+        @media (max-width: 480px) {
+            .custom-alert {
+                padding: 24px;
+                margin: 20px;
+            }
+            
+            .custom-alert-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .custom-alert-icon {
+                margin-right: 0;
+                margin-bottom: 16px;
+            }
+            
+            .custom-alert-footer {
+                flex-direction: column;
+            }
+            
+            .custom-alert-button {
+                width: 100%;
+            }
+        }
+    </style>
+    
+    <!-- JavaScript -->
+    <script>
+        // 自定义弹窗功能
+        const CustomAlert = {
+            overlay: null,
+            
+            init() {
+                // 创建弹窗元素
+                this.overlay = document.createElement('div');
+                this.overlay.className = 'custom-alert-overlay';
+                this.overlay.innerHTML = `
+                    <div class="custom-alert">
+                        <div class="custom-alert-header">
+                            <div class="custom-alert-icon"></div>
+                            <h3 class="custom-alert-title"></h3>
+                        </div>
+                        <div class="custom-alert-content"></div>
+                        <div class="custom-alert-footer">
+                            <button class="custom-alert-button primary"><span>确定</span></button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(this.overlay);
+                
+                // 添加点击背景关闭功能
+                this.overlay.addEventListener('click', (e) => {
+                    if (e.target === this.overlay) {
+                        this.hide();
+                    }
+                });
+                
+                // 添加关闭事件
+                this.overlay.querySelector('.custom-alert-button').addEventListener('click', () => {
+                    this.hide();
+                });
+                
+                // 添加键盘ESC关闭功能
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && this.overlay.classList.contains('show')) {
+                        this.hide();
+                    }
+                });
+            },
+            
+            show(title, message, type = 'info') {
+                if (!this.overlay) {
+                    this.init();
+                }
+                
+                const icon = this.overlay.querySelector('.custom-alert-icon');
+                const titleEl = this.overlay.querySelector('.custom-alert-title');
+                const contentEl = this.overlay.querySelector('.custom-alert-content');
+                
+                // 设置图标类型
+                icon.className = `custom-alert-icon ${type}`;
+                icon.innerHTML = type === 'success' ? '<i class="fas fa-circle-check"></i>' :
+                                type === 'error' ? '<i class="fas fa-circle-xmark"></i>' :
+                                type === 'warning' ? '<i class="fas fa-triangle-exclamation"></i>' :
+                                '<i class="fas fa-circle-info"></i>';
+                
+                // 设置内容
+                titleEl.textContent = title;
+                contentEl.textContent = message;
+                
+                // 显示弹窗
+                this.overlay.classList.add('show');
+            },
+            
+            hide() {
+                this.overlay.classList.remove('show');
+            }
+        };
+        
+        // 替换默认alert函数
+        window.alert = function(message) {
+            CustomAlert.show('提示', message, 'info');
+        };
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOMContentLoaded event fired, initializing authentication page scripts');
+
+            // ====== URL参数预填防伪码 + 协议弹窗 ======
+            var urlParams = new URLSearchParams(window.location.search);
+            var prefillCode = urlParams.get('code');
+            var hasAgreed = sessionStorage.getItem('anti-counterfeit-agreed') === 'true';
+            if (prefillCode) {
+                document.getElementById('security-code').value = prefillCode;
+                // 清除URL中的code参数，防止刷新重复弹窗
+                if (window.history && window.history.replaceState) {
+                    var cleanUrl = window.location.pathname;
+                    window.history.replaceState({}, document.title, cleanUrl);
+                }
+                // 仅当本次会话未同意过协议时才弹窗
+                if (!hasAgreed) {
+                    setTimeout(function() {
+                        document.getElementById('agreement-overlay').classList.remove('hidden');
+                    }, 500);
+                }
+            }
+
+            // 协议复选框控制确认按钮
+            var agreeCb = document.getElementById('agree-checkbox');
+            var agreeBtn = document.getElementById('agree-confirm-btn');
+            if (agreeCb && agreeBtn) {
+                agreeCb.addEventListener('change', function() {
+                    agreeBtn.disabled = !this.checked;
+                });
+            }
+
+            // ====== 协议弹窗函数 ======
+            window.closeAgreement = function() {
+                document.getElementById('agreement-overlay').classList.add('hidden');
+            };
+            window.confirmAgreement = function() {
+                if (!document.getElementById('agree-checkbox').checked) return;
+                // 记录本次会话已同意，不再弹窗
+                sessionStorage.setItem('anti-counterfeit-agreed', 'true');
+                document.getElementById('agreement-overlay').classList.add('hidden');
+                // 同意后自动提交表单
+                setTimeout(function() {
+                    var btn = document.getElementById('verify-btn');
+                    if (btn) btn.click();
+                }, 200);
+            };
+
+            // 表单提交拦截：先校验输入内容，再检查协议
+            var authForm2 = document.getElementById('authentication-form');
+            if (authForm2) {
+                authForm2.addEventListener('submit', function(e) {
+                    var codeInput = document.getElementById('security-code');
+                    // 1. 空输入直接提示，不弹协议
+                    if (!codeInput || !codeInput.value.trim()) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        alert('请输入防伪验证码');
+                        if (codeInput) codeInput.focus();
+                        return false;
+                    }
+                    // 2. 有内容但未同意协议 → 弹协议
+                    var agreeCbNow = document.getElementById('agree-checkbox');
+                    if (!agreeCbNow || !agreeCbNow.checked) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        document.getElementById('agreement-overlay').classList.remove('hidden');
+                        return false;
+                    }
+                });
+            }
+
+            // DOM元素
+            const navbar = document.getElementById('navbar');
+            const backToTop = document.getElementById('back-to-top');
+            const authForm = document.getElementById('authentication-form');
+            const securityCode = document.getElementById('security-code');
+            const verificationResult = document.getElementById('verification-result');
+            const genuineResult = document.getElementById('genuine-result');
+            const fakeResult = document.getElementById('fake-result');
+            const verifying = document.getElementById('verifying');
+            const checkAgain = document.getElementById('check-again');
+            const retryVerify = document.getElementById('retry-verify');
+            const saveResult = document.getElementById('save-result');
+
+            // FAQ 折叠功能
+            const faqToggles = document.querySelectorAll('.faq-toggle');
+            console.log('FAQ Toggles found:', faqToggles.length);
+
+            if (faqToggles.length > 0) {
+                faqToggles.forEach(toggle => {
+                    // 检查内容元素是否存在
+                    const content = toggle.nextElementSibling;
+                    if (!content || !content.classList.contains('faq-content')) {
+                        console.error('FAQ content element not found for toggle:', toggle);
+                        return;
+                    }
+
+                    toggle.addEventListener('click', function() {
+                        // 切换内容显示状态
+                        content.classList.toggle('hidden');
+
+                        // 切换图标旋转
+                        const icon = this.querySelector('i');
+                        if (icon) {
+                            icon.classList.toggle('rotate-180');
+                        } else {
+                            console.error('FAQ toggle icon not found');
+                        }
+
+                        // 关闭其他面板
+                        faqToggles.forEach(otherToggle => {
+                            if (otherToggle !== toggle) {
+                                const otherContent = otherToggle.nextElementSibling;
+                                if (otherContent && otherContent.classList.contains('faq-content')) {
+                                    otherContent.classList.add('hidden');
+                                }
+                                const otherIcon = otherToggle.querySelector('i');
+                                if (otherIcon) {
+                                    otherIcon.classList.remove('rotate-180');
+                                }
+                            }
+                        });
+                    });
+                });
+            } else {
+                console.warn('No FAQ toggle elements found on the page');
+            }
+
+            // 已查询编码记录
+            let queriedCodes = new Set();
+            
+            // 表单提交处理
+            if (authForm) {
+                authForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    const code = securityCode.value.trim();
+                    const hasQueried = queriedCodes.has(code);
+                    
+                    // 如果是已查询过的编码，只调用API更新次数，不显示结果
+                    if (hasQueried) {
+                        // 调用后端API进行验证，但不显示结果
+                        fetch(`/admin/anti-counterfeit/verify?code=${encodeURIComponent(code)}`, {
+                            method: 'GET',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        })
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('更新查询次数失败');
+                            }
+                            return response.json();
+                        })
+                        .catch(error => {
+                            console.error('更新查询次数失败:', error);
+                            // 静默失败，不影响用户体验
+                        });
+                        return;
+                    }
+                    
+                    // 添加到已查询编码记录
+                    queriedCodes.add(code);
+                    
+                    // 显示验证中状态
+                    verificationResult.classList.remove('hidden');
+                    genuineResult.classList.add('hidden');
+                    fakeResult.classList.add('hidden');
+                    verifying.classList.remove('hidden');
+                    
+                    // 调用后端API进行验证
+                    fetch(`/admin/anti-counterfeit/verify?code=${encodeURIComponent(code)}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => {
+                        // 检查HTTP状态码
+                        if (!response.ok) {
+                            // 如果状态码不是200-299，尝试解析错误响应
+                            return response.text().then(text => {
+                                let errorMessage = '服务器繁忙，请稍后重试';
+                                try {
+                                    const errorData = JSON.parse(text);
+                                    if (errorData.message) {
+                                        errorMessage = errorData.message;
+                                    }
+                                } catch (e) {
+                                    // 如果无法解析为JSON，使用默认消息
+                                    if (response.status === 500) {
+                                        errorMessage = '服务器内部错误，请稍后重试';
+                                    } else if (response.status === 404) {
+                                        errorMessage = '验证接口不存在';
+                                    } else if (response.status === 400) {
+                                        errorMessage = '请求参数错误';
+                                    }
+                                }
+                                throw new Error(errorMessage);
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        verifying.classList.add('hidden');
+                        
+                        // 确保数据存在
+                        if (!data) {
+                            throw new Error('服务器返回数据为空');
+                        }
+                        
+                        if (data.valid) {
+                            // 正品结果
+                            genuineResult.classList.remove('hidden');
+                            
+                            // 设置结果数据，使用空值检查
+                            const modelEl = document.getElementById('result-model');
+                            const batchEl = document.getElementById('result-batch');
+                            const countEl = document.getElementById('result-count');
+                            
+                            if (modelEl) modelEl.textContent = data.productName || '未知产品';
+                            if (batchEl) batchEl.textContent = data.brand || '未知品牌';
+                            if (countEl) countEl.textContent = `第${data.queryCount || 0}次验证`;
+                            
+                            // 更新结果标题为后端返回的消息
+                            const resultTitle = genuineResult.querySelector('h3');
+                            if (resultTitle) {
+                                resultTitle.textContent = data.message || '验证成功 - 正品保障';
+                            }
+                        } else {
+                            // 伪品或异常结果
+                            fakeResult.classList.remove('hidden');
+                            
+                            // 更新结果标题为后端返回的消息
+                            const resultTitle = fakeResult.querySelector('h3');
+                            if (resultTitle) {
+                                resultTitle.textContent = data.message || '验证失败 - 疑似伪品';
+                            }
+                        }
+                        
+                        // 滚动到结果区域（等DOM渲染完成后执行）
+                        if (verificationResult) {
+                            requestAnimationFrame(() => {
+                                verificationResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        verifying.classList.add('hidden');
+                        const errorMessage = error.message || '验证失败，请稍后重试';
+
+                        // 显示错误结果
+                        fakeResult.classList.remove('hidden');
+                        const resultTitle = fakeResult.querySelector('h3');
+                        if (resultTitle) {
+                            resultTitle.textContent = errorMessage;
+                        }
+                        verificationResult.classList.remove('hidden');
+
+                        // 滚动到结果区域（等DOM渲染完成后执行）
+                        if (verificationResult) {
+                            requestAnimationFrame(() => {
+                                verificationResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            });
+                        }
+
+                        console.error('验证失败:', error);
+                    });
+                });
+            } else {
+                console.error('Authentication form element not found');
+            }
+
+            // 再次验证
+            if (checkAgain) {
+                checkAgain.addEventListener('click', function() {
+                    resetVerification();
+                });
+            }
+            
+            // 重新输入
+            if (retryVerify) {
+                retryVerify.addEventListener('click', function() {
+                    resetVerification();
+                });
+            }
+            
+            // 保存验证结果
+            if (saveResult) {
+                saveResult.addEventListener('click', function() {
+                    alert('验证结果已保存到您的账户');
+                });
+            }
+
+            // 导航栏滚动效果
+            window.addEventListener('scroll', function() {
+                if (navbar) {
+                    if (window.scrollY > 100) {
+                        navbar.classList.add('shadow-md');
+                        navbar.classList.remove('bg-white/90');
+                        navbar.classList.add('bg-white');
+                    } else {
+                        navbar.classList.remove('shadow-md');
+                        navbar.classList.add('bg-white/90');
+                        navbar.classList.remove('bg-white');
+                    }
+                }
+                
+                if (backToTop) {
+                    if (window.scrollY > 100) {
+                        backToTop.classList.remove('opacity-0', 'invisible');
+                        backToTop.classList.add('opacity-100', 'visible');
+                    } else {
+                        backToTop.classList.add('opacity-0', 'invisible');
+                        backToTop.classList.remove('opacity-100', 'visible');
+                    }
+                }
+            });
+            
+            // 返回顶部功能
+            if (backToTop) {
+                backToTop.addEventListener('click', function() {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            }
+            
+            // 重置验证状态
+            function resetVerification() {
+                if (verificationResult) verificationResult.classList.add('hidden');
+                if (genuineResult) genuineResult.classList.add('hidden');
+                if (fakeResult) fakeResult.classList.add('hidden');
+                if (verifying) verifying.classList.add('hidden');
+                if (securityCode) {
+                    securityCode.value = '';
+                    securityCode.focus();
+                }
+            }
+        });
+        
+        // 初始加载动画
+        window.addEventListener('load', function() {
+            document.querySelectorAll('section > div > div').forEach((element, index) => {
+                setTimeout(() => {
+                    element.classList.add('fade-in');
+                }, 100 * index);
+            });
+        });
+    </script>
+</body>
+</html>

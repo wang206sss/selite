@@ -1,0 +1,650 @@
+<!-- header.html 修复版 - 仅包含可复用片段 -->
+<header th:fragment="header-content" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <!-- 移动端菜单核心样式 — 自包含，不依赖 header-resources -->
+    <style>
+        #mobileMenu{display:none;visibility:hidden;opacity:0;transition:visibility 0s linear 0.3s,opacity 0.3s;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100}
+        #mobileMenu.active{display:block;visibility:visible;opacity:1;transition-delay:0s}
+        #menuPanel{transform:translateX(100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);position:fixed;top:4rem;right:0;height:calc(100vh - 4rem);width:80%;max-width:300px;background:white;z-index:102;overflow-y:auto;-webkit-overflow-scrolling:touch}
+        #menuPanel.active{transform:translateX(0)}
+        #menuBackdrop{display:none;background:rgba(0,0,0,0.5);position:absolute;top:4rem;left:0;right:0;bottom:0;z-index:101}
+        @media (min-width: 768px) { #mobileMenu,#menuBackdrop{display:none!important} }
+    </style>
+    <!-- 导航栏 -->
+    <div id="navbar" class="fixed w-full top-0 z-40 transition-all duration-300 bg-white/95 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo -->
+                <div class="flex items-center min-w-0">
+                    <a href="/" class="flex flex-wrap gap-2 i18n-action-group">
+                    <i class="fas fa-music text-primary text-lg sm:text-2xl mr-1 sm:mr-2 transition-transform duration-500 hover:rotate-12 shrink-0"></i>
+                    <span class="text-lg sm:text-xl font-bold text-secondary tracking-wide truncate" th:text="#{site.name}">ROLLINS·罗林斯</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面导航 - 小屏幕隐藏，弹性布局防溢出 -->
+                <nav class="hidden md:flex items-center space-x-3 lg:space-x-6">
+                    <a href="/" class="nav-underline px-3 py-2 text-neutral-700 font-medium transition-colors" th:text="#{nav.home}">首页</a>
+
+                    <!-- 关于我们带二级导航 -->
+                    <div class="relative group">
+                        <a href="/about" class="nav-underline px-3 py-2 text-neutral-700 font-medium transition-colors flex items-center">
+                            <span th:text="#{nav.about}">关于我们</span>
+                            <i class="fas fa-chevron-down ml-1 text-xs transition-transform duration-300 group-hover:rotate-180"></i>
+                        </a>
+                        <div class="absolute left-0 mt-2 i18n-dropdown bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top scale-95 group-hover:scale-100 z-50">
+                            <div class="py-2">
+                                <a href="/about" class="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-primary transition-colors" th:text="#{footer.about}">品牌故事</a>
+                                <a href="/executive-detail" class="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-primary transition-colors" th:text="#{nav.executive}">人物介绍</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/yishujia" class="nav-underline px-3 py-2 text-neutral-700 font-medium transition-colors" th:text="#{nav.artists}">艺术家</a>
+                    <a href="/products" class="nav-underline px-3 py-2 text-neutral-700 font-medium transition-colors" th:text="#{nav.products}">产品列表</a>
+                    <a href="/authentication" class="nav-underline px-3 py-2 text-neutral-700 font-medium transition-colors" th:text="#{nav.anti_counterfeit}">防伪验证</a>
+                    <a href="/news" class="nav-underline px-3 py-2 text-neutral-700 font-medium transition-colors" th:text="#{nav.news}">新闻资讯</a>
+                    <a href="/contact" class="nav-underline px-3 py-2 text-neutral-700 font-medium transition-colors" th:text="#{nav.contact}">联系我们</a>
+                </nav>
+                
+                <!-- 功能区 -->
+                <div class="flex items-center gap-2 sm:gap-4 header-actions">
+                    <!-- 搜索框 - 仅桌面显示 -->
+                    <div class="hidden md:block relative flex-shrink-0 z-10 overflow-visible">
+                        <button id="search-toggle" class="header-action-btn text-lg relative z-105" th:attr="aria-label=#{btn.search}" aria-label="搜索">
+                            <i class="fas fa-magnifying-glass"></i>
+                            <span class="sr-only" th:text="#{btn.search}">搜索</span>
+                        </button>
+                        <div id="search-container" class="absolute left-0 md:right-0 mt-2 min-w-[16rem] max-w-[90vw] lg:w-80 bg-white rounded-lg shadow-lg p-3 dropdown z-200">
+                            <!-- PC端搜索下拉菜单内容 -->
+                            <div class="relative">
+                                <input id="search-input" type="text" th:placeholder="#{search.placeholder}" placeholder="搜索萨克斯、配件..." class="w-full py-2 pl-10 pr-24 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm">
+                                <i id="search-icon" class="fas fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 cursor-pointer"></i>
+                                <button id="search-dropdown-btn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-primary text-white px-4 py-1.5 rounded-lg hover:bg-primary/90 transition-colors text-sm flex items-center gap-1" style="min-width:60px;">
+                                    <i class="fas fa-magnifying-glass"></i> <span th:text="#{btn.search}">搜索</span>
+                                </button>
+                            </div>
+                            <div class="mt-2 text-xs text-neutral-500">
+                                <p class="mb-1" th:text="#{search.hot}">热门搜索:</p>
+                                <div class="flex flex-wrap gap-1">
+                                    <a href="#" class="px-2 py-0.5 bg-neutral-100 hover:bg-neutral-200 rounded transition-colors" th:text="#{footer.sax_alto}">中音萨克斯</a>
+                                    <a href="#" class="px-2 py-0.5 bg-neutral-100 hover:bg-neutral-200 rounded transition-colors" th:text="#{footer.sax_maintenance}">萨克斯保养</a>
+                                    <a href="#" class="px-2 py-0.5 bg-neutral-100 hover:bg-neutral-200 rounded transition-colors">Rollins</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 购物车 - 仅桌面显示 -->
+                    <div class="hidden md:block relative flex-shrink-0 z-10 overflow-visible">
+                        <span id="cart-badge" class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full h-5 w-5 items-center justify-center hidden">0</span>
+                        <button id="cart-toggle" class="header-action-btn text-lg relative z-105" th:attr="aria-label=#{cart.title}" aria-label="购物车">
+                    <i class="fas fa-shopping-cart"></i>
+                    
+                    <span class="sr-only" th:text="#{cart.title}">购物车</span>
+                </button>
+                        <!-- 购物车预览 -->
+                        <div id="cart-dropdown" class="absolute left-0 md:right-0 mt-2 min-w-[18rem] max-w-[90vw] bg-white rounded-lg shadow-lg p-4 dropdown z-200">
+                            <h4 class="font-medium text-neutral-800 mb-3"><span th:text="#{cart.title}">购物车</span> (<span id="cart-dropdown-count">0</span>)</h4>
+                            <div id="cart-dropdown-items" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                                <p class="text-sm text-neutral-500 text-center py-4" th:text="#{cart.empty}">购物车是空的</p>
+                            </div>
+                            <div class="border-t border-neutral-200 mt-3 pt-3">
+                                <div class="flex justify-between mb-3">
+                                    <span class="text-neutral-600 text-auto-wrap" th:text="#{cart.total}+':'">合计:</span>
+                                    <span id="cart-dropdown-total" class="font-bold text-lg">¥0.00</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <a href="/cart" class="flex-1 px-3 py-2 text-center text-sm font-medium bg-white border border-primary text-primary rounded-lg hover:bg-primary/5 transition-colors" th:text="#{cart.view_cart}">
+                                        查看购物车
+                                    </a>
+                                    <a href="/checkout" class="flex-1 px-3 py-2 text-center text-sm font-medium bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors" th:text="#{cart.checkout}">
+                                        结算
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 语言/货币切换 - 仅桌面 -->
+                    <div class="hidden md:block relative flex-shrink-0 z-10 overflow-visible">
+                        <button id="locale-toggle" class="header-action-btn text-lg" aria-label="语言/货币">
+                            <i class="fas fa-globe"></i>
+                        </button>
+                        <div id="locale-dropdown" class="absolute right-0 mt-2 min-w-[14rem] max-w-[90vw] bg-white rounded-lg shadow-lg p-4 z-200" style="display:none">
+                            <h4 class="text-xs font-semibold text-neutral-400 uppercase tracking-wide mb-2" th:text="#{header.language}">Language</h4>
+                            <div class="grid grid-cols-2 gap-1 mb-3" id="lang-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- 用户菜单 -->
+                    <div class="hidden sm:block relative flex-shrink-0 z-10">
+                        <button id="user-toggle" class="header-action-btn text-lg" th:attr="aria-label=#{user.profile}" aria-label="用户中心">
+                            <i class="fas fa-user"></i>
+                            <span class="sr-only" th:text="#{user.profile}">用户中心</span>
+                        </button>
+                        <!-- 未登录状态 -->
+                        <div id="user-not-login" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 dropdown z-101" sec:authorize="!isAuthenticated()">
+                            <a href="/auth/login" class="w-full block px-4 py-3 text-sm text-center text-primary hover:bg-neutral-50 transition-colors">
+                                <i class="fas fa-sign-in mr-2"></i><span th:text="#{user.login}">请登录</span>
+                            </a>
+                        </div>
+                        <!-- 已登录状态 -->
+                        <div id="user-logged-in" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 dropdown z-101" sec:authorize="isAuthenticated()">
+                            <div class="px-4 py-3 border-b border-neutral-100">
+                                <p class="text-sm font-medium text-neutral-800" sec:authentication="name">用户名</p>
+                                <p class="text-xs text-neutral-500 mt-0.5" sec:authentication="principal.email"></p>
+                            </div>
+                            <a href="/user/orders" class="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-primary transition-colors">
+                                <i class="fas fa-list-alt mr-2 text-neutral-400"></i><span th:text="#{user.orders}">我的订单</span>
+                            </a>
+                            <a href="/user/profile" class="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-primary transition-colors">
+                                <i class="far fa-user-circle mr-2 text-neutral-400"></i><span th:text="#{user.profile}">个人中心</span>
+                            </a>
+                            <div class="border-t border-neutral-100 mt-1 pt-1">
+                                <a href="/logout" class="block px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors">
+                                    <i class="fas fa-sign-out mr-2"></i><span th:text="#{user.logout}">退出登录</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 移动端菜单按钮 -->
+                    <div class="md:hidden flex-shrink-0 z-10 flex items-center gap-2 relative">
+                        <!-- 移除重复的移动端按钮 -->
+                            <button id="menuBtn" class="header-action-btn text-xl relative z-105" th:attr="aria-label=Menu" aria-label="菜单">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="header-mobile-menu md:hidden" data-mobile-menu="true">
+            <div class="header-menu-backdrop hidden fixed inset-0 bg-black bg-opacity-50 z-90" id="menuBackdrop"></div>
+            <div id="menuPanel" class="header-menu-panel fixed inset-y-0 right-0 min-w-[16rem] max-w-[90vw] bg-white shadow-xl transform translate-x-full transition-transform duration-300 ease-in-out z-100">
+                <div class="p-4 border-b flex justify-between items-center">
+                    <span class="font-bold text-secondary" th:text="#{site.name}">ROLLINS·罗林斯</span>
+                    <button id="closeMenuBtn" class="action-btn" th:attr="aria-label=Close" aria-label="关闭菜单">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-4" id="menuContent">
+                    <div class="relative mb-6">
+                        <!-- 移动端搜索下拉菜单内容 -->
+                        <div class="relative">
+                            <input type="text" th:placeholder="#{search.placeholder}" placeholder="搜索萨克斯、配件..." class="w-full py-2 pl-10 pr-24 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm">
+                            <i class="fas fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                            <button id="mobile-search-dropdown-btn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-primary text-white px-4 py-1.5 rounded-lg hover:bg-primary/90 transition-colors text-sm flex items-center gap-1" style="min-width:60px;">
+                                <i class="fas fa-magnifying-glass"></i> <span th:text="#{btn.search}">搜索</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <ul class="space-y-3">
+                        <li><a href="/" class="menu-link block p-3 hover:bg-neutral-100 rounded transition-colors" th:text="#{nav.home}">首页</a></li>
+                        <li>
+                            <div class="menu-item">
+                                <button id="dropdownBtn" class="w-full text-left p-3 hover:bg-neutral-100 rounded flex justify-between transition-colors">
+                                    <span th:text="#{nav.about}">关于我们</span>
+                                    <i class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                                </button>
+                                <div id="dropdownMenu" class="hidden mt-1 pl-4">
+                                    <a href="/about" class="menu-link block p-2 text-sm hover:bg-neutral-100 rounded transition-colors" th:text="#{footer.about}">品牌故事</a>
+                                    <a href="/executive-detail" class="menu-link block p-2 text-sm hover:bg-neutral-100 rounded transition-colors" th:text="#{nav.executive}">人物介绍</a>
+                                </div>
+                            </div>
+                        </li>
+                        <li><a href="/yishujia" class="menu-link block p-3 hover:bg-neutral-100 rounded transition-colors" th:text="#{nav.artists}">艺术家</a></li>
+                        <li><a href="/products" class="menu-link block p-3 hover:bg-neutral-100 rounded transition-colors" th:text="#{nav.products}">产品列表</a></li>
+                        <li><a href="/authentication" class="menu-link block p-3 hover:bg-neutral-100 rounded transition-colors" th:text="#{nav.anti_counterfeit}">防伪验证</a></li>
+                        <li><a href="/news" class="menu-link block p-3 hover:bg-neutral-100 rounded transition-colors" th:text="#{nav.news}">新闻资讯</a></li>
+                        <li><a href="/contact" class="menu-link block p-3 hover:bg-neutral-100 rounded transition-colors" th:text="#{nav.contact}">联系我们</a></li>
+                    </ul>
+
+                    <!-- 移动端语言/货币 -->
+                    <div class="mt-4 pt-4 border-t border-neutral-200">
+                        <button class="mobile-collapse-btn w-full flex items-center justify-between py-2 text-sm font-medium text-neutral-700 hover:text-primary transition-colors" data-target="mobile-lang-list">
+                            <span th:text="#{header.language}">Language / 语言</span>
+                            <i class="fa fa-chevron-down text-xs transition-transform duration-300"></i>
+                        </button>
+                        <div class="grid grid-cols-2 gap-1.5 mb-3 hidden" id="mobile-lang-list"></div>
+                    </div>
+
+                    <!-- 移动端用户状态区域 -->
+                    <div class="mt-6 border-t border-neutral-200 pt-6">
+                        <!-- 未登录状态 -->
+                        <div id="mobile-user-not-login" class="block" sec:authorize="!isAuthenticated()">
+                            <a href="/auth/login" class="w-full block text-center px-3 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors mb-4">
+                                <i class="fas fa-sign-in mr-2"></i><span th:text="#{user.login}">请登录</span>
+                            </a>
+                        </div>
+                        <!-- 已登录状态 - 用户信息 -->
+                        <div id="mobile-user-logged-in" class="block" sec:authorize="isAuthenticated()">
+                            <div class="flex items-center gap-3 mb-4 p-3 bg-neutral-50 rounded-lg">
+                                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                                    <i class="fas fa-user text-primary"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-neutral-800 truncate" sec:authentication="name">用户名</p>
+                                    <p class="text-xs text-neutral-500 truncate" sec:authentication="principal.email"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <a href="/user/orders" class="flex items-center justify-center p-3 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors">
+                                <i class="fas fa-list-alt text-primary mr-2"></i>
+                                <span class="text-sm" th:text="#{user.orders}">我的订单</span>
+                            </a>
+                            <a href="/cart" class="flex items-center justify-center p-3 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors">
+                                <i class="fas fa-shopping-cart text-primary mr-2"></i>
+                                <span class="text-sm" th:text="#{cart.title}">购物车</span>
+                                <span id="mobile-cart-badge" class="ml-1 text-xs text-primary"></span>
+                            </a>
+                        </div>
+                        <!-- 已登录时显示退出按钮 -->
+                        <div class="mt-3" sec:authorize="isAuthenticated()">
+                            <a href="/logout" class="w-full block text-center px-3 py-2.5 border border-red-200 text-red-500 rounded-lg hover:bg-red-50 transition-colors text-sm">
+                                <i class="fas fa-sign-out mr-2"></i>退出登录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 等待DOM完全加载
+        document.addEventListener('DOMContentLoaded', function() {
+            // 如果外部 mobile-menu.js 已经初始化，则跳过重复绑定
+            if (window.__headerMenuInitialized) return;
+            window.__headerMenuInitialized = true;
+            // 波纹效果和下拉菜单绑定
+            // 使用事件委托绑定按钮点击事件，支持动态加载元素
+            document.addEventListener('click', function(e) {
+                const button = e.target.closest('.header-action-btn');
+                if (!button) return;
+                e.stopPropagation();
+                
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                
+                const rect = button.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                
+                button.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+                
+                // 根据按钮ID获取对应的下拉菜单
+                const buttonId = button.id;
+                let dropdownId;
+                if (buttonId === 'search-toggle') {
+                    dropdownId = 'search-container';
+                } else if (buttonId === 'cart-toggle') {
+                    dropdownId = 'cart-dropdown';
+                } else if (buttonId === 'user-toggle') {
+                    dropdownId = document.getElementById('user-logged-in') ? 'user-logged-in' : 'user-not-login';
+                } else if (buttonId === 'locale-toggle') {
+                    // locale下拉直接控制，不依赖dropdown CSS类
+                    const dd = document.getElementById('locale-dropdown');
+                    if (dd) {
+                        if (dd.style.display === 'none' || dd.style.display === '') {
+                            if (typeof closeDropdown === 'function') closeDropdown();
+                            dd.style.display = 'block';
+                            button.classList.add('btn-active');
+                        } else {
+                            dd.style.display = 'none';
+                            button.classList.remove('btn-active');
+                        }
+                    }
+                    return; // 已处理，跳过toggleDropdown
+                }
+
+                if (dropdownId) {
+                    const dropdown = document.getElementById(dropdownId);
+                    if (dropdown) {
+                        toggleDropdown(dropdown, button);
+                    } else {
+                        console.error('未找到ID为' + dropdownId + '的下拉菜单');
+                    }
+                }
+            });
+            
+            // 移动端菜单核心元素
+            const menuBtn = document.getElementById('menuBtn');
+            const closeMenuBtn = document.getElementById('closeMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuPanel = document.getElementById('menuPanel');
+            const menuBackdrop = document.getElementById('menuBackdrop');
+            
+            // 确保所有必要元素都存在
+            if (!menuBtn || !closeMenuBtn || !mobileMenu || !menuPanel) {
+                console.error('移动端菜单关键元素缺失，无法正常工作');
+            } else {
+                // 跟踪关闭超时 ID，防止竞态条件
+                var closeTimeoutId = null;
+
+                // 打开菜单函数
+                function openMenu() {
+                    // 清除之前未完成的关闭超时，防止旧 close 覆盖新 open 状态
+                    if (closeTimeoutId) {
+                        clearTimeout(closeTimeoutId);
+                        closeTimeoutId = null;
+                    }
+                    mobileMenu.classList.add('active');
+                    menuPanel.classList.add('active');
+                    menuPanel.style.transform = 'translateX(0)';
+                    menuBackdrop.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                }
+
+                // 关闭菜单函数
+                function closeMenu() {
+                    menuPanel.classList.remove('active');
+                    menuPanel.style.transform = 'translateX(100%)';
+                    menuBackdrop.classList.add('hidden');
+                    document.querySelector('.header-actions')?.classList.remove('mobile-visible');
+                    // 跟踪关闭超时，防止后续 open 被旧 close 影响
+                    closeTimeoutId = setTimeout(() => {
+                        mobileMenu.classList.remove('active');
+                        document.body.style.overflow = '';
+                        closeTimeoutId = null;
+                    }, 300);
+                }
+
+                // 绑定菜单按钮事件 - 切换菜单
+                menuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (mobileMenu.classList.contains('active')) {
+                        closeMenu();
+                    } else {
+                        openMenu();
+                    }
+                });
+
+                closeMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    closeMenu();
+                });
+
+                menuBackdrop.addEventListener('click', function(e) {
+                    // 确保只响应 backdrop 本身的点击，不响应菜单面板内部的点击
+                    if (e.target === menuBackdrop) {
+                        closeMenu();
+                    }
+                });
+            }
+            
+            // 下拉菜单逻辑 —— 使用 style.display 绕过 CSS 层叠冲突
+            let activeDropdown = null;
+            let activeButton = null;
+
+            // 页面加载时强制隐藏所有下拉
+            ['search-container','cart-dropdown','user-logged-in','user-not-login','locale-dropdown'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+
+            function toggleDropdown(dropdown, button) {
+                if (!dropdown || !button) return;
+                if (activeDropdown && activeDropdown !== dropdown) closeDropdown();
+                if (typeof closeMenu === 'function' && mobileMenu && mobileMenu.classList.contains('active') && !button.closest('#menuPanel')) closeMenu();
+                if (activeDropdown === dropdown) { closeDropdown(); return; }
+                closeDropdown();
+                dropdown.style.display = 'block';
+                // 添加 dropdown-enter 类以覆盖 tailwind.css 中 .dropdown 的 visibility:hidden/opacity:0
+                dropdown.classList.add('dropdown-enter');
+                button.classList.add('btn-active');
+                activeDropdown = dropdown;
+                activeButton = button;
+            }
+
+            function closeDropdown() {
+                if (activeDropdown) {
+                    activeDropdown.style.display = 'none';
+                    activeDropdown.classList.remove('dropdown-enter');
+                    activeDropdown = null;
+                }
+                if (activeButton) { activeButton.classList.remove('btn-active'); activeButton = null; }
+            }
+
+            // 关闭所有下拉菜单
+            function closeAllDropdowns() {
+                if (activeDropdown) closeDropdown();
+            }
+        
+            // 关于我们下拉菜单
+            const dropdownBtn = document.getElementById('dropdownBtn');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            if (dropdownBtn && dropdownMenu) {
+                dropdownBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('hidden');
+                    const icon = this.querySelector('i');
+                    if (icon) icon.classList.toggle('rotate-180');
+                });
+            }
+
+            // 移动端语言/货币折叠切换
+            document.querySelectorAll('.mobile-collapse-btn').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var target = document.getElementById(this.getAttribute('data-target'));
+                    if (target) {
+                        target.classList.toggle('hidden');
+                        var icon = this.querySelector('i');
+                        if (icon) icon.classList.toggle('rotate-180');
+                    }
+                });
+            });
+        
+            // 导航链接点击关闭菜单
+            document.querySelectorAll('.menu-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.getAttribute('href');
+                    // 先关闭菜单（动画 300ms），再跳转
+                    if (mobileMenu && mobileMenu.classList.contains('active') && typeof closeMenu === 'function') {
+                        closeMenu();
+                        setTimeout(() => { window.location.href = target; }, 300);
+                    } else {
+                        window.location.href = target;
+                    }
+                });
+            });
+        
+            // 点击页面其他地方关闭下拉菜单
+            document.addEventListener('click', function(e) {
+              const dropdownIds = ['search-container', 'cart-dropdown', 'user-not-login', 'user-logged-in'];
+              // 如果点击的是搜索按钮，直接return，不阻断
+              if (
+                e.target.closest('#search-dropdown-btn') ||
+                e.target.closest('#mobile-search-dropdown-btn')
+              ) {
+                return;
+              }
+              if (dropdownIds.some(id => {
+                const el = document.getElementById(id);
+                return el && el.contains(e.target);
+              })) {
+                e.stopImmediatePropagation();
+              }
+              // 关闭locale下拉
+              var localeDD = document.getElementById('locale-dropdown');
+              var localeBtn = document.getElementById('locale-toggle');
+              if (localeDD && localeDD.style.display === 'block' && !localeDD.contains(e.target) && e.target !== localeBtn) {
+                localeDD.style.display = 'none';
+                if (localeBtn) localeBtn.classList.remove('btn-active');
+              }
+            }, true); // 捕获阶段，优先于关闭菜单的事件
+
+            // 在PC端搜索下拉菜单内容添加美观的搜索按钮
+
+            // 在移动端搜索下拉菜单内容添加美观的搜索按钮
+            // 在id="mobile-search-container"下的input后面插入：
+            // 事件委托绑定所有搜索按钮点击事件，兼容多header片段
+            document.addEventListener('click', function(e) {
+              if (e.target.closest('#search-dropdown-btn')) {
+                const val = document.getElementById('search-input')?.value?.trim();
+                if(val) window.location.href = `/search?query=${encodeURIComponent(val)}`;
+              }
+              if (e.target.closest('#mobile-search-dropdown-btn')) {
+                // 优先取按钮同级的input
+                let el = e.target.closest('div.relative')?.querySelector('input');
+                if (!el) el = document.querySelector('#mobile-search-container input');
+                const val = el?.value?.trim();
+                if(val) window.location.href = `/search?query=${encodeURIComponent(val)}`;
+              }
+            }, true); // 捕获阶段
+        });
+
+        // ====== 语言 / 货币切换系统 ======
+        (function() {
+            var LANGUAGES = [
+                { code: 'zh_CN', label: '中文', native: '中文' },
+                { code: 'en_US', label: 'English', native: 'English' },
+                { code: 'ja_JP', label: '日本語', native: '日本語' },
+                { code: 'es_ES', label: 'Español', native: 'Español' },
+                { code: 'pt_PT', label: 'Português', native: 'Português' },
+                { code: 'fr_FR', label: 'Français', native: 'Français' },
+                { code: 'ko_KR', label: '한국어', native: '한국어' },
+                { code: 'it_IT', label: 'Italiano', native: 'Italiano' },
+                { code: 'ru_RU', label: 'Русский', native: 'Русский' },
+                { code: 'de_DE', label: 'Deutsch', native: 'Deutsch' }
+            ];
+            var CURRENCIES = [
+                { code: 'CNY', symbol: '¥', label: 'CNY 人民币' },
+                { code: 'USD', symbol: '$', label: 'USD US Dollar' },
+                { code: 'EUR', symbol: '€', label: 'EUR Euro' },
+                { code: 'JPY', symbol: '¥', label: 'JPY 日本円' },
+                { code: 'GBP', symbol: '£', label: 'GBP Pound' },
+                { code: 'KRW', symbol: '₩', label: 'KRW 원' },
+                { code: 'RUB', symbol: '₽', label: 'RUB Рубль' },
+                { code: 'BRL', symbol: 'R$', label: 'BRL Real' }
+            ];
+
+            var currentLang = localStorage.getItem('lang') || 'zh';
+            var currentCurrency = localStorage.getItem('currency') || 'USD';
+
+            function renderLangList(containerId, compact) {
+                var el = document.getElementById(containerId);
+                if (!el) return;
+                var html = '';
+                LANGUAGES.forEach(function(l) {
+                    var active = currentLang === l.code ? ' bg-primary/10 text-primary font-medium' : ' text-neutral-600 hover:bg-neutral-50';
+                    var cls = compact ? 'text-xs' : 'text-xs';
+                    html += '<button data-lang="' + l.code + '" class="lang-option w-full text-left px-2 py-1.5 rounded transition-colors' + active + ' ' + cls + '">' + l.native + '</button>';
+                });
+                el.innerHTML = html;
+            }
+
+            function renderCurrencyList(containerId, compact) {
+                var el = document.getElementById(containerId);
+                if (!el) return;
+                var html = '';
+                CURRENCIES.forEach(function(c) {
+                    var active = currentCurrency === c.code ? ' bg-primary/10 text-primary font-medium' : ' text-neutral-600 hover:bg-neutral-50';
+                    var cls = compact ? 'text-xs' : 'text-xs';
+                    html += '<button data-currency="' + c.code + '" class="currency-option w-full text-left px-2 py-1.5 rounded transition-colors' + active + ' ' + cls + '"><b>' + c.symbol + '</b> ' + c.code + '</button>';
+                });
+                el.innerHTML = html;
+            }
+
+            function refreshAll() {
+                renderLangList('lang-list');
+                renderLangList('mobile-lang-list');
+                renderCurrencyList('currency-list');
+                renderCurrencyList('mobile-currency-list');
+            }
+
+            // 语言 → 默认货币映射
+            var langCurrencyMap = {
+                zh: 'USD', en: 'USD', ja: 'JPY', es: 'EUR',
+                pt: 'BRL', fr: 'EUR', ko: 'KRW', it: 'EUR',
+                ru: 'RUB', de: 'EUR'
+            };
+
+            function switchLang(code) {
+                currentLang = code;
+                localStorage.setItem('lang', code);
+                // 自动切换为对应货币
+                var mapped = langCurrencyMap[code];
+                if (mapped) {
+                    currentCurrency = mapped;
+                    localStorage.setItem('currency', mapped);
+                }
+                // 设置cookie供后端CookieLocaleResolver读取
+                document.cookie = 'lang=' + code + ';path=/;max-age=31536000;SameSite=Lax';
+                refreshAll();
+                // 更新URL中的lang参数，避免旧参数覆盖cookie
+                var url = new URL(window.location.href);
+                url.searchParams.set('lang', code);
+                window.location.href = url.toString();
+            }
+
+            function switchCurrency(code) {
+                currentCurrency = code;
+                localStorage.setItem('currency', code);
+                refreshAll();
+                // TODO: 后续接入后端货币转换后可在此更新价格显示
+            }
+
+            // 事件委托：语言选项
+            document.addEventListener('click', function(e) {
+                var langBtn = e.target.closest('.lang-option');
+                if (langBtn) {
+                    e.preventDefault();
+                    switchLang(langBtn.getAttribute('data-lang'));
+                }
+                var curBtn = e.target.closest('.currency-option');
+                if (curBtn) {
+                    e.preventDefault();
+                    switchCurrency(curBtn.getAttribute('data-currency'));
+                }
+            });
+
+            // 初始化渲染
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', refreshAll);
+            } else {
+                refreshAll();
+            }
+        })();
+    </script>
+    <!-- 导航栏结束 -->
+</header>
+
+<th:block th:fragment="header-resources">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.loli.net/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 导航下划线动画 */
+        .nav-underline {
+            position: relative;
+        }
+        .nav-underline::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background-color: #D4AF37;
+            transition: width 0.3s ease;
+        }
+        .nav-underline:hover::after {
+            width: 100%;
+        }
+    </style>
+</th:block>

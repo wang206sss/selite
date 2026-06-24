@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="fragments/header :: header-resources"></th:block>
+    <title>搜索结果 - ROLLINS·罗林斯</title>
+</head>
+<body class="bg-neutral-50 text-neutral-800 min-h-screen flex flex-col">
+    <header th:replace="fragments/header :: header-content"></header>
+
+    <!-- 英雄区域 -->
+    <section class="pt-24 md:pt-0 min-h-[30vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-0">
+            <div class="text-center">
+                <h1 class="text-[clamp(1.8rem,4vw,3rem)] font-bold mb-3" th:text="#{search.results_title}">搜索结果</h1>
+                <p class="text-white/80" th:text="#{search.hero_desc}">查找您感兴趣的萨克斯产品和资讯</p>
+            </div>
+        </div>
+    </section>
+
+    <main class="flex-grow container mx-auto px-4 py-8 sm:px-6 lg:px-8 max-w-4xl text-clamp-btn">
+        <!-- 搜索框 -->
+        <div class="mb-8">
+            <form class="relative" th:action="@{/search}" method="get" autocomplete="off">
+                <input name="query" type="text" th:value="${query}" th:placeholder="#{search.placeholder}" placeholder="搜索萨克斯、配件、新闻..." required class="w-full py-3 pl-10 pr-24 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-base shadow-sm">
+                <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"></i>
+                <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 bg-primary text-white px-3 py-2 rounded-lg hover:bg-primary/90 transition-colors font-medium text-base">
+                    <i class="fa fa-search mr-1"></i><span th:text="#{search.search}"
+                    >搜索</span>
+                </button>
+            </form>
+            <p class="text-sm text-neutral-500 mt-2" th:if="${!query.isEmpty()}">
+                <span th:text="#{search.keyword}"></span>
+                <span class="font-medium text-primary" th:text="${query}"></span>
+            </p>
+        </div>
+
+        <!-- 分类标签 -->
+        <div class="flex border-b border-neutral-200 mb-8 overflow-x-auto pb-2 gap-2 justify-center">
+            <a th:href="@{/search(query=${query})}" th:classappend="${type == null ? 'bg-primary text-white' : 'bg-white text-neutral-700 hover:bg-neutral-100'}" class="px-5 py-2 font-medium rounded-full border transition-colors whitespace-nowrap text-sm" th:text="#{common.all}">全部</a>
+            <a th:href="@{/search(query=${query},type='product')}" th:classappend="${type == 'product' ? 'bg-primary text-white' : 'bg-white text-neutral-700 hover:bg-neutral-100'}" class="px-5 py-2 font-medium rounded-full border transition-colors whitespace-nowrap text-sm" th:text="#{search.product}">商品</a>
+            <a th:href="@{/search(query=${query},type='news')}" th:classappend="${type == 'news' ? 'bg-primary text-white' : 'bg-white text-neutral-700 hover:bg-neutral-100'}" class="px-5 py-2 font-medium rounded-full border transition-colors whitespace-nowrap text-sm" th:text="#{search.news}">新闻</a>
+        </div>
+
+        <!-- ====== 商品结果 ====== -->
+        <section th:if="${!products.isEmpty() || type == null || type == 'product'}" class="mb-10">
+            <h2 class="text-lg font-bold mb-4 flex items-center">
+                <i class="fa fa-shopping-bag text-primary mr-2"></i><span th:text="#{search.product_results}">商品结果</span>
+                <span class="ml-2 text-sm font-normal text-neutral-500" th:text="'(' + ${products.size()} + ')'">(0)</span>
+            </h2>
+
+            <div th:if="${products.isEmpty()}" class="text-center py-12 bg-white rounded-xl shadow-sm">
+                <i class="fa fa-search text-neutral-200 text-5xl mb-3"></i>
+                <p class="text-neutral-500" th:text="#{search.no_results}">未找到相关商品</p>
+            </div>
+
+            <!-- 商品列表 — 长条状 -->
+            <div th:unless="${products.isEmpty()}" class="space-y-3">
+                <a th:each="product : ${products}" th:href="@{/products/{id}(id=${product.id})}"
+                   class="flex gap-3 sm:gap-4 bg-white rounded-xl shadow-sm hover:shadow-md border border-neutral-100 p-3 sm:p-4 group cursor-pointer transition-shadow">
+                    <!-- 缩略图 1:1 -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-lg overflow-hidden bg-neutral-100">
+                        <img th:src="${product.firstImage != null && !product.firstImage.isEmpty() ? product.firstImage : 'https://picsum.photos/120/120'}"
+                             th:alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                             onerror="this.src='https://picsum.photos/120/120'">
+                    </div>
+                    <!-- 信息 -->
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-medium line-clamp-2 group-hover:text-primary transition-colors leading-snug" th:text="${product.name}"></h3>
+                            <p class="text-xs text-neutral-400 mt-0.5" th:text="${product.category != null ? product.category : ''}"></p>
+                        </div>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-primary font-bold text-sm sm:text-base" th:text="'¥' + ${product.price}"></span>
+                            <span class="text-xs text-primary/60 flex items-center gap-1">
+                                <span th:text="#{common.view_details}">查看详情</span> <i class="fa fa-angle-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- ====== 新闻结果 ====== -->
+        <section th:if="${!newsList.isEmpty() || type == null || type == 'news'}" class="mb-10">
+            <h2 class="text-lg font-bold mb-4 flex items-center">
+                <i class="fa fa-newspaper text-primary mr-2"></i><span th:text="#{search.news_results}">新闻结果</span>
+                <span class="ml-2 text-sm font-normal text-neutral-500" th:text="'(' + ${newsTotal} + ')'">(0)</span>
+            </h2>
+
+            <div th:if="${newsList.isEmpty()}" class="text-center py-12 bg-white rounded-xl shadow-sm">
+                <i class="fa fa-search text-neutral-200 text-5xl mb-3"></i>
+                <p class="text-neutral-500" th:text="#{search.no_results}">未找到相关新闻</p>
+            </div>
+
+            <!-- 新闻列表 — 长条状 -->
+            <div th:unless="${newsList.isEmpty()}" class="space-y-3">
+                <a th:each="item : ${newsList}" th:href="@{/news/{id}(id=${item.id})}"
+                   class="flex gap-3 sm:gap-4 bg-white rounded-xl shadow-sm hover:shadow-md border border-neutral-100 p-3 sm:p-4 group cursor-pointer transition-shadow">
+                    <!-- 缩略图 -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-lg overflow-hidden bg-neutral-100">
+                        <img th:src="${item.imageUrl != null && !item.imageUrl.isEmpty() ? item.imageUrl : 'https://picsum.photos/120/120'}"
+                             th:alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                             onerror="this.src='https://picsum.photos/120/120'">
+                    </div>
+                    <!-- 信息 -->
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-medium line-clamp-2 group-hover:text-primary transition-colors leading-snug" th:text="${item.title}"></h3>
+                            <p class="text-xs text-neutral-500 mt-1 line-clamp-2 hidden sm:block" th:text="${item.summary}"></p>
+                        </div>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-xs text-neutral-400" th:text="${item.publishDate != null ? #temporals.format(item.publishDate, 'yyyy-MM-dd') : ''}"></span>
+                            <span class="text-xs text-primary/60 flex items-center gap-1">
+                                <span th:text="#{common.read_details}">阅读</span> <i class="fa fa-angle-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 新闻分页 -->
+            <div th:if="${newsTotalPages > 1}" class="flex justify-center items-center gap-2 mt-6">
+                <!-- 上一页 -->
+                <a th:if="${newsPageNum > 0}"
+                   th:href="@{/search(query=${query},type=${type},newsPage=${newsPageNum - 1})}"
+                   class="px-3 py-1.5 text-sm border rounded-lg hover:bg-neutral-100 transition-colors">
+                    <i class="fa fa-chevron-left mr-1"></i><span th:text="#{common.previous_page}">上一页</span>
+                </a>
+                <a th:unless="${newsPageNum > 0}"
+                   href="javascript:void(0)"
+                   class="px-3 py-1.5 text-sm border rounded-lg text-neutral-300 cursor-not-allowed pointer-events-none">
+                    <i class="fa fa-chevron-left mr-1"></i><span th:text="#{common.previous_page}">上一页</span>
+                </a>
+
+                <!-- 页码 -->
+                <th:block th:each="i : ${#numbers.sequence(0, newsTotalPages - 1)}">
+                    <a th:if="${i != newsPageNum}"
+                       th:href="@{/search(query=${query},type=${type},newsPage=${i})}"
+                       class="w-8 h-8 text-sm border rounded-lg flex items-center justify-center hover:bg-neutral-100 transition-colors"
+                       th:text="${i + 1}"></a>
+                    <a th:unless="${i != newsPageNum}"
+                       href="javascript:void(0)"
+                       class="w-8 h-8 text-sm bg-primary text-white rounded-lg flex items-center justify-center font-medium pointer-events-none"
+                       th:text="${i + 1}"></a>
+                </th:block>
+
+                <!-- 下一页 -->
+                <a th:if="${newsPageNum < newsTotalPages - 1}"
+                   th:href="@{/search(query=${query},type=${type},newsPage=${newsPageNum + 1})}"
+                   class="px-3 py-1.5 text-sm border rounded-lg hover:bg-neutral-100 transition-colors">
+                    <span th:text="#{common.next_page}">下一页</span><i class="fa fa-chevron-right ml-1"></i>
+                </a>
+                <a th:unless="${newsPageNum < newsTotalPages - 1}"
+                   href="javascript:void(0)"
+                   class="px-3 py-1.5 text-sm border rounded-lg text-neutral-300 cursor-not-allowed pointer-events-none">
+                    <span th:text="#{common.next_page}">下一页</span><i class="fa fa-chevron-right ml-1"></i>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+</html>

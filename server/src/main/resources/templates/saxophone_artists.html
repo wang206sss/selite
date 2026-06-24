@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- 引入header中的资源片段（包含CSS、JS等） -->
+    <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
+    <title>萨克斯艺术家 - 萨克斯资讯</title>
+    
+    
+    
+    
+    <style>
+        .timeline-line { position: relative; }
+        .timeline-line::before { content: ''; position: absolute; width: 2px; height: 100%; background: #E5E6EB; left: 0; top: 0; }
+        .timeline-dot { position: relative; padding-left: 30px; }
+        .timeline-dot::before { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #D4AF37; left: -6px; top: 5px; z-index: 1; border: 3px solid #fff; box-shadow: 0 0 0 2px #D4AF37; }
+        .gallery-item { transition: all 0.4s ease; overflow: hidden; }
+        .gallery-item img { transition: all 0.7s ease; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .album-cover { transition: all 0.5s ease; }
+        .album-cover:hover { transform: scale(1.05) rotate(2deg); }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <!-- 引入header中的导航栏片段 -->
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <!-- 英雄区域 -->
+    <section class="relative h-[55vh] md:h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img th:src="${heroImageUrl}" alt="萨克斯演奏家演出背景" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-b from-neutral-900/70 to-neutral-900/40"></div>
+        </div>
+        
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center ">
+            <h1 class="text-3xl md:text-[clamp(2.5rem,6vw,4.5rem)] font-bold text-white leading-tight text-shadow-lg mb-4 md:mb-6" th:text="${heroTitle}">
+                世界顶级萨克斯艺术家
+            </h1>
+            <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-3xl mx-auto mb-10 text-shadow" th:text="${heroSubtitle}">
+                探索才华横溢的萨克斯演奏家们的音乐世界，感受他们独特的艺术魅力与非凡创造力
+            </p>
+            <div class="flex justify-center gap-3 sm:gap-4 px-4">
+                <a th:href="${showFeaturedArtist ? '#featured-artist' : '#artist-detail'}" class="flex-1 sm:flex-initial max-w-[200px] px-4 sm:px-4 py-2.5 sm:py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all font-medium shadow-lg text-sm sm:text-base text-center text-clamp-btn">
+                    探索艺术家 <i class="fa fa-arrow-right ml-1 sm:ml-2"></i>
+                </a>
+                <a href="#upcoming-events" class="flex-1 sm:flex-initial max-w-[200px] px-4 sm:px-4 py-2.5 sm:py-3 bg-white/10 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/20 transition-all font-medium shadow-lg text-sm sm:text-base text-center text-clamp-btn">
+                    近期演出 <i class="fa fa-calendar ml-1 sm:ml-2"></i>
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-white scroll-indicator">
+            <a th:href="${showFeaturedArtist ? '#featured-artist' : '#artist-detail'}" class="flex flex-col items-center opacity-80 hover:opacity-100 transition-opacity">
+                <span class="text-sm mb-2">向下滚动</span>
+                <i class="fa fa-chevron-down"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 精选艺术家 -->
+    <section id="featured-artist" class="py-10 sm:py-20 bg-white" th:if="${showFeaturedArtist}">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 sm:mb-16">
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4" th:text="#{artist.featured}">精选艺术家</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">这些杰出的萨克斯演奏家以其独特的风格和卓越的技巧，为全球听众带来震撼心灵的音乐体验</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center" th:each="artist : ${featuredArtists}">
+                <div class="relative">
+                    <img th:src="${artist.imageUrl}" th:alt="${artist.name}" class="w-full h-auto rounded-xl shadow-xl object-cover">
+                    <div class="absolute -bottom-6 -right-6 bg-primary text-white p-6 rounded-xl shadow-lg hidden md:block">
+                        <div class="text-4xl font-bold">25+</div>
+                        <div>音乐专辑</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4 inline-flex items-center gap-2 sm:gap-3 flex-wrap">
+                        <span th:text="${artist.name}">马克·特纳</span>
+                        <span class="px-2.5 py-0.5 bg-primary/10 text-primary rounded-full text-xs sm:text-sm font-medium" th:text="${artist.genre}">当代爵士大师</span>
+                    </h3>
+                    <p class="text-sm sm:text-base text-neutral-600 mb-4 sm:mb-6 leading-relaxed text-auto-wrap" th:text="${artist.biography}">
+                        马克·特纳是当代最具影响力的萨克斯演奏家之一，以其独特的音色和创新的演奏技巧闻名于世。他的音乐融合了传统爵士与现代元素，创造出令人难忘的听觉体验。
+                    </p>
+                    
+                    <div class="space-y-3 sm:space-y-4 mb-6 sm:mb-8" th:if="${artist.achievements}">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mt-1">
+                                <i class="fa fa-trophy"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-medium text-neutral-800">多项国际大奖得主</h4>
+                                <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${artist.achievements}">
+                                    曾获格莱美最佳爵士演奏奖、国际爵士萨克斯大赛金奖等多项殊荣
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mt-1">
+                                <i class="fa fa-globe"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-medium text-neutral-800">全球巡演</h4>
+                                <p class="text-sm text-neutral-600 mt-1 text-auto-wrap">足迹遍布50多个国家，在著名音乐厅如卡内基音乐厅、皇家阿尔伯特音乐厅等演出</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mt-1">
+                                <i class="fa fa-book"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-medium text-neutral-800">音乐教育者</h4>
+                                <p class="text-sm text-neutral-600 mt-1 text-auto-wrap">在伯克利音乐学院、茱莉亚音乐学院等知名院校担任客座教授</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center gap-3 sm:gap-4">
+                        <a th:href="@{/saxophone_artists/{id}(id=${artist.id})}" class="flex-1 sm:flex-initial max-w-[180px] px-3 sm:  text-clamp-btn">
+                            艺术家详情 <i class="fa fa-user ml-1 sm:ml-2"></i>
+                        </a>
+                        <a href="#" class="flex-1 sm:flex-initial max-w-[180px] px-3 sm:  text-clamp-btn">
+                            热门作品 <i class="fa fa-music ml-1 sm:ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家详情 -->
+    <section id="artist-detail" class="py-10 sm:py-20 bg-white" th:unless="${showFeaturedArtist}">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center">
+                <div class="relative">
+                    <img th:src="${currentArtist.imageUrl}" th:alt="${currentArtist.name}" class="w-full h-auto rounded-xl shadow-xl object-cover">
+                    <div class="absolute -bottom-6 -right-6 bg-primary text-white p-6 rounded-xl shadow-lg hidden md:block">
+                        <div class="text-4xl font-bold">25+</div>
+                        <div>音乐专辑</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4 inline-flex items-center gap-2 sm:gap-3 flex-wrap">
+                        <span th:text="${currentArtist.name}">马克·特纳</span>
+                        <span class="px-2.5 py-0.5 bg-primary/10 text-primary rounded-full text-xs sm:text-sm font-medium" th:text="${currentArtist.genre}">当代爵士大师</span>
+                    </h3>
+                    <p class="text-sm sm:text-base text-neutral-600 mb-4 sm:mb-6 leading-relaxed text-auto-wrap" th:text="${currentArtist.biography}">
+                        马克·特纳是当代最具影响力的萨克斯演奏家之一，以其独特的音色和创新的演奏技巧闻名于世。他的音乐融合了传统爵士与现代元素，创造出令人难忘的听觉体验。
+                    </p>
+                    
+                    <div class="space-y-3 sm:space-y-4 mb-6 sm:mb-8" th:if="${currentArtist.achievements}">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mt-1">
+                                <i class="fa fa-trophy"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-medium text-neutral-800">重要成就</h4>
+                                <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${currentArtist.achievements}">
+                                    曾获格莱美最佳爵士演奏奖、国际爵士萨克斯大赛金奖等多项殊荣
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mt-1">
+                                <i class="fa fa-music"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-medium text-neutral-800">代表作品</h4>
+                                <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${currentArtist.representativeWorks}">
+                                    代表作品包括《午夜萨克斯》、《蓝色忧郁》等
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mt-1">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-medium text-neutral-800">活跃年代</h4>
+                                <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${currentArtist.activeYears}">
+                                    2000年至今
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center gap-3 sm:gap-4">
+                        <a href="#" class="flex-1 sm:flex-initial max-w-[180px] px-3 sm:  text-clamp-btn">
+                            艺术家详情 <i class="fa fa-user ml-1 sm:ml-2"></i>
+                        </a>
+                        <a href="#" class="flex-1 sm:flex-initial max-w-[180px] px-3 sm:  text-clamp-btn">
+                            热门作品 <i class="fa fa-music ml-1 sm:ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 热门专辑 -->
+    <section th:if="${currentArtist != null && currentArtist.hotAlbums != null && !currentArtist.hotAlbums.isEmpty()}" class="py-10 sm:py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 sm:mb-16">
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">热门专辑</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">探索艺术家们的经典作品，感受萨克斯音乐的无限魅力</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+                <div th:each="album : ${currentArtist.hotAlbums}" class="group">
+                    <div class="mb-4 overflow-hidden rounded-lg shadow-md">
+                        <img th:src="${album.imageUrl}" th:alt="${album.name}" class="w-full aspect-square object-cover">
+                    </div>
+                    <h3 class="text-sm sm:text-base font-bold text-neutral-800 group-hover:text-primary transition-colors" th:text="${album.name}">专辑名</h3>
+                    <p class="text-neutral-600 text-sm text-auto-wrap text-auto-wrap" th:text="${currentArtist.name}">艺术家</p>
+                    <div class="flex items-center mt-2 text-sm">
+                        <div class="flex text-yellow-400">
+                            <i th:each="i : ${#numbers.sequence(1,5)}"
+                               th:class="${i <= album.rating.intValue() ? 'fa fa-star' : (i - 0.5 <= album.rating ? 'fa-regular fa-star-half-stroke' : 'fa-regular fa-star')}"></i>
+                        </div>
+                        <span class="text-neutral-500 ml-2" th:text="${album.rating}">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家成长历程 -->
+    <section th:if="${currentArtist != null && currentArtist.growthExperience != null && !currentArtist.growthExperience.isEmpty()}" class="py-10 sm:py-20 bg-neutral-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 sm:mb-16">
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">艺术家成长历程</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap" th:text="'见证' + ${currentArtist.name} + '的音乐旅程'">艺术家成长经历</p>
+            </div>
+            <div class="max-w-3xl mx-auto" id="growth-content">
+                <div class="prose-content text-sm sm:text-base" th:utext="${currentArtist.growthExperience}">
+                    成长经历内容
+                </div>
+            </div>
+            <style>
+                @media (max-width: 639px) {
+                    #growth-content .prose-content h3,
+                    #growth-content .prose-content h4,
+                    #growth-content .prose-content strong {
+                        font-size: 0.875rem !important;
+                        line-height: 1.4 !important;
+                        margin-bottom: 0.25rem !important;
+                    }
+                    #growth-content .prose-content p {
+                        font-size: 0.8rem !important;
+                        line-height: 1.5 !important;
+                        margin-bottom: 0.75rem !important;
+                    }
+                    #growth-content .prose-content .timeline-dot {
+                        padding-left: 20px !important;
+                    }
+                }
+            </style>
+            <script>
+                // 移动端：年份移到副标题前面
+                (function() {
+                    if (window.innerWidth >= 640) return;
+                    var container = document.querySelector('#growth-content .prose-content');
+                    if (!container) return;
+                    // 找所有 h3/h4/strong 标签，尝试把年份提取到前面
+                    var headers = container.querySelectorAll('h3, h4, strong, b');
+                    headers.forEach(function(el) {
+                        var text = el.textContent || '';
+                        // 匹配年份模式：4位数字（如 2020、2015）
+                        var m = text.match(/^.*?(\d{4}\s*[-–—~年]\s*)/);
+                        if (m && m.index > 0) {
+                            var yearPart = m[1];
+                            var rest = text.replace(yearPart, '').trim();
+                            el.innerHTML = '<span style="font-weight:700;color:#D4AF37;margin-right:4px;">' + yearPart + '</span>' + rest;
+                        }
+                    });
+                })();
+            </script>
+        </div>
+    </section>
+
+    <!-- 近期演出 -->
+    <section id="upcoming-events" class="py-10 sm:py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 sm:mb-16">
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">近期演出</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">亲临现场，感受萨克斯音乐的震撼魅力，与艺术家近距离接触</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                <!-- 演出 1 -->
+                <div class="bg-white rounded-xl shadow-card overflow-hidden artist-card-hover border border-neutral-200">
+                    <div class="relative h-32 sm:h-48">
+                        <img src="https://picsum.photos/id/1035/600/400" alt="北京音乐厅演出现场" class="w-full h-full object-cover">
+                        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 bg-primary text-white px-2 sm:px-6 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-medium">
+                            马克·特纳
+                        </div>
+                    </div>
+                    <div class="p-3 sm:p-6">
+                        <div class="flex items-center mb-2 sm:mb-4 text-neutral-600 text-xs sm:text-sm text-auto-wrap">
+                            <div class="flex items-center mr-4 sm:mr-6">
+                                <i class="fa-regular fa-calendar mr-1 sm:mr-2 text-primary"></i>
+                                <span>2023-10-15</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fa-regular fa-clock mr-1 sm:mr-2 text-primary"></i>
+                                <span>19:30</span>
+                            </div>
+                        </div>
+                        <h3 class="text-sm sm:text-xl font-bold text-neutral-800 mb-1 sm:mb-2 line-clamp-2"> "午夜旋律" 独奏音乐会</h3>
+                        <div class="flex items-center text-neutral-600 mb-2 sm:mb-4 text-xs sm:text-sm text-auto-wrap">
+                            <i class="fa fa-map-marker mr-1 sm:mr-2 text-primary"></i>
+                            <span class="truncate">北京音乐厅</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-primary font-bold text-xs sm:text-base">票价: ¥380起</span>
+                            <a href="#" class="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-xs sm:text-sm font-medium">
+                                购票
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 演出 2 -->
+                <div class="bg-white rounded-xl shadow-card overflow-hidden artist-card-hover border border-neutral-200">
+                    <div class="relative h-32 sm:h-48">
+                        <img src="https://picsum.photos/id/1036/600/400" alt="上海交响乐团音乐厅演出现场" class="w-full h-full object-cover">
+                        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 bg-primary text-white px-2 sm:px-6 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-medium">
+                            索菲亚·张
+                        </div>
+                    </div>
+                    <div class="p-3 sm:p-6">
+                        <div class="flex items-center mb-2 sm:mb-4 text-neutral-600 text-xs sm:text-sm text-auto-wrap">
+                            <div class="flex items-center mr-4 sm:mr-6">
+                                <i class="fa-regular fa-calendar mr-1 sm:mr-2 text-primary"></i>
+                                <span>2023-11-02</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fa-regular fa-clock mr-1 sm:mr-2 text-primary"></i>
+                                <span>20:00</span>
+                            </div>
+                        </div>
+                        <h3 class="text-sm sm:text-xl font-bold text-neutral-800 mb-1 sm:mb-2 line-clamp-2">古典古典萨克斯协奏曲之夜</h3>
+                        <div class="flex items-center text-neutral-600 mb-2 sm:mb-4 text-xs sm:text-sm text-auto-wrap">
+                            <i class="fa fa-map-marker mr-1 sm:mr-2 text-primary"></i>
+                            <span class="truncate">上海交响乐团乐团音乐厅音乐厅</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-primary font-bold text-xs sm:text-base">票价: ¥480起</span>
+                            <a href="#" class="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-xs sm:text-sm font-medium">
+                                购票
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 演出 3 -->
+                <div class="bg-white rounded-xl shadow-card overflow-hidden artist-card-hover border border-neutral-200">
+                    <div class="relative h-32 sm:h-48">
+                        <img src="https://picsum.photos/id/1037/600/400" alt="广州大剧院演出现场" class="w-full h-full object-cover">
+                        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 bg-primary text-white px-2 sm:px-6 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-medium">
+                            群星荟萃
+                        </div>
+                    </div>
+                    <div class="p-3 sm:p-6">
+                        <div class="flex items-center mb-2 sm:mb-4 text-neutral-600 text-xs sm:text-sm text-auto-wrap">
+                            <div class="flex items-center mr-4 sm:mr-6">
+                                <i class="fa-regular fa-calendar mr-1 sm:mr-2 text-primary"></i>
+                                <span>2023-12-10</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fa-regular fa-clock mr-1 sm:mr-2 text-primary"></i>
+                                <span>19:00</span>
+                            </div>
+                        </div>
+                        <h3 class="text-sm sm:text-xl font-bold text-neutral-800 mb-1 sm:mb-2 line-clamp-2">
+                            萨克斯大师之夜 全明星音乐会
+                        </h3>
+                        <div class="flex items-center text-neutral-600 mb-2 sm:mb-4 text-xs sm:text-sm text-auto-wrap">
+                            <i class="fa fa-map-marker mr-1 sm:mr-2 text-primary"></i>
+                            <span class="truncate">广州大剧院</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-primary font-bold text-xs sm:text-base">票价: ¥580起</span>
+                            <a href="#" class="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-xs sm:text-sm font-medium">
+                                购票
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-8 sm:mt-12">
+                <a href="#" class="inline-flex items-center px-4 py-3 bg-white text-neutral-800 border border-neutral-300 rounded-lg hover:bg-neutral-50 transition-all font-medium shadow-sm hover:shadow-md text-clamp-btn">
+                    查看全部演出 <i class="fa fa-ticket ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 艺术家照片墙 -->
+    <section class="py-10 sm:py-20 bg-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 sm:mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4">精彩瞬间</h2>
+                <p class="text-neutral-300 max-w-3xl mx-auto">回顾艺术家们在舞台上的精彩表演和幕后故事</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1059/600/600" alt="马克·特纳演出照片" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1060/600/600" alt="索菲亚·张排练照片" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1061/600/600" alt="里卡多·门德斯演出照片" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1063/600/600" alt="艾米莉亚·戴维斯后台照片" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1064/600/600" alt="中村健吾与乐队合影" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1065/600/600" alt="马库斯·约翰逊演出照片" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1067/600/600" alt="伊莎贝拉·罗西排练照片" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-square overflow-hidden rounded-lg">
+                    <img src="https://picsum.photos/id/1070/600/600" alt="艺术家合影" class="w-full h-full object-cover">
+                </div>
+            </div>
+            
+            <div class="text-center mt-8 sm:mt-12">
+                <a href="#" class="inline-flex items-center px-4 py-3 bg-white/10 backdrop-blur-sm text-white border border-white/30 rounded-lg hover:bg-white/20 transition-all font-medium text-clamp-btn">
+                    查看更多照片 <i class="fa fa-camera ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 国际知名艺术家 -->
+    <section th:if="${artists != null && !artists.isEmpty()}" class="py-10 sm:py-20 bg-neutral-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 sm:mb-16">
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">国际知名艺术家</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">来自世界各地的杰出萨克斯演奏家，他们用音乐跨越文化界限，带来无与伦比的艺术享受</p>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                <a th:each="a : ${artists}" th:href="@{/saxophone_artists/{id}(id=${a.id})}" class="bg-white rounded-xl shadow-card hover:shadow-card-hover overflow-hidden group transition-all duration-300 hover:-translate-y-1 block">
+                    <div class="relative h-44 sm:h-64 overflow-hidden">
+                        <img th:src="${a.imageUrl != null && !a.imageUrl.isEmpty()} ? ${a.imageUrl} : 'https://picsum.photos/600/400'"
+                             th:alt="|${a.name} - ${a.genre}萨克斯演奏家|"
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                             onerror="this.src='https://picsum.photos/600/400?random='+Math.random()">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                        <div class="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4">
+                            <span class="inline-block px-2 sm:px-6 py-0.5 sm:py-1 bg-white/20 backdrop-blur-sm text-white rounded-full text-[10px] sm:text-xs font-medium mb-1 sm:mb-2" th:text="${a.genre}">风格</span>
+                            <h3 class="text-base sm:text-xl font-bold text-white" th:text="${a.name}">姓名</h3>
+                        </div>
+                    </div>
+                    <div class="p-3 sm:p-6">
+                        <p class="text-neutral-600 mb-2 sm:mb-4 line-clamp-2 sm:line-clamp-3 text-xs sm:text-sm text-auto-wrap text-auto-wrap" th:text="${a.biography} ?: '杰出萨克斯演奏家，用音乐诠释艺术之美。'">简介</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex flex-wrap gap-1" th:if="${a.tagList != null && !a.tagList.isEmpty()}">
+                                <span th:each="tag : ${a.tagList}" class="text-[10px] sm:text-xs bg-neutral-100 text-neutral-500 px-1.5 sm:px-2 py-0.5 rounded" th:text="${tag}"></span>
+                            </div>
+                            <span class="text-primary group-hover:text-primary/80 font-medium transition-colors ml-auto text-xs sm:text-sm">查看详情 <i class="fa fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="text-center mt-8 sm:mt-12">
+                <a th:href="@{/yishujia}" class="inline-flex items-center px-4 py-3 bg-white text-neutral-800 border border-neutral-300 rounded-lg hover:bg-neutral-50 transition-all font-medium shadow-sm hover:shadow-md text-clamp-btn">查看全部艺术家 <i class="fa fa-long-arrow-right ml-2"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 订阅艺术家动态 -->
+    <section class="py-10 sm:py-20 bg-primary/10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2">
+                    <div class="p-6 sm:p-8 md:p-12 flex flex-col justify-center">
+                        <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-neutral-800 mb-4" th:text="#{artist.subscribe_title}">订阅艺术家动态</h2>
+                        <p class="text-neutral-600 mb-6 text-auto-wrap text-auto-wrap">
+                            第一时间获取艺术家的最新演出信息、新专辑发布通知和独家内容，成为第一个了解他们音乐旅程的粉丝
+                        </p>
+                        <form class="space-y-4">
+                            <div>
+                                <label for="subscribe-name" class="block text-sm font-medium text-neutral-700 mb-1">姓名</label>
+                                <input type="text" id="subscribe-name" 
+                                    class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom"
+                                    placeholder="请输入您的姓名">
+                            </div>
+                            <div>
+                                <label for="subscribe-email" class="block text-sm font-medium text-neutral-700 mb-1">邮箱 *</label>
+                                <input type="email" id="subscribe-email" required
+                                    class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom"
+                                    placeholder="请输入您的邮箱">
+                            </div>
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="w-4 h-4 text-primary focus:ring-primary border-neutral-300 rounded">
+                                    <span class="ml-2 text-sm text-neutral-600 text-auto-wrap">我希望收到选定艺术家的独家内容和优惠信息</span>
+                                </label>
+                            </div>
+                            <button type="submit" 
+                                class="w-full px-3 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all font-medium shadow-md hover:shadow-lg">
+                                立即订阅 <i class="fa fa-paper-plane ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="hidden lg:block relative">
+                        <img src="https://picsum.photos/id/1079/800/1000" alt="萨克斯演奏家" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-r from-white to-transparent lg:from-transparent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+
+    <!-- 通知提示容器 -->
+    <div id="notification-container" class="fixed top-20 right-4 z-50"></div>
+
+    <script>
+        // 添加通知容器
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查是否已存在通知容器，如果不存在则创建
+            if (!document.getElementById('notification-container')) {
+                const notificationContainer = document.createElement('div');
+                notificationContainer.id = 'notification-container';
+                notificationContainer.className = 'fixed top-20 right-4 z-50 flex flex-col gap-2';
+                document.body.appendChild(notificationContainer);
+            }
+            
+            // 图片加载动画优化
+            const images = document.querySelectorAll('img');
+            
+            images.forEach(img => {
+                // 初始设置透明度为0
+                img.style.opacity = '0';
+                img.style.transition = 'opacity 0.5s ease-in-out';
+                
+                // 图片加载完成后显示
+                img.onload = function() {
+                    img.style.opacity = '1';
+                };
+                
+                // 如果图片已经缓存，手动触发显示
+                if (img.complete) {
+                    img.style.opacity = '1';
+                }
+            });
+            
+            // 订阅表单处理 - 确保只处理页脚的订阅表单
+            const subscribeSection = document.querySelector('.bg-secondary.text-white');
+            if (subscribeSection) {
+                const subscribeForm = subscribeSection.querySelector('form');
+                if (subscribeForm) {
+                    subscribeForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        // 模拟表单提交
+                        const submitBtn = this.querySelector('button[type="submit"]');
+                        const originalText = submitBtn.innerHTML;
+                        
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 订阅中...';
+                        
+                        setTimeout(() => {
+                            showNotification('订阅成功！您将收到艺术家的最新动态', 'success');
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = originalText;
+                            subscribeForm.reset();
+                        }, 1500);
+                    });
+                }
+            }
+        });
+        
+        // 显示通知提示 - 确保在DOM加载完成后可用
+        function showNotification(message, type) {
+            const notificationContainer = document.getElementById('notification-container');
+            if (!notificationContainer) return;
+            
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.className = `px-6 py-4 rounded-lg shadow-lg flex items-center ${
+                type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'
+            } transition-all duration-300 ease-in-out transform translate-x-0 opacity-100`;
+            
+            notification.innerHTML = `
+                <i class="fa ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-3 text-xl"></i>
+                <span>${message}</span>
+            `;
+            
+            // 添加到容器
+            notificationContainer.appendChild(notification);
+            
+            // 3秒后自动关闭
+            setTimeout(() => {
+                notification.classList.remove('translate-x-0', 'opacity-100');
+                notification.classList.add('translate-x-full', 'opacity-0');
+                
+                // 动画结束后移除元素
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

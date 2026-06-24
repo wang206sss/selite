@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专业级降E调中音萨克斯 - 萨克斯资讯</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#D4AF37', // 金色作为主色调
+                        secondary: '#1A365D', // 深蓝色作为辅助色
+                        accent: '#3B82F6',
+                        neutral: {
+                            100: '#F5F7FA',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                            800: '#0A0C10',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 12px 24px rgba(0, 0, 0, 0.15)',
+                        'product': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                        'product-hover': '0 15px 40px rgba(0, 0, 0, 0.18)',
+                    }
+                },
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0,0,0,0.25);
+            }
+            .zoom-container {
+                overflow: hidden;
+                position: relative;
+            }
+            .zoom-image {
+                transition: transform 0.5s ease;
+            }
+            .zoom-container:hover .zoom-image {
+                transform: scale(1.05);
+            }
+            .nav-link {
+                position: relative;
+            }
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: -4px;
+                left: 0;
+                background-color: theme('colors.primary');
+                transition: width 0.3s ease;
+            }
+            .nav-link:hover::after,
+            .nav-link.active::after {
+                width: 100%;
+            }
+            .product-feature {
+                transition: all 0.3s ease;
+            }
+            .product-feature:hover {
+                transform: translateY(-5px);
+            }
+            .spec-highlight {
+                background: linear-gradient(180deg, transparent 60%, rgba(212, 175, 55, 0.2) 40%);
+                padding: 0 2px;
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .img-loading {
+                background: #f0f0f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M20 5C11.7 5 5 11.7 5 20s6.7 15 15 15 15-6.7 15-15S28.3 5 20 5zm0 26c-6.1 0-11-4.9-11-11S13.9 9 20 9s11 4.9 11 11-4.9 11-11 11z' fill='%23ddd'/%3E%3Cpath d='M20 12v6l6 3.4' fill='none' stroke='%23aaa' stroke-width='2'/%3E%3C/svg%3E") center no-repeat;
+            }
+            .quantity-btn {
+                user-select: none;
+            }
+            .tab-content {
+                display: none;
+            }
+            .tab-content.active {
+                display: block;
+                animation: fadeIn 0.5s ease-in;
+            }
+            .review-rating {
+                color: #D4AF37;
+            }
+            /* 型号选择器样式优化 */
+            .model-option {
+                transition: all 0.3s ease;
+            }
+            .model-option:hover {
+                transform: translateY(-2px);
+            }
+            .model-option.selected {
+                border-color: theme('colors.primary');
+                background-color: theme('colors.primary/5');
+            }
+            /* 缩略图滚动容器 */
+            .thumbnails-scroll {
+                overflow-x: auto;
+                scrollbar-width: thin;
+                scrollbar-color: theme('colors.primary') theme('colors.neutral.200');
+            }
+            .thumbnails-scroll::-webkit-scrollbar {
+                height: 6px;
+            }
+            .thumbnails-scroll::-webkit-scrollbar-track {
+                background: theme('colors.neutral.200');
+                border-radius: 10px;
+            }
+            .thumbnails-scroll::-webkit-scrollbar-thumb {
+                background-color: theme('colors.primary');
+                border-radius: 10px;
+            }
+            /* 主图项样式 */
+            .main-image-item {
+                display: none;
+            }
+            .main-image-item.active {
+                display: block;
+                animation: fadeIn 0.5s ease-in;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <!-- 导航栏 -->
+    <th:block th:replace="~{fragments/header :: header}"></th:block>
+
+    <!-- 面包屑导航 -->
+                        <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                    </div>
+                    <div class="relative">
+                        <button class="text-neutral-700 hover:text-primary focus:outline-none relative">
+                            <i class="fa fa-shopping-cart text-xl"></i>
+                            <span class="absolute -top-2 -right-2 bg-primary text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">3</span>
+                        </button>
+                    </div>
+                    <div class="md:hidden">
+                        <button id="menu-toggle" class="text-neutral-700 hover:text-primary focus:outline-none">
+                            <i class="fa fa-bars text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-neutral-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">首页</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">企业新闻</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-primary bg-neutral-100">产品中心</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">教学资源</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">艺术家</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">联系我们</a>
+                <div class="relative mt-4">
+                    <input type="text" placeholder="搜索产品..." class="w-full py-2 pl-10 pr-4 rounded-full border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <section class="pt-24 pb-4 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-sm text-neutral-500">
+                <a href="#" class="hover:text-primary">首页</a> 
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <a href="#" class="hover:text-primary">产品中心</a> 
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <a href="#" class="hover:text-primary">中音萨克斯</a> 
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <span class="text-neutral-700">专业级降E调中音萨克斯</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 产品详情主区域 -->
+    <section class="py-8 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- 产品图片展示区 - 视频比例已调整为1:1 -->
+                <div>
+                    <!-- 主图展示区 - 包含视频和图片 -->
+                    <div class="rounded-xl overflow-hidden shadow-product mb-6">
+                        <!-- 视频主项 - 比例1:1通过aspect-square实现 -->
+                        <div class="main-image-item active" data-index="0">
+                            <div class="relative group cursor-pointer aspect-square bg-neutral-900">
+                                <img src="https://picsum.photos/id/1095/800/800" alt="专业级降E调中音萨克斯演奏视频封面" class="w-full h-full object-cover opacity-90">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-20 h-20 rounded-full bg-primary flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                                        <i class="fa fa-play text-white text-2xl ml-1"></i>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-4 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+                                    <i class="fa fa-play-circle mr-1"></i> 观看演奏视频
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 图片主项 -->
+                        <div class="main-image-item" data-index="1">
+                            <div class="zoom-container">
+                                <img src="https://picsum.photos/id/1091/800/800" alt="专业级降E调中音萨克斯 - 正面视图" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                        
+                        <div class="main-image-item" data-index="2">
+                            <div class="zoom-container">
+                                <img src="https://picsum.photos/id/1092/800/800" alt="专业级降E调中音萨克斯 - 侧面视图" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                        
+                        <div class="main-image-item" data-index="3">
+                            <div class="zoom-container">
+                                <img src="https://picsum.photos/id/1093/800/800" alt="专业级降E调中音萨克斯 - 细节特写" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                        
+                        <div class="main-image-item" data-index="4">
+                            <div class="zoom-container">
+                                <img src="https://picsum.photos/id/1094/800/800" alt="专业级降E调中音萨克斯 - 演奏视图" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                        
+                        <div class="main-image-item" data-index="5">
+                            <div class="zoom-container">
+                                <img src="https://picsum.photos/id/1105/800/800" alt="专业级降E调中音萨克斯 - 配件展示" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                        
+                        <div class="main-image-item" data-index="6">
+                            <div class="zoom-container">
+                                <img src="https://picsum.photos/id/1106/800/800" alt="专业级降E调中音萨克斯 - 包装展示" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                        
+                        <div class="main-image-item" data-index="7">
+                            <div class="zoom-container">
+                                <img src="https://picsum.photos/id/1107/800/800" alt="专业级降E调中音萨克斯 - 不同角度" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 缩略图 - 支持滚动，最多8张 -->
+                    <div class="thumbnails-scroll">
+                        <div class="flex gap-4 pb-2 min-w-max">
+                            <!-- 视频缩略图 -->
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-primary" data-index="0">
+                                <div class="relative">
+                                    <img src="https://picsum.photos/id/1095/200/200" alt="演奏视频缩略图" class="w-full h-auto zoom-image img-loading">
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <i class="fa fa-play-circle text-primary text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 图片缩略图 -->
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors" data-index="1">
+                                <img src="https://picsum.photos/id/1091/200/200" alt="专业级降E调中音萨克斯 - 正面视图" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                            
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors" data-index="2">
+                                <img src="https://picsum.photos/id/1092/200/200" alt="专业级降E调中音萨克斯 - 侧面视图" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                            
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors" data-index="3">
+                                <img src="https://picsum.photos/id/1093/200/200" alt="专业级降E调中音萨克斯 - 细节特写" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                            
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors" data-index="4">
+                                <img src="https://picsum.photos/id/1094/200/200" alt="专业级降E调中音萨克斯 - 演奏视图" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                            
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors" data-index="5">
+                                <img src="https://picsum.photos/id/1105/200/200" alt="专业级降E调中音萨克斯 - 配件展示" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                            
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors" data-index="6">
+                                <img src="https://picsum.photos/id/1106/200/200" alt="专业级降E调中音萨克斯 - 包装展示" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                            
+                            <div class="zoom-container rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors" data-index="7">
+                                <img src="https://picsum.photos/id/1107/200/200" alt="专业级降E调中音萨克斯 - 不同角度" class="w-full h-auto zoom-image img-loading">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 产品信息区 -->
+                <div>
+                    <div class="mb-6">
+                        <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">
+                            专业级乐器
+                        </span>
+                        <h1 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-3">
+                            专业级降E调中音萨克斯风
+                        </h1>
+                        <div class="flex items-center mb-4">
+                            <div class="flex text-primary mr-2">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star-half-o"></i>
+                            </div>
+                            <span class="text-neutral-600">4.8 (126 评价)</span>
+                            <span class="mx-3 text-neutral-300">|</span>
+                            <span class="text-neutral-600">已售 <span class="font-semibold">328</span> 件</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 价格信息 -->
+                    <div class="mb-8 p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+                        <div class="flex items-end gap-3 mb-2">
+                            <span class="text-[clamp(1.75rem,4vw,2.5rem)] font-bold text-neutral-800">¥12,800</span>
+                            <span class="text-neutral-500 line-through text-lg">¥15,600</span>
+                            <span class="bg-red-100 text-red-600 text-sm px-2 py-1 rounded font-medium">
+                                优惠 ¥2,800
+                            </span>
+                        </div>
+                        <p class="text-green-600 text-sm">
+                            <i class="fa fa-clock-o mr-1"></i> 限时优惠：剩余 3 天 18 小时
+                        </p>
+                    </div>
+                    
+                    <!-- 型号选择 - 已替换颜色选择器 -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-3">选择型号</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <div class="model-option selected border-2 border-neutral-200 rounded-lg p-4 cursor-pointer flex flex-col items-center">
+                                <span class="font-medium text-neutral-800 mb-1">标准型</span>
+                                <span class="text-sm text-neutral-600">基础配置</span>
+                            </div>
+                            
+                            <div class="model-option border-2 border-neutral-200 rounded-lg p-4 cursor-pointer flex flex-col items-center hover:border-primary/50 transition-colors">
+                                <span class="font-medium text-neutral-800 mb-1">演奏家型</span>
+                                <span class="text-sm text-neutral-600">升级按键系统</span>
+                            </div>
+                            
+                            <div class="model-option border-2 border-neutral-200 rounded-lg p-4 cursor-pointer flex flex-col items-center hover:border-primary/50 transition-colors">
+                                <span class="font-medium text-neutral-800 mb-1">限量版</span>
+                                <span class="text-sm text-neutral-600">高级配件</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 服务保障 - 已替换产品简介 -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-3">服务保障</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-shield"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">5年质保服务</h4>
+                                    <p class="text-neutral-600 mt-1">我们提供5年质保期，期间免费维修和保养，让您无后顾之忧。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-truck"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">全国顺丰包邮</h4>
+                                    <p class="text-neutral-600 mt-1">所有订单均由顺丰速运配送，确保乐器安全送达并提供签收保障。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-music"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">专业调试服务</h4>
+                                    <p class="text-neutral-600 mt-1">每支萨克斯出厂前均由专业技师进行全面调试，确保演奏性能达到最佳状态。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-comments"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium text-neutral-800">终身技术支持</h4>
+                                    <p class="text-neutral-600 mt-1">我们的专业团队提供终身技术支持，解答您在使用过程中的任何问题。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 购买选项 -->
+                    <div class="mb-8">
+                        <div class="flex flex-wrap gap-4">
+                            <!-- 数量选择 -->
+                            <div class="flex items-center border border-neutral-300 rounded-lg">
+                                <button class="quantity-btn w-10 h-10 flex items-center justify-center text-neutral-600 hover:text-primary hover:bg-neutral-50 transition-colors" onclick="changeQuantity(-1)">
+                                    <i class="fa fa-minus"></i>
+                                </button>
+                                <input type="number" id="quantity" value="1" min="1" max="10" class="w-16 h-10 text-center border-x border-neutral-300 focus:outline-none">
+                                <button class="quantity-btn w-10 h-10 flex items-center justify-center text-neutral-600 hover:text-primary hover:bg-neutral-50 transition-colors" onclick="changeQuantity(1)">
+                                    <i class="fa fa-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- 购买按钮 -->
+                            <button class="flex-1 sm:flex-initial px-8 py-3 bg-primary text-white font-medium rounded-lg shadow-lg hover:bg-primary/90 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2">
+                                <i class="fa fa-shopping-cart mr-2"></i> 加入购物车
+                            </button>
+                            
+                            <!-- 立即购买 -->
+                            <button class="flex-1 sm:flex-initial px-8 py-3 bg-secondary text-white font-medium rounded-lg shadow-lg hover:bg-secondary/90 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:ring-offset-2">
+                                <i class="fa fa-bolt mr-2"></i> 立即购买
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 产品详情标签页 -->
+    <section class="py-12 bg-neutral-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- 标签页导航 -->
+            <div class="border-b border-neutral-300 mb-8">
+                <div class="flex overflow-x-auto scrollbar-hide">
+                    <button class="tab-btn py-4 px-6 font-medium text-primary border-b-2 border-primary mr-2" data-tab="details">
+                        产品详情
+                    </button>
+                    <button class="tab-btn py-4 px-6 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="specifications">
+                        规格参数
+                    </button>
+                    <button class="tab-btn py-4 px-6 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="reviews">
+                        客户评价
+                    </button>
+                    <button class="tab-btn py-4 px-6 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="delivery">
+                        配送与售后
+                    </button>
+                    <button class="tab-btn py-4 px-6 font-medium text-neutral-500 hover:text-neutral-700 border-b-2 border-transparent mr-2" data-tab="related">
+                        相关推荐
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 标签页内容 -->
+            <div class="tab-content active" id="details">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold text-neutral-800 mb-4">精湛工艺，卓越音质</h3>
+                            <p class="text-neutral-600 mb-4">我们的专业级降E调中音萨克斯采用精选的高品质黄铜材料，经过特殊的热处理工艺，使乐器具有出色的共鸣特性和音色表现力。每一件乐器都由经验丰富的工匠手工打造，确保每一个细节都达到最高标准。</p>
+                            <p class="text-neutral-600 mb-4">乐器的按键系统采用镀金处理，不仅美观耐用，而且提供了顺滑的触感和精确的响应。精心设计的按键间距和弧度，使演奏者能够轻松驾驭各种技巧，发挥出最佳水平。</p>
+                            
+                            <div class="mt-6">
+                                <h4 class="font-medium text-neutral-800 mb-3">包装内容</h4>
+                                <ul class="space-y-2 text-neutral-600">
+                                    <li class="flex items-center">
+                                        <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                        专业级降E调中音萨克斯主体
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                        豪华硬质便携箱
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                        专业萨克斯哨片 × 3
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                        清洁套装（清洁布、通管刷）
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                        润滑油
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                        说明书和保修卡
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="rounded-lg overflow-hidden mb-6">
+                                <img src="https://picsum.photos/id/1095/800/500" alt="专业级降E调中音萨克斯演奏展示" class="w-full h-auto">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/id/1091/400/300" alt="萨克斯细节展示" class="w-full h-auto">
+                                </div>
+                                <div class="rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/id/1092/400/300" alt="萨克斯按键特写" class="w-full h-auto">
+                                </div>
+                                <div class="rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/id/1093/400/300" alt="萨克斯材质展示" class="w-full h-auto">
+                                </div>
+                                <div class="rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/id/1094/400/300" alt="萨克斯演奏姿势" class="w-full h-auto">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="specifications">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <h3 class="text-xl font-semibold text-neutral-800 mb-6">规格参数</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-medium text-neutral-800 mb-4">基本参数</h4>
+                            <ul class="space-y-3 text-neutral-600">
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>调性</span>
+                                    <span class="font-medium">降E调</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>类型</span>
+                                    <span class="font-medium">中音萨克斯</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>材质</span>
+                                    <span class="font-medium">高品质黄铜</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>表面处理</span>
+                                    <span class="font-medium">镀镍/镀金可选</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>按键系统</span>
+                                    <span class="font-medium">法式系统</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>音域</span>
+                                    <span class="font-medium">从降B到高F#</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>重量</span>
+                                    <span class="font-medium">约1.8公斤</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium text-neutral-800 mb-4">产品特性</h4>
+                            <ul class="space-y-3 text-neutral-600">
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>按键材质</span>
+                                    <span class="font-medium">黄铜镀金</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>按键设计</span>
+                                    <span class="font-medium">开放式G键设计</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>笛头</span>
+                                    <span class="font-medium">专业级可调笛头</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>簧片</span>
+                                    <span class="font-medium">精选优质簧片</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>包装</span>
+                                    <span class="font-medium">豪华硬质便携箱</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>适用人群</span>
+                                    <span class="font-medium">专业演奏家/高级学习者</span>
+                                </li>
+                                <li class="flex justify-between pb-3 border-b border-neutral-200">
+                                    <span>保修期限</span>
+                                    <span class="font-medium">5年有限保修</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <h4 class="font-medium text-neutral-800 mb-4">产品尺寸</h4>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-neutral-200">
+                                <thead class="bg-neutral-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">部件</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">长度 (mm)</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">宽度 (mm)</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">高度 (mm)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-neutral-200">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">乐器总长</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约650</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约240</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约120</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">笛头长度</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约55</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约22</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约15</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">管体直径</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约18</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约18</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">N/A</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">喇叭口直径</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约105</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">N/A</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">N/A</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">包装箱尺寸</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约750</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约300</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-700">约180</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="reviews">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <div class="flex flex-wrap items-center justify-between mb-6">
+                        <h3 class="text-xl font-semibold text-neutral-800">客户评价 (126)</h3>
+                        <div class="flex items-center mt-4 sm:mt-0">
+                            <div class="flex text-primary mr-2">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star-half-o"></i>
+                            </div>
+                            <span class="text-neutral-800 font-medium">4.8</span>
+                            <span class="mx-2 text-neutral-300">|</span>
+                            <span class="text-neutral-600">126条评价</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1">
+                            <div class="bg-neutral-50 rounded-lg p-6">
+                                <div class="flex items-center justify-center mb-4">
+                                    <div class="text-center">
+                                        <div class="text-4xl font-bold text-neutral-800">4.8</div>
+                                        <div class="flex text-primary justify-center mt-1">
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star-half-o"></i>
+                                        </div>
+                                        <div class="text-neutral-600 mt-1">基于126条评价</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600">5 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 85%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600">85%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600">4 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 10%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600">10%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600">3 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 3%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600">3%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600">2 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 1%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600">1%</div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-16 text-sm text-neutral-600">1 星</div>
+                                        <div class="flex-1 mx-2">
+                                            <div class="h-2 bg-neutral-200 rounded-full">
+                                                <div class="h-2 bg-primary rounded-full" style="width: 1%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="w-12 text-right text-sm text-neutral-600">1%</div>
+                                    </div>
+                                </div>
+                                
+                                <button class="mt-6 w-full py-2 px-4 bg-white border border-primary text-primary rounded-lg hover:bg-primary/5 transition-colors">
+                                    写评价
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-2">
+                            <div class="space-y-6">
+                                <div class="border-b border-neutral-200 pb-6">
+                                    <div class="flex items-center mb-3">
+                                        <img src="https://picsum.photos/id/1001/60/60" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
+                                        <div class="ml-3">
+                                            <h4 class="font-medium text-neutral-800">李明</h4>
+                                            <div class="flex text-primary mt-1">
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-auto text-sm text-neutral-500">2025年6月15日</div>
+                                    </div>
+                                    <p class="text-neutral-700">作为一名职业萨克斯演奏家，我对这款乐器的表现非常满意。音色饱满，反应灵敏，无论是演奏古典音乐还是爵士乐都得心应手。按键的触感也很舒适，长时间演奏也不会感到疲劳。唯一的小缺点可能是价格略高，但考虑到它的品质和性能，绝对是物有所值。</p>
+                                    <div class="mt-4 flex gap-2">
+                                        <img src="https://picsum.photos/id/1095/120/120" alt="用户上传的萨克斯图片" class="w-20 h-20 rounded-lg object-cover">
+                                        <img src="https://picsum.photos/id/1096/120/120" alt="用户上传的萨克斯图片" class="w-20 h-20 rounded-lg object-cover">
+                                    </div>
+                                </div>
+                                
+                                <div class="border-b border-neutral-200 pb-6">
+                                    <div class="flex items-center mb-3">
+                                        <img src="https://picsum.photos/id/1002/60/60" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
+                                        <div class="ml-3">
+                                            <h4 class="font-medium text-neutral-800">王芳</h4>
+                                            <div class="flex text-primary mt-1">
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star-half-o"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-auto text-sm text-neutral-500">2025年5月28日</div>
+                                    </div>
+                                    <p class="text-neutral-700">这是我购买的第一支专业萨克斯，作为一名学生，它的表现超出了我的期望。音色优美，容易控制，对于我这个阶段的学习非常有帮助。客服的服务也很到位，解答了我很多关于保养和使用的问题。包装很精美，配件也很齐全。唯一的遗憾是没有附赠乐谱架，但这并不是什么大问题。</p>
+                                </div>
+                                
+                                <div class="border-b border-neutral-200 pb-6">
+                                    <div class="flex items-center mb-3">
+                                        <img src="https://picsum.photos/id/1003/60/60" alt="用户头像" class="w-12 h-12 rounded-full object-cover">
+                                        <div class="ml-3">
+                                            <h4 class="font-medium text-neutral-800">张伟</h4>
+                                            <div class="flex text-primary mt-1">
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-auto text-sm text-neutral-500">2025年4月10日</div>
+                                    </div>
+                                    <p class="text-neutral-700">我已经使用这支萨克斯三个月了，无论是在乐队排练还是个人练习中，它都表现得非常出色。音色清晰明亮，低音区饱满有力，高音区通透纯净。按键系统设计合理，手感舒适，反应迅速。售后服务也很贴心，定期会有技术支持人员跟进使用情况。强烈推荐给所有对萨克斯有追求的朋友！</p>
+                                    <div class="mt-4 flex gap-2">
+                                        <img src="https://picsum.photos/id/1097/120/120" alt="用户上传的萨克斯图片" class="w-20 h-20 rounded-lg object-cover">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <button class="w-full py-3 border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors">
+                                        查看更多评价
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="delivery">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <h3 class="text-xl font-semibold text-neutral-800 mb-6">配送与售后</h3>
+                    
+                    <div class="space-y-8">
+                        <div>
+                            <h4 class="text-lg font-medium text-neutral-800 mb-4">配送信息</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送范围</h5>
+                                    <p class="text-neutral-600">我们提供全国范围内的配送服务，包括港澳台地区。对于国际订单，请联系客服咨询。</p>
+                                </div>
+                                
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送时间</h5>
+                                    <p class="text-neutral-600">大陆地区一般3-5个工作日送达，偏远地区可能需要5-7个工作日。港澳台地区一般5-8个工作日。</p>
+                                </div>
+                                
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送方式</h5>
+                                    <p class="text-neutral-600">所有订单均由顺丰速运配送，提供全程物流跟踪服务。</p>
+                                </div>
+                                
+                                <div class="bg-neutral-50 p-4 rounded-lg">
+                                    <h5 class="font-medium text-neutral-800 mb-2">配送费用</h5>
+                                    <p class="text-neutral-600">全国范围内订单金额满5000元免运费，未满5000元收取80元运费。</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-medium text-neutral-800 mb-4">售后服务</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-shield"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800">5年质保服务</h5>
+                                        <p class="text-neutral-600 mt-1">我们提供5年质保期，期间免费维修和保养。质保期内，如乐器出现非人为质量问题，我们将免费提供维修服务。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-exchange"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800">7天无理由退换</h5>
+                                        <p class="text-neutral-600 mt-1">收到乐器后7天内，如对乐器不满意，在不影响二次销售的前提下，可申请无理由退换货。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-wrench"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800">终身维修服务</h5>
+                                        <p class="text-neutral-600 mt-1">质保期外，我们提供终身维修服务，仅收取合理的维修成本费用。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-comments"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <h5 class="font-medium text-neutral-800">技术支持</h5>
+                                        <p class="text-neutral-600 mt-1">我们的专业团队提供终身技术支持，解答您在使用过程中的任何问题。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-medium text-neutral-800 mb-4">常见问题</h4>
+                            <div class="space-y-4">
+                                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                                    <button class="faq-toggle w-full px-4 py-3 text-left font-medium text-neutral-800 flex justify-between items-center hover:bg-neutral-50 transition-colors">
+                                        <span>如何保养萨克斯？</span>
+                                        <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                                    </button>
+                                    <div class="faq-content px-4 py-3 bg-neutral-50 border-t border-neutral-200 hidden">
+                                        <p class="text-neutral-600">每次使用后，请用清洁布擦拭乐器内外，特别是按键和管体内部。定期使用通管刷清洁管体，保持乐器干燥。每月使用一次专业润滑油保养按键系统。避免乐器接触尖锐物体，防止刮伤。长时间不使用时，请将乐器放入防潮箱中保存。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                                    <button class="faq-toggle w-full px-4 py-3 text-left font-medium text-neutral-800 flex justify-between items-center hover:bg-neutral-50 transition-colors">
+                                        <span>如果乐器需要维修，应该怎么做？</span>
+                                        <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                                    </button>
+                                    <div class="faq-content px-4 py-3 bg-neutral-50 border-t border-neutral-200 hidden">
+                                        <p class="text-neutral-600">如果您的乐器需要维修，请联系我们的客服，我们会为您提供详细的维修指引。对于质保期内的乐器，我们会提供免费的维修服务；对于质保期外的乐器，我们会收取合理的维修成本费用。我们在全国主要城市设有维修中心，也可以提供上门维修服务。</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                                    <button class="faq-toggle w-full px-4 py-3 text-left font-medium text-neutral-800 flex justify-between items-center hover:bg-neutral-50 transition-colors">
+                                        <span>如何选择适合自己的萨克斯型号？</span>
+                                        <i class="fa fa-chevron-down text-neutral-500 transition-transform"></i>
+                                    </button>
+                                    <div class="faq-content px-4 py-3 bg-neutral-50 border-t border-neutral-200 hidden">
+                                        <p class="text-neutral-600">选择萨克斯型号主要取决于您的演奏水平、音乐风格和预算。对于初学者，我们推荐标准型萨克斯，它的价格相对较低，易于操作；对于有一定基础的学习者，可以选择演奏家型萨克斯，它的音色和性能都有一定提升；对于专业演奏家，我们推荐限量版萨克斯，它采用了最高级的材料和工艺，性能卓越。我们的客服团队可以根据您的具体情况，为您提供专业的选购建议。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="related">
+                <div class="bg-white rounded-xl shadow-card p-6">
+                    <h3 class="text-xl font-semibold text-neutral-800 mb-6">相关推荐</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1095/400/300" alt="高级学生款降E调中音萨克斯" class="w-full h-48 object-cover">
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-primary text-white text-xs px-2 py-1 rounded">畅销</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">高级学生款降E调中音萨克斯</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star-o"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥7,680</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥9,280</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1096/400/300" alt="专业级降B调次中音萨克斯" class="w-full h-48 object-cover">
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-secondary text-white text-xs px-2 py-1 rounded">新品</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">专业级降B调次中音萨克斯</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star-half-o"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥15,900</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥18,600</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1097/400/300" alt="豪华版降E调中音萨克斯套装" class="w-full h-48 object-cover">
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-red-500 text-white text-xs px-2 py-1 rounded">热卖</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">豪华版降E调中音萨克斯套装</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥14,500</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥17,800</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="group rounded-xl overflow-hidden border border-neutral-200 hover:shadow-product-hover transition-shadow">
+                            <div class="relative">
+                                <img src="https://picsum.photos/id/1098/400/300" alt="专业萨克斯配件套装" class="w-full h-48 object-cover">
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-medium text-neutral-800 mb-2">专业萨克斯配件套装</h4>
+                                <div class="flex text-primary mb-2">
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star"></i>
+                                    <i class="fa fa-star-o"></i>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-lg font-bold text-neutral-800">¥1,280</span>
+                                    <span class="text-neutral-500 line-through text-sm">¥1,580</span>
+                                </div>
+                                <button class="mt-4 w-full py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center opacity-0 invisible transition-all z-50 hover:bg-primary/90">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script th:src="@{/js/mobile-menu.js}"></script>
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            const backToTop = document.getElementById('back-to-top');
+            
+            if (window.scrollY > 100) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('bg-white/90');
+                navbar.classList.add('bg-white');
+                
+                backToTop.classList.remove('opacity-0', 'invisible');
+                backToTop.classList.add('opacity-100', 'visible');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('bg-white/90');
+                navbar.classList.remove('bg-white');
+                
+                backToTop.classList.add('opacity-0', 'invisible');
+                backToTop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 返回顶部功能
+        document.getElementById('back-to-top').addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 数量选择功能
+        function changeQuantity(change) {
+            const input = document.getElementById('quantity');
+            let currentValue = parseInt(input.value);
+            let newValue = currentValue + change;
+            
+            if (newValue < 1) {
+                newValue = 1;
+            } else if (newValue > 10) {
+                newValue = 10;
+            }
+            
+            input.value = newValue;
+        }
+        
+        // 标签页切换功能
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // 移除所有标签页的active类
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('text-primary', 'border-primary');
+                    btn.classList.add('text-neutral-500', 'border-transparent');
+                });
+                
+                // 给当前点击的标签页添加active类
+                this.classList.remove('text-neutral-500', 'border-transparent');
+                this.classList.add('text-primary', 'border-primary');
+                
+                // 隐藏所有内容
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // 显示对应内容
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // 图片切换功能
+        document.querySelectorAll('.thumbnails-scroll > div > div').forEach(thumbnail => {
+            thumbnail.addEventListener('click', function() {
+                // 移除所有缩略图的active状态
+                document.querySelectorAll('.thumbnails-scroll > div > div').forEach(thumb => {
+                    thumb.classList.remove('border-primary');
+                    thumb.classList.add('border-transparent');
+                });
+                
+                // 添加当前缩略图的active状态
+                this.classList.remove('border-transparent');
+                this.classList.add('border-primary');
+                
+                // 获取要显示的图片索引
+                const index = this.getAttribute('data-index');
+                
+                // 隐藏所有主图
+                document.querySelectorAll('.main-image-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // 显示对应主图
+                document.querySelector(`.main-image-item[data-index="${index}"]`).classList.add('active');
+            });
+        });
+        
+        // 型号选择功能
+        document.querySelectorAll('.model-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // 移除所有选项的selected类
+                document.querySelectorAll('.model-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // 给当前点击的选项添加selected类
+                this.classList.add('selected');
+            });
+        });
+        
+        // FAQ折叠功能
+        document.querySelectorAll('.faq-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const icon = this.querySelector('i');
+                
+                // 切换内容显示/隐藏
+                content.classList.toggle('hidden');
+                
+                // 旋转图标
+                if (content.classList.contains('hidden')) {
+                    icon.style.transform = 'rotate(0deg)';
+                } else {
+                    icon.style.transform = 'rotate(180deg)';
+                }
+            });
+        });
+        
+        // 图片加载完成后移除加载状态
+        document.querySelectorAll('img').forEach(img => {
+            img.addEventListener('load', function() {
+                this.classList.remove('img-loading');
+            });
+        });
+    </script>
+</body>
+</html>

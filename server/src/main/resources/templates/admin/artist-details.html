@@ -1,0 +1,501 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>艺术家详情管理 - 管理后台</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    <link href="/css/tailwind.css" rel="stylesheet">
+    
+</head>
+<body class="bg-gray-100">
+<div class="flex h-screen overflow-hidden">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="flex-1 flex flex-col overflow-hidden ml-64">
+        <header class="bg-white shadow-sm z-10">
+            <div class="flex items-center justify-between h-16 px-3">
+                <div class="flex items-center">
+                    <a href="/admin/artists" class="text-gray-600 hover:text-gray-900 mr-4">
+                        <i class="fa fa-arrow-left"></i>
+                    </a>
+                    <h1 class="text-xl font-semibold text-gray-800" th:text="${artist.id == null} ? '新增艺术家' : '编辑艺术家'"></h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/admin/artists"
+                       class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-md transition-colors">
+                        取消
+                    </a>
+                    <button id="saveArtistBtn"
+                            class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-md transition-colors">
+                        <i class="fa fa-save mr-1"></i> 保存修改
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+            <form id="artistForm" th:action="@{/admin/artists/save}" th:object="${artist}" method="post"
+                  class="bg-white rounded-lg shadow-md overflow-hidden" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{id}">
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="md:col-span-1">
+                            <div class="bg-gray-100 rounded-lg p-4 flex flex-col items-center space-y-4">
+                                <!-- 隐藏的imageUrl输入框，用于保存上传后的图片URL -->
+                                <input type="hidden" th:field="*{imageUrl}">
+                                
+                                <!-- 头像预览区域 -->
+                                <div class="w-full h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center border">
+                                    <img id="avatarPreview" th:src="${artist.imageUrl != null ? artist.imageUrl : '#!'}" alt="artist" 
+                                         class="object-cover h-full w-full" 
+                                         th:classappend="${artist.imageUrl != null} ? '!block' : 'hidden'">
+                                    <div id="noPreview" class="text-gray-400 text-center text-sm" 
+                                         th:classappend="${artist.imageUrl != null} ? 'hidden' : '!block'">
+                                        上传图片以预览
+                                    </div>
+                                </div>
+                                
+                                <!-- 文件上传区域 -->
+                                <div class="w-full">
+                                    <label for="avatarUpload" 
+                                           class="block text-sm font-medium text-gray-700 mb-1 cursor-pointer">
+                                        <i class="fa fa-upload mr-1"></i> 上传头像图片
+                                    </label>
+                                    <input type="file" id="avatarUpload" name="avatar" 
+                                           accept="image/jpeg,image/png,image/gif" 
+                                           class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                           onchange="handleAvatarUpload(event)">
+                                    <p class="text-xs text-gray-500 mt-1">支持 JPG, PNG, GIF 格式，建议尺寸：200x200像素</p>
+                                </div>
+                                
+                                <!-- 上传进度条 -->
+                                <div id="uploadProgress" class="w-full hidden">
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div id="progressBar" class="bg-primary h-2.5 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                    <p id="progressText" class="text-xs text-gray-600 mt-1 text-center">上传中...</p>
+                                </div>
+                            </div>
+                            
+                            <script>
+                                function handleAvatarUpload(event) {
+                                    const file = event.target.files[0];
+                                    if (!file) return;
+                                    
+                                    // 验证文件大小（5MB）
+                                    if (file.size > 5 * 1024 * 1024) {
+                                        alert('文件大小不能超过5MB');
+                                        event.target.value = '';
+                                        return;
+                                    }
+                                    
+                                    // 验证文件类型
+                                    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                                    if (!allowedTypes.includes(file.type)) {
+                                        alert('只支持 JPG, PNG, GIF 格式的图片');
+                                        event.target.value = '';
+                                        return;
+                                    }
+                                    
+                                    // 本地预览图片
+                                    const reader = new FileReader();
+                                    reader.onload = function(e) {
+                                        const avatarPreview = document.getElementById('avatarPreview');
+                                        const noPreview = document.getElementById('noPreview');
+                                        
+                                        avatarPreview.src = e.target.result;
+                                        avatarPreview.classList.remove('hidden');
+                                        avatarPreview.classList.add('!block');
+                                        noPreview.classList.remove('!block');
+                                        noPreview.classList.add('hidden');
+                                    };
+                                    reader.readAsDataURL(file);
+                                }
+                                
+                                function handleCoverImageUpload(event) {
+                                    const file = event.target.files[0];
+                                    if (!file) return;
+                                    
+                                    // 验证文件大小（5MB）
+                                    if (file.size > 5 * 1024 * 1024) {
+                                        alert('文件大小不能超过5MB');
+                                        event.target.value = '';
+                                        return;
+                                    }
+                                    
+                                    // 验证文件类型
+                                    const allowedTypes = ['image/jpeg', 'image/png'];
+                                    if (!allowedTypes.includes(file.type)) {
+                                        alert('只支持 JPG, PNG 格式的图片');
+                                        event.target.value = '';
+                                        return;
+                                    }
+                                    
+                                    // 本地预览图片
+                                    const reader = new FileReader();
+                                    reader.onload = function(e) {
+                                        const coverPreview = document.getElementById('coverImagePreview');
+                                        const noCoverPreview = document.getElementById('noCoverPreview');
+                                        
+                                        coverPreview.src = e.target.result;
+                                        coverPreview.classList.remove('hidden');
+                                        coverPreview.classList.add('!block');
+                                        noCoverPreview.classList.remove('!block');
+                                        noCoverPreview.classList.add('hidden');
+                                    };
+                                    reader.readAsDataURL(file);
+                                }
+
+                                // 保存按钮：先同步可视化数据再提交
+                                document.addEventListener('DOMContentLoaded', function() {
+                                    const saveBtn = document.getElementById('saveArtistBtn');
+                                    const form = document.getElementById('artistForm');
+                                    if (saveBtn && form) {
+                                        saveBtn.addEventListener('click', function(e) {
+                                            e.preventDefault();
+                                            if (typeof syncAlbums === 'function') syncAlbums();
+                                            if (typeof syncTimeline === 'function') syncTimeline();
+                                            if (typeof syncShows === 'function') syncShows();
+                                            if (typeof syncGallery === 'function') syncGallery();
+                                            form.submit();
+                                        });
+                                    }
+                                });
+                            </script>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <div class="space-y-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">艺术家名称 *</label>
+                                        <input type="text" th:field="*{name}" required
+                                               class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">艺名 / Stage Name</label>
+                                        <input type="text" th:field="*{stageName}"
+                                               class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">风格 / Genre</label>
+                                        <select th:field="*{genre}" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50">
+                                            <option value="">-- 请选择风格 --</option>
+                                            <option th:each="g : ${genres}" th:value="${g}" th:text="${g}" th:selected="${artist.genre == g}">风格</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">活跃年代</label>
+                                        <input type="text" th:field="*{activeYears}"
+                                               class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                               placeholder="例如：2000-至今">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">艺术家简介</label>
+                                    <textarea rows="4" th:field="*{biography}"
+                                              class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                              placeholder="介绍艺术家的音乐风格、经历等"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">重要成就 / 奖项</label>
+                                    <textarea rows="3" th:field="*{achievements}"
+                                              class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                              placeholder="例如：格莱美奖、国际获奖记录等"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">代表作品</label>
+                                    <textarea rows="2" th:field="*{representativeWorks}"
+                                              class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                              placeholder="请输入作品名称，用逗号分隔"></textarea>
+                                </div>
+
+                                <!-- ===== 热门专辑（可视化编辑器） ===== -->
+                                <div class="mb-6 border rounded-lg p-4 bg-gray-50">
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">🔥 热门专辑 <button type="button" onclick="addAlbum()" class="ml-2 text-xs bg-primary text-white px-2 py-1 rounded hover:bg-primary/90">+ 添加专辑</button></label>
+                                    <div id="albums-container" class="space-y-3"></div>
+                                    <input type="hidden" name="hotAlbums" th:value="${artist.hotAlbums}" id="hotAlbumsJson">
+                                </div>
+
+                                <!-- ===== 艺术家成长经历（可视化编辑器） ===== -->
+                                <div class="mb-6 border rounded-lg p-4 bg-gray-50">
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">🌱 艺术家成长经历 <button type="button" onclick="addTimeline()" class="ml-2 text-xs bg-primary text-white px-2 py-1 rounded hover:bg-primary/90">+ 添加时间点</button></label>
+                                    <div id="timeline-container" class="space-y-3"></div>
+                                    <input type="hidden" name="growthExperience" th:value="${artist.growthExperience}" id="growthExperienceHtml">
+                                </div>
+
+                                <!-- ===== 近期演出（可视化编辑器） ===== -->
+                                <div class="mb-6 border rounded-lg p-4 bg-gray-50">
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">🎵 近期演出 <button type="button" onclick="addShow()" class="ml-2 text-xs bg-primary text-white px-2 py-1 rounded hover:bg-primary/90">+ 添加演出</button></label>
+                                    <div id="shows-container" class="space-y-3"></div>
+                                    <input type="hidden" name="recentShows" th:value="${artist.recentShows}" id="recentShowsJson">
+                                </div>
+
+                                <!-- ===== 精彩瞬间（可视化编辑器） ===== -->
+                                <div class="mb-6 border rounded-lg p-4 bg-gray-50">
+                                    <label class="block text-sm font-bold text-gray-700 mb-3">📸 精彩瞬间 <button type="button" onclick="addGallery()" class="ml-2 text-xs bg-primary text-white px-2 py-1 rounded hover:bg-primary/90">+ 添加照片</button></label>
+                                    <div id="gallery-container" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+                                    <input type="hidden" name="galleryImages" th:value="${artist.galleryImages}" id="galleryImagesJson">
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">封面图片</label>
+                                        
+                                        <!-- 隐藏的coverImageUrl输入框，用于保存上传后的图片URL -->
+                                    <input type="hidden" th:field="*{coverImageUrl}">
+                                    
+                                    <!-- 封面图片预览 -->
+                                    <div class="w-full h-24 bg-white rounded-lg overflow-hidden flex items-center justify-center border mb-2">
+                                        <img id="coverImagePreview" th:src="${artist.coverImageUrl != null ? artist.coverImageUrl : '#!'}" alt="cover" 
+                                             class="object-cover h-full w-full" 
+                                             th:classappend="${artist.coverImageUrl != null} ? '!block' : 'hidden'">
+                                        <div id="noCoverPreview" class="text-gray-400 text-center text-sm" 
+                                             th:classappend="${artist.coverImageUrl != null} ? 'hidden' : '!block'">
+                                            上传封面图片以预览
+                                        </div>
+                                    </div>
+                                        
+                                        <!-- 封面图片上传 -->
+                                        <input type="file" id="coverImageUpload" name="coverImage" 
+                                               accept="image/jpeg,image/png" 
+                                               class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                               onchange="handleCoverImageUpload(event)">
+                                        <p class="text-xs text-gray-500 mt-1">支持 JPG, PNG 格式，建议尺寸：800x400像素</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">精选视频链接</label>
+                                        <input type="text" th:field="*{featuredVideoUrl}"
+                                               class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                               placeholder="https://">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">标签（逗号分隔）</label>
+                                        <input type="text" th:field="*{tags}"
+                                               class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                               placeholder="爵士,现代,格莱美">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">排序权重</label>
+                                        <input type="number" th:field="*{sortOrder}"
+                                               class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                               min="0" placeholder="值越小越靠前">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">是否展示</label>
+                                        <label class="inline-flex items-center space-x-2">
+                                            <input type="checkbox" th:field="*{visible}" class="rounded text-primary focus:ring-primary">
+                                            <span>在前台展示该艺术家</span>
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">精选艺术家</label>
+                                        <label class="inline-flex items-center space-x-2">
+                                            <input type="checkbox" th:field="*{featured}" class="rounded text-primary focus:ring-primary">
+                                            <span>显示在精选区域</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<script>
+// ===== Image Upload Helper =====
+function uploadImage(file, callback) {
+    var fd = new FormData(); fd.append('file', file);
+    fetch('/admin/upload', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(d => { if (d.success) callback(d.url); else alert('上传失败'); })
+        .catch(() => alert('上传失败'));
+}
+function createUploadBtn(callback) {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+    inp.onchange = function() { if (this.files[0]) uploadImage(this.files[0], callback); };
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'text-xs text-blue-600 hover:underline';
+    btn.textContent = '上传图片'; btn.onclick = function(e) { e.preventDefault(); inp.click(); };
+    return {btn: btn, input: inp};
+}
+
+// ===== Hot Albums =====
+var albumId = 0;
+function addAlbum(data) {
+    data = data || { name: '', imageUrl: '', rating: 4.5 };
+    var id = 'album_' + (++albumId);
+    var div = document.createElement('div'); div.className = 'flex gap-2 items-center bg-white p-2 rounded border'; div.id = id;
+    var up = createUploadBtn(function(url) {
+        div.querySelector('.album-preview').src = url;
+        div.querySelector('.album-url').value = url;
+    });
+    div.innerHTML = '<img class="album-preview w-16 h-16 object-cover rounded border" src="' + (data.imageUrl || 'https://via.placeholder.com/64') + '" onerror="this.src=\'https://via.placeholder.com/64\'">' +
+        '<div class="flex-1 space-y-1"><input class="album-name w-full px-2 py-1 border rounded text-sm" placeholder="专辑名称" value="' + (data.name || '') + '">' +
+        '<div class="flex gap-2 items-center"><span class="text-xs text-gray-500">评分:</span><input class="album-rating w-20 px-2 py-1 border rounded text-sm" type="number" step="0.1" min="0" max="5" value="' + (data.rating || 4.5) + '"></div>' +
+        '<input class="album-url hidden" value="' + (data.imageUrl || '') + '">' +
+        '<button type="button" class="text-red-500 text-xs mt-1" onclick="document.getElementById(\'' + id + '\').remove()">删除</button></div>';
+    div.appendChild(up.btn); div.appendChild(up.input);
+    document.getElementById('albums-container').appendChild(div);
+}
+function syncAlbums() {
+    var items = [];
+    document.querySelectorAll('#albums-container > div').forEach(function(d) {
+        items.push({
+            name: d.querySelector('.album-name').value,
+            imageUrl: d.querySelector('.album-url').value,
+            rating: parseFloat(d.querySelector('.album-rating').value) || 0
+        });
+    });
+    document.getElementById('hotAlbumsJson').value = JSON.stringify(items);
+}
+
+// ===== Timeline =====
+var timelineId = 0;
+function addTimeline(data) {
+    data = data || { year: '', title: '', desc: '' };
+    var id = 'tl_' + (++timelineId);
+    var div = document.createElement('div'); div.className = 'flex gap-2 bg-white p-2 rounded border'; div.id = id;
+    div.innerHTML = '<input class="tl-year w-20 px-2 py-1 border rounded text-sm" placeholder="年份" value="' + (data.year || '') + '">' +
+        '<div class="flex-1 space-y-1"><input class="tl-title w-full px-2 py-1 border rounded text-sm" placeholder="标题" value="' + (data.title || '') + '">' +
+        '<textarea class="tl-desc w-full px-2 py-1 border rounded text-sm" rows="2" placeholder="描述">' + (data.desc || '') + '</textarea></div>' +
+        '<button type="button" class="text-red-500 text-xs" onclick="document.getElementById(\'' + id + '\').remove()">删除</button>';
+    document.getElementById('timeline-container').appendChild(div);
+}
+function syncTimeline() {
+    var html = '<div class="relative pl-10 timeline-line">';
+    document.querySelectorAll('#timeline-container > div').forEach(function(d) {
+        html += '<div class="relative mb-12 timeline-dot"><span class="inline-block px-4 py-1 bg-primary text-white rounded-full text-sm font-medium mb-3">' + (d.querySelector('.tl-year').value || '') + '</span><h3 class="text-xl font-bold text-neutral-800 mb-2">' + (d.querySelector('.tl-title').value || '') + '</h3><p class="text-neutral-600 text-auto-wrap">' + (d.querySelector('.tl-desc').value || '') + '</p></div>';
+    });
+    html += '</div>';
+    document.getElementById('growthExperienceHtml').value = html;
+}
+
+// ===== Shows =====
+var showId = 0;
+function addShow(data) {
+    data = data || { name: '', date: '', time: '', venue: '', price: '', imageUrl: '' };
+    var id = 'show_' + (++showId);
+    var div = document.createElement('div'); div.className = 'flex gap-2 items-start bg-white p-2 rounded border'; div.id = id;
+    var up = createUploadBtn(function(url) {
+        div.querySelector('.show-preview').src = url;
+        div.querySelector('.show-url').value = url;
+    });
+    div.innerHTML = '<img class="show-preview w-16 h-16 object-cover rounded border" src="' + (data.imageUrl || 'https://via.placeholder.com/64') + '" onerror="this.src=\'https://via.placeholder.com/64\'">' +
+        '<div class="flex-1 grid grid-cols-2 gap-1"><input class="show-name w-full px-2 py-1 border rounded text-sm" placeholder="演出名称" value="' + (data.name || '') + '">' +
+        '<input class="show-date w-full px-2 py-1 border rounded text-sm" placeholder="日期 2025-10-15" value="' + (data.date || '') + '">' +
+        '<input class="show-time w-full px-2 py-1 border rounded text-sm" placeholder="时间 19:30" value="' + (data.time || '') + '">' +
+        '<input class="show-venue w-full px-2 py-1 border rounded text-sm" placeholder="地点" value="' + (data.venue || '') + '">' +
+        '<input class="show-price w-full px-2 py-1 border rounded text-sm" placeholder="票价 380-1280" value="' + (data.price || '') + '">' +
+        '<input class="show-url hidden" value="' + (data.imageUrl || '') + '">' +
+        '<button type="button" class="text-red-500 text-xs" onclick="document.getElementById(\'' + id + '\').remove()">删除</button></div>';
+    div.appendChild(up.btn); div.appendChild(up.input);
+    document.getElementById('shows-container').appendChild(div);
+}
+function syncShows() {
+    var items = [];
+    document.querySelectorAll('#shows-container > div').forEach(function(d) {
+        items.push({
+            name: d.querySelector('.show-name').value,
+            date: d.querySelector('.show-date').value,
+            time: d.querySelector('.show-time').value,
+            venue: d.querySelector('.show-venue').value,
+            price: d.querySelector('.show-price').value,
+            imageUrl: d.querySelector('.show-url').value
+        });
+    });
+    document.getElementById('recentShowsJson').value = JSON.stringify(items);
+}
+
+// ===== Gallery =====
+var galleryId = 0;
+function addGallery(data) {
+    data = data || { url: '', caption: '' };
+    var id = 'gal_' + (++galleryId);
+    var div = document.createElement('div'); div.className = 'relative bg-white p-2 rounded border'; div.id = id;
+    var up = createUploadBtn(function(url) {
+        div.querySelector('.gal-preview').src = url;
+        div.querySelector('.gal-url').value = url;
+    });
+    div.innerHTML = '<img class="gal-preview w-full h-32 object-cover rounded mb-1" src="' + (data.url || 'https://via.placeholder.com/150') + '" onerror="this.src=\'https://via.placeholder.com/150\'">' +
+        '<input class="gal-caption w-full px-2 py-1 border rounded text-xs" placeholder="照片说明" value="' + (data.caption || '') + '">' +
+        '<input class="gal-url hidden" value="' + (data.url || '') + '">' +
+        '<button type="button" class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center" onclick="document.getElementById(\'' + id + '\').remove()">x</button>';
+    div.appendChild(up.btn); div.appendChild(up.input);
+    document.getElementById('gallery-container').appendChild(div);
+}
+function syncGallery() {
+    var items = [];
+    document.querySelectorAll('#gallery-container > div').forEach(function(d) {
+        items.push({ url: d.querySelector('.gal-url').value, caption: d.querySelector('.gal-caption').value });
+    });
+    document.getElementById('galleryImagesJson').value = JSON.stringify(items);
+}
+
+// ===== Init from existing data =====
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        var albums = JSON.parse(document.getElementById('hotAlbumsJson').value || '[]');
+        albums.forEach(function(a) { addAlbum(a); });
+    } catch(e) { addAlbum(); }
+    if (!document.getElementById('albums-container').children.length) addAlbum();
+
+    var growthHtml = document.getElementById('growthExperienceHtml').value || '';
+    if (growthHtml.trim()) {
+        // Try to extract timeline items from existing HTML
+        var matches = growthHtml.match(/timeline-dot">([\s\S]*?)(?=timeline-dot|$)/g);
+        // If we can't parse, just show the existing data as a fallback
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(growthHtml, 'text/html');
+        var dots = doc.querySelectorAll('.timeline-dot');
+        if (dots.length > 0) {
+            dots.forEach(function(dot) {
+                var year = dot.querySelector('.inline-block') ? dot.querySelector('.inline-block').textContent.trim() : '';
+                var title = dot.querySelector('h3') ? dot.querySelector('h3').textContent.trim() : '';
+                var desc = dot.querySelector('p') ? dot.querySelector('p').textContent.trim() : '';
+                addTimeline({ year: year, title: title, desc: desc });
+            });
+        }
+    }
+    if (!document.getElementById('timeline-container').children.length) addTimeline();
+
+    try {
+        var shows = JSON.parse(document.getElementById('recentShowsJson').value || '[]');
+        shows.forEach(function(s) { addShow(s); });
+    } catch(e) {}
+    if (!document.getElementById('shows-container').children.length) addShow();
+
+    try {
+        var gallery = JSON.parse(document.getElementById('galleryImagesJson').value || '[]');
+        gallery.forEach(function(g) { addGallery(g); });
+    } catch(e) {}
+    if (!document.getElementById('gallery-container').children.length) addGallery();
+});
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('artistForm');
+    if (form) {
+        form.addEventListener('submit', function() {
+            syncAlbums(); syncTimeline(); syncShows(); syncGallery();
+        });
+    }
+});
+</script>
+</body>
+</html>

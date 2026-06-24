@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <th:block th:replace="fragments/header :: header-resources"></th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frédéric LOUÉ Rollins - Rollins Saxophone</title>
+    <style>
+        /* 时间轴竖线 — 金色渐变 */
+        .timeline-career { position: relative; }
+        .timeline-career::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, #D4AF37 0%, rgba(212,175,55,0.25) 85%, transparent 100%);
+            left: 0;
+            top: 0;
+        }
+
+        /* 时间轴项目 */
+        .timeline-dot { position: relative; padding-left: 28px; }
+
+        /* 圆点 — 金色实心 + 柔和光晕 */
+        .timeline-dot::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #D4AF37;
+            left: -7px;
+            top: 22px;
+            z-index: 2;
+            box-shadow: 0 0 0 4px rgba(212,175,55,0.15);
+        }
+
+        /* 连接线 — 圆点到卡片的短横线 */
+        .timeline-dot::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 1.5px;
+            background: rgba(212,175,55,0.4);
+            left: 10px;
+            top: 29px;
+            z-index: 0;
+        }
+
+        @media (min-width: 640px) {
+            .timeline-dot::before { top: 28px; }
+            .timeline-dot::after { top: 35px; }
+        }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <th:block th:replace="fragments/header :: header-content"></th:block>
+    <div class="h-16 md:h-20"></div>
+
+
+    <!-- 人物头部信息 -->
+    <section class="py-12 bg-secondary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+                <div class="w-full lg:w-1/3">
+                    <div class="relative">
+                        <div class="absolute -inset-4 border-2 border-primary/30 rounded-xl transform rotate-3"></div>
+                        <img src="https://picsum.photos/id/1074/600/800" alt="Frédéric LOUÉ Rollins - 创始人兼首席设计师" class="relative rounded-xl shadow-xl w-full object-cover h-[280px] sm:h-[400px] md:h-[500px] img-loading">
+                    </div>
+                </div>
+
+                <div class="w-full lg:w-2/3 text-center lg:text-left">
+                    <span class="inline-block px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium mb-3" th:text="#{exec.title_prefix}">
+                        创始人兼首席设计师
+                    </span>
+                    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-4 text-shadow-lg leading-tight">
+                        Frédéric LOUÉ
+                    </h1>
+                    <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-6 max-w-3xl" th:text="#{exec.hero_desc}">
+                        国际知名萨克斯制作大师，拥有40年专业经验，将传统工艺与现代技术完美融合，创造出独特的Rollins音色，为全球萨克斯演奏家带来非凡的乐器体验。
+                    </p>
+
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-4 mb-8">
+                        <button id="resume-btn" class="inline-flex items-center px-5 py-2.5 bg-primary text-white font-medium rounded-lg shadow-lg hover:bg-primary/90 transition-all transform hover:-translate-y-1">
+                            <i class="fas fa-file-lines mr-2"></i><span th:text="#{exec.btn_resume}"> 查看完整简历</span>
+                        </button>
+                        <button id="video-btn" class="inline-flex items-center px-5 py-2.5 bg-white/10 backdrop-blur-sm text-white font-medium rounded-lg border border-white/30 hover:bg-white/20 transition-all">
+                            <i class="far fa-circle-play mr-2"></i><span th:text="#{exec.btn_video}"> 观看访谈视频</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-4 sm:gap-6">
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold text-primary mb-1" th:text="#{exec.exp_years}">40+</div>
+                            <div class="text-white/80 text-xs sm:text-sm" th:text="#{about.stats_years}">行业经验</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold text-primary mb-1" th:text="#{exec.custom_count}">200+</div>
+                            <div class="text-white/80 text-xs sm:text-sm" th:text="#{exec.label_custom}">定制乐器</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold text-primary mb-1" th:text="#{exec.patents_count}">15</div>
+                            <div class="text-white/80 text-xs sm:text-sm" th:text="#{exec.label_patents}">技术专利</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold text-primary mb-1" th:text="#{exec.artists_count}">50+</div>
+                            <div class="text-white/80 text-xs sm:text-sm" th:text="#{exec.label_artists}">合作艺术家</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 面包屑导航 -->
+    <section class="pt-10 pb-8 bg-white hidden md:block">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-sm text-neutral-500">
+                <a href="#" class="hover:text-primary" th:text="#{nav.home}">首页</a>
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <a href="#" class="hover:text-primary" th:text="#{nav.about}">关于我们</a>
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <a href="#" class="hover:text-primary" th:text="#{nav.executive}">企业人物</a>
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <span class="text-neutral-700">Frédéric LOUÉ Rollins</span>
+            </div>
+        </div>
+    </section>
+    <!-- 个人简介 -->
+    <section class="py-10 sm:py-12 lg:py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto fade-target">
+                <div class="text-center mb-8 sm:mb-10 lg:mb-12">
+                    <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-xs sm:text-sm font-medium mb-3" th:text="#{exec.about_label}">
+                        关于 Frédéric LOUÉ
+                    </span>
+                    <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4" th:text="#{exec.about_title}">
+                        用毕生心血雕琢完美音色
+                    </h2>
+                </div>
+
+                <div class="text-neutral-700 text-sm sm:text-base max-w-none">
+                    <p class="mb-6" th:text="#{exec.bio_p1}">
+                        Frédéric LOUÉ Rollins 出生于美国纽约一个音乐世家，父亲是当地知名的铜管乐器修理师，母亲是古典钢琴教师。自幼在音乐与乐器的环绕中成长，Frédéric LOUÉ 10岁开始学习萨克斯，16岁时已能熟练修理各类管乐器，展现出对乐器构造的非凡天赋。
+                    </p>
+                    <p class="mb-6" th:text="#{exec.bio_p2}">1985年，Frédéric LOUÉ 以优异成绩毕业于伯克利音乐学院，主修乐器制作与爵士乐表演。毕业后，他在巴黎著名的Selmer工厂工作了5年，系统学习了欧洲传统萨克斯制作工艺，期间受到大师Jean-Jacques Justafré的亲自指导。
+                    </p>
+                    <p class="mb-6" th:text="#{exec.bio_p3}">1990年代，Frédéric LOUÉ 回到美国，成为多家知名乐团的御用乐器技师，为包括纽约爱乐乐团、波士顿交响乐团在内的顶级乐团提供乐器调试服务。这段经历让他深刻理解了专业演奏家对乐器的极致要求，为他后来的设计理念奠定了基础。
+                    </p>
+                    <p th:text="#{exec.bio_p4}">
+                        2005年，Frédéric LOUÉ 在布鲁克林创立了自己的工作室，专注于为专业演奏家定制高端萨克斯。凭借独特的音色处理技术和对细节的极致追求，Rollins 乐器很快在专业圈子中建立了声誉，成为众多格莱美奖得主的首选乐器。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 职业生涯时间线 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-neutral-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-12 lg:mb-16 fade-target">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3" th:text="#{exec.career_label}">
+                    职业生涯
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4"  th:text="#{exec.career_title}">
+                    铸就传奇的职业生涯
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap" th:text="#{exec.career_subtitle}">四十年来，Frédéric LOUÉ 始终致力于萨克斯制作工艺的创新与传承，每一步都凝聚着对音乐的热爱与执着
+                </p>
+            </div>
+
+            <div class="max-w-3xl mx-auto relative timeline-career pl-8 sm:pl-10 fade-target">
+                <!-- 时间线项目1 -->
+                <div class="timeline-dot relative mb-4 pb-2 sm:mb-6 sm:pb-4 lg:mb-8 lg:pb-6">
+                    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-card">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                            <h3 class="text-lg sm:text-xl font-bold text-neutral-800" th:text="#{exec.tl1_title}">伯克利音乐学院毕业</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-xs sm:text-sm font-medium" th:text="#{exec.tl1_date}">
+                                1985年
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.tl1_desc}">
+                            以全班第一的成绩毕业于伯克利音乐学院乐器制作专业，毕业论文《萨克斯风管设计对音色的影响》获得年度最佳学术论文奖。毕业作品被学院博物馆永久收藏。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 时间线项目2 -->
+                <div class="timeline-dot relative mb-4 pb-2 sm:mb-6 sm:pb-4 lg:mb-8 lg:pb-6">
+                    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-card">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                            <h3 class="text-lg sm:text-xl font-bold text-neutral-800" th:text="#{exec.tl2_title}">加入Selmer巴黎工厂</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-xs sm:text-sm font-medium" th:text="#{exec.tl2_date}">
+                                1985-1990年
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.tl2_desc}">
+                            担任高级制作师，参与Selmer Mark VI系列的后期改良工作。期间研发的"精准按键平衡系统"显著提升了乐器的演奏响应速度，被应用于多个高端型号。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 时间线项目3 -->
+                <div class="timeline-dot relative mb-4 pb-2 sm:mb-6 sm:pb-4 lg:mb-8 lg:pb-6">
+                    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-card">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                            <h3 class="text-lg sm:text-xl font-bold text-neutral-800" th:text="#{exec.tl3_title}">纽约爱乐乐团御用技师</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-xs sm:text-sm font-medium" th:text="#{exec.tl3_date}">
+                                1990-2000年
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.tl3_desc}">
+                            负责乐团所有萨克斯乐器的维护与调试，与著名演奏家Eugene Rousseau密切合作，共同开发了多项乐器改良技术。这段经历让他深入理解了顶级演奏家对乐器的需求标准。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 时间线项目4 -->
+                <div class="timeline-dot relative mb-4 pb-2 sm:mb-6 sm:pb-4 lg:mb-8 lg:pb-6">
+                    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-card">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                            <h3 class="text-lg sm:text-xl font-bold text-neutral-800" th:text="#{exec.tl4_title}">创立Rollins工作室</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-xs sm:text-sm font-medium" th:text="#{exec.tl4_date}">
+                                2005年
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.tl4_desc}">
+                            在布鲁克林成立个人工作室，专注于高端萨克斯定制。首款作品被爵士传奇人物Wayne Shorter收藏，标志着Rollins品牌的正式诞生。工作室初期仅雇佣3名技师，年产量不足50支。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 时间线项目5 -->
+                <div class="timeline-dot relative">
+                    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-card">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                            <h3 class="text-lg sm:text-xl font-bold text-neutral-800" th:text="#{exec.tl5_title}">全球扩张与技术革新</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-xs sm:text-sm font-medium" th:text="#{exec.tl5_date}">
+                                2010年至今
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.tl5_desc}">带领团队研发ACX合金技术，彻底改变了萨克斯的声学特性。建立全球化生产与分销网络，Rollins萨克斯成为全球50多个国家专业演奏家的首选乐器。与20多位国际顶级艺术家合作推出签名系列。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主要成就与贡献 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-12 lg:mb-16 fade-target">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3" th:text="#{exec.ach_label}">
+                    成就与贡献
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4" th:text="#{exec.ach_title}">
+                    推动萨克斯制作工艺的革新
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap" th:text="#{exec.ach_subtitle}">Frédéric LOUÉ 的技术创新与艺术追求，不仅成就了Rollins品牌，也为整个萨克斯制作行业带来了深远影响
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 fade-target">
+                <!-- 成就1 -->
+                <div class="bg-neutral-50 rounded-xl p-4 md:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                            <i class="far fa-lightbulb text-sm md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base md:text-lg font-bold text-neutral-800 truncate" th:text="#{exec.ach1_title}">ACX合金技术</h3>
+                    </div>
+                    <p class="text-neutral-600 text-xs sm:text-sm md:text-base mb-3 sm:mb-4" th:text="#{exec.ach1_desc}">
+                        研发的ACX黄铜合金配方，结合了传统黄铜的温暖音色与新型合金的敏锐响应，彻底改变了现代萨克斯的声学特性，获得国际材料学会年度创新奖。
+                    </p>
+                    <div class="text-primary text-xs sm:text-sm font-medium" th:text="#{exec.ach1_date}">
+                        2017年技术突破
+                    </div>
+                </div>
+
+                <!-- 成就2 -->
+                <div class="bg-neutral-50 rounded-xl p-4 md:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                            <i class="fa fa-music text-sm md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base md:text-lg font-bold text-neutral-800 truncate" th:text="#{exec.ach2_title}">艺术家合作计划</h3>
+                    </div>
+                    <p class="text-neutral-600 text-xs sm:text-sm md:text-base mb-3 sm:mb-4" th:text="#{exec.ach2_desc}">
+                        创立全球艺术家合作计划，与50多位国际顶级萨克斯演奏家深度合作，根据每位艺术家的演奏风格定制专属乐器，推动了萨克斯演奏艺术的多元化发展。
+                    </p>
+                    <div class="text-primary text-xs sm:text-sm font-medium" th:text="#{exec.ach2_date}">
+                        2010年启动至今
+                    </div>
+                </div>
+
+                <!-- 成就3 -->
+                <div class="bg-neutral-50 rounded-xl p-4 md:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                            <i class="fa fa-graduation-cap text-sm md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base md:text-lg font-bold text-neutral-800 truncate" th:text="#{exec.ach3_title}">工艺传承与教育</h3>
+                    </div>
+                    <p class="text-neutral-600 text-xs sm:text-sm md:text-base mb-3 sm:mb-4" th:text="#{exec.ach3_desc}">
+                        建立Rollins工艺学院，培养了超过200名专业萨克斯制作师。撰写的《萨克斯制作艺术》成为行业权威教材，被全球15所音乐学院列为必修课程。
+                    </p>
+                    <div class="text-primary text-xs sm:text-sm font-medium" th:text="#{exec.ach3_date}">
+                        2015年创立学院
+                    </div>
+                </div>
+
+                <!-- 成就4 -->
+                <div class="bg-neutral-50 rounded-xl p-4 md:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                            <i class="fa fa-trophy text-sm md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base md:text-lg font-bold text-neutral-800 truncate" th:text="#{exec.ach4_title}">国际荣誉与认可</h3>
+                    </div>
+                    <p class="text-neutral-600 text-xs sm:text-sm md:text-base mb-3 sm:mb-4" th:text="#{exec.ach4_desc}">
+                        获颁国际乐器制作大师终身成就奖，是首位获此殊荣的萨克斯制作师。Rollins萨克斯被大都会艺术博物馆列为21世纪乐器设计典范，永久展出。
+                    </p>
+                    <div class="text-primary text-xs sm:text-sm font-medium" th:text="#{exec.ach4_date}">
+                        2020年终身成就奖
+                    </div>
+                </div>
+
+                <!-- 成就5 -->
+                <div class="bg-neutral-50 rounded-xl p-4 md:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                            <i class="fas fa-arrows-rotate text-sm md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base md:text-lg font-bold text-neutral-800 truncate" th:text="#{exec.ach5_title}">按键系统革新</h3>
+                    </div>
+                    <p class="text-neutral-600 text-xs sm:text-sm md:text-base mb-3 sm:mb-4" th:text="#{exec.ach5_desc}">
+                        研发的"动态平衡按键系统"彻底解决了传统萨克斯按键阻力不均的问题，使演奏更加流畅省力。该系统已被行业广泛采用，成为高端萨克斯的标准配置。
+                    </p>
+                    <div class="text-primary text-xs sm:text-sm font-medium" th:text="#{exec.ach5_date}">
+                        2012年专利技术
+                    </div>
+                </div>
+
+                <!-- 成就6 -->
+                <div class="bg-neutral-50 rounded-xl p-4 md:p-6 shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 md:w-14 md:h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3">
+                            <i class="fa fa-globe text-sm md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base md:text-lg font-bold text-neutral-800 truncate" th:text="#{exec.ach6_title}">全球音乐教育计划</h3>
+                    </div>
+                    <p class="text-neutral-600 text-xs sm:text-sm md:text-base mb-3 sm:mb-4" th:text="#{exec.ach6_desc}">
+                        发起"萨克斯未来"全球教育计划，向发展中国家的音乐院校捐赠了超过1000支高品质萨克斯，并派遣技师提供维护培训，让更多年轻人有机会接触专业乐器。
+                    </p>
+                    <div class="text-primary text-xs sm:text-sm font-medium" th:text="#{exec.ach6_date}">
+                        2018年启动至今
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 代表作品 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-12 lg:mb-16 fade-target">
+                <span class="inline-block px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium mb-3" th:text="#{exec.works_label}">
+                    代表作品
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-white mb-4" th:text="#{exec.works_title}">
+                    改变行业的标志性乐器
+                </h2>
+                <p class="max-w-2xl mx-auto text-white/80" th:text="#{exec.works_subtitle}">每一款Frédéric LOUÉ设计的乐器都凝聚了他对音乐的理解与对工艺的极致追求
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 fade-target">
+                <!-- 作品1 -->
+                <div class="bg-neutral-700/50 backdrop-blur-sm rounded-xl overflow-hidden shadow-card group">
+                    <div class="h-64 overflow-hidden">
+                        <img src="https://picsum.photos/id/1059/600/400" alt="Rollins Professional 系列 - 旗舰型号" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                    </div>
+                    <div class="p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2" th:text="#{exec.work1_title}">Professional 系列</h3>
+                        <p class="text-primary font-medium mb-3 text-sm sm:text-base" th:text="#{exec.work1_subtitle}">旗舰型号 (2017年)</p>
+                        <p class="text-white/80 mb-4 text-sm sm:text-base" th:text="#{exec.work1_desc}">
+                            首款应用ACX合金技术的型号，被《国际乐器杂志》评为"近十年最具创新性的萨克斯"，全球限量300支，每支都由Frédéric LOUÉ亲自调试。
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary hover:text-white transition-colors text-sm sm:text-base" th:text="#{about.learn_more}">
+                            了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 作品2 -->
+                <div class="bg-neutral-700/50 backdrop-blur-sm rounded-xl overflow-hidden shadow-card group">
+                    <div class="h-64 overflow-hidden">
+                        <img src="https://picsum.photos/id/1060/600/400" alt="Rollins Legacy 系列 - 致敬经典" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                    </div>
+                    <div class="p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2" th:text="#{exec.work2_title}">Legacy 系列</h3>
+                        <p class="text-primary font-medium mb-3 text-sm sm:text-base" th:text="#{exec.work2_subtitle}">致敬经典 (2012年)</p>
+                        <p class="text-white/80 mb-4 text-sm sm:text-base" th:text="#{exec.work2_desc}">
+                            复刻1950-60年代黄金时期的经典音色，结合现代演奏需求进行改良，成为众多复古风格演奏家的首选乐器，获年度最佳传统工艺奖。
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary hover:text-white transition-colors text-sm sm:text-base" th:text="#{about.learn_more}">
+                            了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 作品3 -->
+                <div class="bg-neutral-700/50 backdrop-blur-sm rounded-xl overflow-hidden shadow-card group">
+                    <div class="h-64 overflow-hidden">
+                        <img src="https://picsum.photos/id/1061/600/400" alt="Rollins Signature 系列 - Marcus Johnson 签名款" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 img-loading">
+                    </div>
+                    <div class="p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2" th:text="#{exec.work3_title}">Signature 系列</h3>
+                        <p class="text-primary font-medium mb-3 text-sm sm:text-base" th:text="#{exec.work3_subtitle}">艺术家合作款 (2015年至今)</p>
+                        <p class="text-white/80 mb-4 text-sm sm:text-base" th:text="#{exec.work3_desc}">
+                            与全球顶级演奏家合作开发的签名系列，首款与Marcus Johnson合作的型号重新定义了现代爵士萨克斯的音色标准，已扩展至12位艺术家合作款。
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary hover:text-white transition-colors text-sm sm:text-base">
+                            了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 人物访谈 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-12 lg:mb-16 fade-target">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3" th:text="#{exec.interview_label}">
+                    人物访谈
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4" th:text="#{exec.interview_title}">
+                    Frédéric LOUÉ 的音乐哲学
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap" th:text="#{exec.interview_subtitle}">在访谈中，Frédéric LOUÉ 分享了他对乐器制作、音乐艺术以及行业未来的独到见解
+                </p>
+            </div>
+
+            <div class="max-w-4xl mx-auto bg-neutral-50 rounded-2xl overflow-hidden shadow-card fade-target">
+                <div class="grid grid-cols-1 lg:grid-cols-2">
+                    <div class="p-5 sm:p-8 lg:p-10">
+                        <div class="space-y-5 sm:space-y-6">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary mt-1">
+                                    <i class="fa fa-quote-left"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-neutral-700 italic" th:text="#{exec.quote1}">
+                                        "对我而言，制作萨克斯不仅仅是一门手艺，更是一种与音乐对话的方式。每一支乐器都有自己的灵魂，我的工作就是唤醒它。"
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary mt-1">
+                                    <i class="fa fa-quote-left"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-neutral-700 italic" th:text="#{exec.quote2}">
+                                        "完美的萨克斯应该是演奏者身体的延伸，它应该消失在音乐中，让听众只听到音乐本身，而不是乐器的声音。"
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary mt-1">
+                                    <i class="fa fa-quote-left"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-neutral-700 italic" th:text="#{exec.quote3}">
+                                        "技术创新很重要，但永远不能取代传统工艺的灵魂。我的目标是在尊重传统的基础上创新，而不是为了创新而创新。"
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary mt-1">
+                                    <i class="fa fa-quote-left"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-neutral-700 italic" th:text="#{exec.quote4}">
+                                        "我从不在乐器上追求所谓的'完美音色'，因为音乐是多样化的。我追求的是让每支乐器都能帮助演奏者找到属于自己的声音。"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-neutral-200">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/1074/100/100" alt="访谈来源 - 国际音乐杂志" class="w-12 h-12 rounded-full object-cover mr-4 img-loading">
+                                <div>
+                                    <h4 class="font-bold text-neutral-800" th:text="#{exec.interview_mag}">《国际音乐杂志》专访</h4>
+                                    <p class="text-neutral-500 text-sm" th:text="#{exec.interview_date}">2023年6月刊</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-secondary p-5 sm:p-8 lg:p-10 text-white flex flex-col justify-center">
+                        <h3 class="text-xl font-bold mb-6" th:text="#{exec.watch_full}">观看完整访谈</h3>
+
+                        <div id="video-thumbnail" class="relative rounded-xl overflow-hidden bg-neutral-700 aspect-video mb-6 group cursor-pointer">
+                            <img src="https://picsum.photos/id/1074/800/450" alt="Frédéric LOUÉ Rollins 访谈视频封面" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity img-loading">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-primary flex items-center justify-center transform transition-transform group-hover:scale-110">
+                                    <i class="fa fa-play text-white text-2xl ml-1"></i>
+                                </div>
+                            </div>
+                            <div class="absolute bottom-4 right-4 bg-black/70 text-white text-sm px-3 py-1 rounded-full">
+                                28:45
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-lg bg-white/10 flex items-center justify-center text-primary mr-4">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium" th:text="#{exec.interview_info_date}">访谈日期</h4>
+                                    <p class="text-white/80 text-sm">2023年5月15日</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-lg bg-white/10 flex items-center justify-center text-primary mr-4">
+                                    <i class="fa fa-user"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium" th:text="#{exec.interview_interviewer}">采访者</h4>
+                                    <p class="text-white/80 text-sm" th:text="#{exec.interview_mag}">liu jin,《中国轻工业音乐杂志》资深编辑</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-lg bg-white/10 flex items-center justify-center text-primary mr-4">
+                                    <i class="fa fa-tags"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium" th:text="#{exec.interview_topics}">话题</h4>
+                                    <div class="flex flex-wrap gap-2 mt-1">
+                                        <span class="px-2 py-1 bg-primary/20 text-primary rounded-full text-xs" th:text="#{exec.interview_topic1}">乐器制作</span>
+                                        <span class="px-2 py-1 bg-primary/20 text-primary rounded-full text-xs" th:text="#{exec.interview_topic2}">音乐创新</span>
+                                        <span class="px-2 py-1 bg-primary/20 text-primary rounded-full text-xs" th:text="#{exec.interview_topic3}">行业未来</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 相关人物 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-neutral-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 sm:mb-12 lg:mb-16 fade-target">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3"   th:text="#{exec.team_label}">
+                    核心团队
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4" th:text="#{exec.team_title}">
+                    了解更多团队成员
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap" th:text="#{exec.team_subtitle}">Rollins的成功离不开这支充满激情与专业的核心团队，他们共同铸就了卓越的萨克斯品牌
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 fade-target">
+                <!-- 团队成员1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2 group">
+                    <div class="h-48 sm:h-56 md:h-72 overflow-hidden">
+                        <img src="https://picsum.photos/id/1025/600/800" alt="Elena Martinez - 首席执行官" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 img-loading">
+                    </div>
+                    <div class="p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-neutral-800 mb-1" th:text="#{exec.team_member1_name}">Elena Martinez</h3>
+                        <p class="text-primary font-medium mb-2 sm:mb-3 text-sm sm:text-base" th:text="#{exec.team_member1_title}">首席执行官</p>
+                        <p class="text-neutral-600 mb-3 sm:mb-4 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.team_member1_bio} ">
+                            前世界知名乐器公司高管，拥有25年音乐行业管理经验，负责公司全球战略规划。
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary hover:text-secondary transition-colors font-medium text-sm sm:text-base" th:text="#{btn.view_detail}">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 团队成员2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2 group">
+                    <div class="h-48 sm:h-56 md:h-72 overflow-hidden">
+                        <img src="https://picsum.photos/id/1012/600/800" alt="David Chen - 技术总监" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 img-loading">
+                    </div>
+                    <div class="p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-neutral-800 mb-1" th:text="#{exec.team_member2_name}">David Chen</h3>
+                        <p class="text-primary font-medium mb-2 sm:mb-3 text-sm sm:text-base" th:text="#{exec.team_member2_title}">技术总监</p>
+                        <p class="text-neutral-600 mb-3 sm:mb-4 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.team_member2_bio}">
+                            材料工程博士，专注于黄铜合金研究15年，负责Rollins所有产品的技术研发。
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary hover:text-secondary transition-colors font-medium text-sm sm:text-base" th:text="#{btn.view_detail}">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 团队成员3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2 group">
+                    <div class="h-48 sm:h-56 md:h-72 overflow-hidden">
+                        <img src="https://picsum.photos/id/1000/600/800" alt="Michael Taylor - 生产总监" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 img-loading">
+                    </div>
+                    <div class="p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-neutral-800 mb-1" th:text="#{exec.team_member3_name}">Michael Taylor</h3>
+                        <p class="text-primary font-medium mb-2 sm:mb-3 text-sm sm:text-base" th:text="#{exec.team_member3_title}">生产总监</p>
+                        <p class="text-neutral-600 mb-3 sm:mb-4 text-sm sm:text-base text-auto-wrap text-auto-wrap" th:text="#{exec.team_member3_bio}">
+                            拥有30年乐器生产管理经验，确保每一支Rollins萨克斯都达到最高质量标准。
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary hover:text-secondary transition-colors font-medium text-sm sm:text-base" th:text="#{btn.view_detail}">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系与咨询 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto bg-secondary rounded-2xl overflow-hidden shadow-card fade-target">
+                <div class="p-8 md:p-12 text-center">
+                    <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-white mb-4" th:text="#{exec.cta_title}">有问题想向Frédéric LOUÉ咨询？
+                    </h2>
+                    <p class="text-white/80 mb-8 max-w-2xl mx-auto" th:text="#{exec.cta_subtitle}">无论您是专业演奏家、音乐教育工作者还是萨克斯爱好者，如果您有关于乐器定制、音色调整或其他专业问题，都可以通过以下方式与Frédéric LOUÉ团队取得联系
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
+                        <a href="/about" class="inline-flex items-center justify-center px-3 py-3 bg-primary text-white font-medium rounded-lg shadow-lg hover:bg-primary/90 transition-all transform hover:-translate-y-1" th:text="#{btn.send_email}">
+                            <i class="far fa-envelope mr-2"></i> 发送咨询邮件
+                        </a>
+                        <a href="/about" class="inline-flex items-center justify-center px-3 py-3 bg-white/10 backdrop-blur-sm text-white font-medium rounded-lg border border-white/30 hover:bg-white/20 transition-all" th:text="#{btn.book_consultation}">
+                            <i class="far fa-calendar-check mr-2"></i> 预约线上咨询
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 简历模态框 -->
+    <div id="resume-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-black/70 modal-backdrop"></div>
+        <div class="relative bg-white rounded-2xl shadow-modal max-w-4xl w-full max-h-[90vh] overflow-hidden slide-up">
+            <div class="flex justify-between items-center border-b border-neutral-200 p-6">
+                <h3 class="text-2xl font-bold text-neutral-800">Frédéric LOUÉ Rollins 完整简历</h3>
+                <button id="close-resume" class="text-neutral-500 hover:text-neutral-800 transition-colors" title="关闭简历">
+                    <i class="fas fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto max-h-[calc(90vh-130px)]">
+                <p>（此处可放简历详细内容，或直接复用主页面内容）</p>
+            </div>
+        </div>
+    </div>
+    <!-- 视频模态框 -->
+    <div id="video-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-black/80 modal-backdrop"></div>
+        <div class="relative bg-neutral-800 rounded-2xl shadow-modal max-w-5xl w-full max-h-[90vh] overflow-hidden slide-up">
+            <div class="flex justify-between items-center border-b border-neutral-700 p-6">
+                <h3 class="text-2xl font-bold text-white">Frédéric LOUÉ Rollins 独家访谈</h3>
+                <button id="close-video" class="text-neutral-400 hover:text-white transition-colors" title="关闭视频">
+                    <i class="fas fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="aspect-video bg-black rounded-xl overflow-hidden mb-6">
+                    <div class="w-full h-full flex items-center justify-center">
+                        <iframe id="interview-video" width="100%" height="100%" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <p class="text-white">（此处可放访谈内容概要）</p>
+            </div>
+        </div>
+    </div>
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fadeElements = document.querySelectorAll('.fade-target');
+    function fadeInOnScroll() {
+        fadeElements.forEach(element => {
+            const elementTop = element.getBoundingClientRect().top;
+            const elementVisible = 150;
+            if (elementTop < window.innerHeight - elementVisible) {
+                element.classList.add('fade-in');
+            }
+        });
+    }
+    window.addEventListener('scroll', fadeInOnScroll);
+    fadeInOnScroll();
+    // 兜底：如果页面加载后没有任何.fade-in，全部强制显示
+    setTimeout(() => {
+        if (document.querySelectorAll('.fade-target.fade-in').length === 0) {
+            fadeElements.forEach(el => el.classList.add('fade-in'));
+        }
+    }, 500);
+});
+    document.addEventListener('DOMContentLoaded', function() {
+        // 简历模态框
+        const resumeModal = document.getElementById('resume-modal');
+        const resumeBtn = document.getElementById('resume-btn');
+        const closeResume = document.getElementById('close-resume');
+        if (resumeBtn && resumeModal && closeResume) {
+            resumeBtn.onclick = () => {
+                resumeModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            };
+            closeResume.onclick = () => {
+                resumeModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+            resumeModal.querySelector('.modal-backdrop').onclick = () => {
+                resumeModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+        }
+        // 视频模态框
+        const videoModal = document.getElementById('video-modal');
+        const videoBtn = document.getElementById('video-btn');
+        const closeVideo = document.getElementById('close-video');
+        const videoThumbnail = document.getElementById('video-thumbnail');
+        const interviewVideo = document.getElementById('interview-video');
+        if (videoBtn && videoModal && closeVideo && interviewVideo) {
+            function openVideoModal() {
+                videoModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                interviewVideo.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1';
+            }
+            videoBtn.onclick = openVideoModal;
+            if (videoThumbnail) videoThumbnail.onclick = openVideoModal;
+            closeVideo.onclick = () => {
+                videoModal.classList.add('hidden');
+                document.body.style.overflow = '';
+                interviewVideo.src = '';
+            };
+            videoModal.querySelector('.modal-backdrop').onclick = () => {
+                videoModal.classList.add('hidden');
+                document.body.style.overflow = '';
+                interviewVideo.src = '';
+            };
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评论管理 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+
+    
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .pagination-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            margin: 0 2px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .pagination-item:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .pagination-item-active {
+            border-color: #1890ff;
+            background: #1890ff;
+            color: #fff;
+        }
+
+        .pagination-item-active:hover {
+            border-color: #40a9ff;
+            background: #40a9ff;
+            color: #fff;
+        }
+
+        .status-published {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .target-product {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            border: 1px solid #bbdefb;
+        }
+
+        .target-news {
+            background-color: #f3e5f5;
+            color: #4a148c;
+            border: 1px solid #e1bee7;
+        }
+
+        .target-article {
+            background-color: #e8f5e9;
+            color: #1b5e20;
+            border: 1px solid #c8e6c9;
+        }
+    </style>
+</head>
+<body class="bg-neutral-100 font-inter">
+    <!-- 侧边栏 -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 顶部导航栏 -->
+        <header class="bg-white shadow-sm p-4 flex items-center justify-between">
+            <div class="flex items-center">
+                <h1 class="ml-4 text-xl font-semibold text-neutral-700">评论管理</h1>
+            </div>
+
+            <div class="flex items-center">
+                <div class="flex items-center">
+                    <div class="mr-3">
+                        <p class="text-sm text-neutral-600 text-auto-wrap">管理员</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                        <i class="fa fa-user text-primary text-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区 -->
+        <main class="p-6">
+            <!-- 统计卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-5 rounded-lg shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-neutral-500">总评论数</p>
+                            <p class="text-2xl font-bold text-neutral-800" th:text="${commentCounts != null ? commentCounts['ALL'] : 0}">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fa fa-comments text-blue-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-lg shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-neutral-500">已发布</p>
+                            <p class="text-2xl font-bold text-green-600" th:text="${commentCounts != null ? commentCounts['PUBLISHED'] : 0}">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-check text-green-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-lg shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-neutral-500">待审核</p>
+                            <p class="text-2xl font-bold text-yellow-600" th:text="${commentCounts != null ? commentCounts['PENDING'] : 0}">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
+                            <i class="fa-regular fa-clock text-yellow-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-lg shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-neutral-500">已拒绝</p>
+                            <p class="text-2xl font-bold text-red-600" th:text="${commentCounts != null ? commentCounts['REJECTED'] : 0}">0</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-xmark text-red-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 筛选和搜索 -->
+            <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+                <div class="flex flex-wrap gap-4 items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm font-medium text-neutral-700">状态筛选:</label>
+                        <select id="statusFilter" class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="ALL" th:selected="${statusFilter == 'ALL'}">全部</option>
+                            <option value="PUBLISHED" th:selected="${statusFilter == 'PUBLISHED'}">已发布</option>
+                            <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">待审核</option>
+                            <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">已拒绝</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <input type="text" id="keyword" placeholder="搜索评论..."
+                               th:value="${keyword != null ? keyword : ''}"
+                               class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent min-w-[16rem] max-w-[90vw]">
+                        <button id="searchBtn" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                            <i class="fa fa-search mr-1"></i> 搜索
+                        </button>
+                        <button id="resetBtn" class="bg-neutral-200 text-neutral-700 px-4 py-2 rounded-lg hover:bg-neutral-300 transition-colors">
+                            <i class="fa fa-refresh mr-1"></i> 重置
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评论列表 -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <div class="overflow-x-auto">
+                    <div class="i18n-table-wrapper"><table class="i18n-table min-w-full divide-y divide-neutral-200">
+                        <thead>
+                            <tr>
+                                <th class="px-3 py-3 bg-neutral-50 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                    <input type="checkbox" id="selectAll">
+                                </th>
+                                <th class="px-3 py-3 bg-neutral-50 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">作者</th>
+                                <th class="px-3 py-3 bg-neutral-50 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">内容</th>
+                                <th class="px-3 py-3 bg-neutral-50 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">目标</th>
+                                <th class="px-3 py-3 bg-neutral-50 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">状态</th>
+                                <th class="px-3 py-3 bg-neutral-50 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">时间</th>
+                                <th class="px-3 py-3 bg-neutral-50 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-neutral-200">
+                            <tr th:each="comment : ${comments}">
+                                <td class="px-3 py-4 whitespace-nowrap">
+                                    <input type="checkbox" class="commentCheckbox" th:value="${comment.id}">
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center mr-3">
+                                            <i class="fa fa-user text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-medium text-neutral-800" th:text="${comment.author}">作者</div>
+                                            <div class="text-xs text-neutral-500" th:text="${comment.email}">email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4 max-w-xs">
+                                    <div class="text-sm text-neutral-800 truncate" th:text="${comment.content}">内容</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap">
+                                    <div class="text-sm">
+                                        <span class="inline-block px-2 py-1 rounded-full text-xs font-medium"
+                                              th:classappend="${comment.targetType != null ? 'target-' + comment.targetType.toLowerCase() : ''}"
+                                              th:text="${comment.targetType}">类型</span>
+                                        <span class="text-neutral-500 ml-2" th:text="'#' + ${comment.targetId}">#0</span>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap">
+                                    <span class="inline-block px-2 py-1 rounded-full text-xs font-medium"
+                                          th:classappend="${comment.status != null ? 'status-' + comment.status.toLowerCase() : ''}">
+                                        <span th:if="${comment.status == 'PUBLISHED'}">已发布</span>
+                                        <span th:if="${comment.status == 'PENDING'}">待审核</span>
+                                        <span th:if="${comment.status == 'REJECTED'}">已拒绝</span>
+                                        <span th:unless="${comment.status == 'PUBLISHED' or comment.status == 'PENDING' or comment.status == 'REJECTED'}" th:text="${comment.status}">状态</span>
+                                    </span>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-neutral-600 text-auto-wrap"
+                                         th:text="${comment.createTime != null ? #temporals.format(comment.createTime, 'yyyy-MM-dd HH:mm') : '-'}">时间</div>
+                                </td>
+                                <td class="px-3 py-4 whitespace-nowrap text-sm font-medium">
+                                    <div class="flex gap-2">
+                                        <th:block th:if="${comment.status == 'PENDING'}">
+                                            <form th:action="@{'/admin/comments/update-status/' + ${comment.id}}" method="post" style="display:inline">
+                                                <input type="hidden" name="status" value="PUBLISHED">
+                                                <button type="submit" class="text-green-600 hover:text-green-800 border-0 bg-transparent cursor-pointer p-0">
+                                                    <i class="fa fa-check mr-1"></i> 发布
+                                                </button>
+                                            </form>
+                                            <form th:action="@{'/admin/comments/update-status/' + ${comment.id}}" method="post" style="display:inline">
+                                                <input type="hidden" name="status" value="REJECTED">
+                                                <button type="submit" class="text-red-600 hover:text-red-800 border-0 bg-transparent cursor-pointer p-0">
+                                                    <i class="fa-solid fa-xmark mr-1"></i> 拒绝
+                                                </button>
+                                            </form>
+                                        </th:block>
+                                        <form th:action="@{'/admin/comments/delete/' + ${comment.id}}" method="post" style="display:inline"
+                                              onsubmit="return confirm('确定要删除这条评论吗？')">
+                                            <button type="submit" class="text-red-600 hover:text-red-800 border-0 bg-transparent cursor-pointer p-0">
+                                                <i class="fa-solid fa-trash mr-1"></i> 删除
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${comments == null or comments.empty}">
+                                <td colspan="7" class="px-3 py-10 text-center text-neutral-500">
+                                    <i class="fa fa-inbox text-4xl mb-2"></i>
+                                    <p>暂无评论数据</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table></div>
+
+                <!-- 批量操作栏和分页 -->
+                <div class="mt-4 flex flex-wrap gap-3 items-center">
+                    <div class="flex items-center gap-3">
+                        <button id="batchDeleteBtn" class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm">
+                            <i class="fa-solid fa-trash mr-1"></i> 批量删除
+                        </button>
+                        <select id="batchStatus" class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm">
+                            <option value="">批量操作</option>
+                            <option value="PUBLISHED">批量发布</option>
+                            <option value="PENDING">批量待审核</option>
+                            <option value="REJECTED">批量拒绝</option>
+                        </select>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="ml-auto">
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm text-neutral-600 text-auto-wrap" th:text="'共 ' + ${totalComments} + ' 条记录'">共 0 条记录</span>
+                            <div class="flex items-center">
+                                <th:block th:if="${currentPage > 0}">
+                                    <a th:href="@{/admin/comments(page=0, size=${size}, status=${statusFilter}, keyword=${keyword})}"
+                                       class="pagination-item">
+                                        <i class="fa fa-angle-double-left"></i>
+                                    </a>
+                                    <a th:href="@{/admin/comments(page=${currentPage - 1}, size=${size}, status=${statusFilter}, keyword=${keyword})}"
+                                       class="pagination-item">
+                                        <i class="fa fa-angle-left"></i>
+                                    </a>
+                                </th:block>
+
+                                <th:block th:each="i : ${#numbers.sequence(
+                                    #lists.size(comments) > 0 ? (currentPage - 2 >= 0 ? currentPage - 2 : 0) : 0,
+                                    #lists.size(comments) > 0 ? (currentPage + 2 < totalPages ? currentPage + 2 : totalPages - 1) : 0,
+                                    1)}">
+                                    <a th:href="@{/admin/comments(page=${i}, size=${size}, status=${statusFilter}, keyword=${keyword})}"
+                                       class="pagination-item"
+                                       th:classappend="${i == currentPage ? 'pagination-item-active' : ''}"
+                                       th:text="${i + 1}">1</a>
+                                </th:block>
+
+                                <th:block th:if="${currentPage < totalPages - 1}">
+                                    <a th:href="@{/admin/comments(page=${currentPage + 1}, size=${size}, status=${statusFilter}, keyword=${keyword})}"
+                                       class="pagination-item">
+                                        <i class="fa fa-angle-right"></i>
+                                    </a>
+                                    <a th:href="@{/admin/comments(page=${totalPages - 1}, size=${size}, status=${statusFilter}, keyword=${keyword})}"
+                                       class="pagination-item">
+                                        <i class="fa fa-angle-double-right"></i>
+                                    </a>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script th:inline="javascript">
+        // 全选/取消全选
+        document.getElementById('selectAll').addEventListener('click', function() {
+            var checked = this.checked;
+            document.querySelectorAll('.commentCheckbox').forEach(function(cb) { cb.checked = checked; });
+        });
+
+        // 单个复选框
+        document.querySelectorAll('.commentCheckbox').forEach(function(cb) {
+            cb.addEventListener('click', function() {
+                if (!this.checked) {
+                    document.getElementById('selectAll').checked = false;
+                }
+            });
+        });
+
+        // 批量删除
+        document.getElementById('batchDeleteBtn').addEventListener('click', function() {
+            var selectedIds = [];
+            document.querySelectorAll('.commentCheckbox:checked').forEach(function(cb) {
+                selectedIds.push(cb.value);
+            });
+
+            if (selectedIds.length === 0) {
+                alert('请选择要删除的评论');
+                return;
+            }
+
+            if (confirm('确定要删除选中的评论吗？')) {
+                var form = document.createElement('form');
+                form.action = '/admin/comments/batch-delete';
+                form.method = 'post';
+                selectedIds.forEach(function(id) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'commentIds';
+                    input.value = id;
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+
+        // 批量状态更新
+        document.getElementById('batchStatus').addEventListener('change', function() {
+            var status = this.value;
+            if (!status) return;
+
+            var selectedIds = [];
+            document.querySelectorAll('.commentCheckbox:checked').forEach(function(cb) {
+                selectedIds.push(cb.value);
+            });
+
+            if (selectedIds.length === 0) {
+                alert('请选择要更新的评论');
+                this.value = '';
+                return;
+            }
+
+            var statusNames = { 'PUBLISHED': '已发布', 'PENDING': '待审核', 'REJECTED': '已拒绝' };
+            if (confirm('确定要将选中的评论批量更新为"' + (statusNames[status] || status) + '"状态吗？')) {
+                var form = document.createElement('form');
+                form.action = '/admin/comments/batch-update-status';
+                form.method = 'post';
+                selectedIds.forEach(function(id) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'commentIds';
+                    input.value = id;
+                    form.appendChild(input);
+                });
+                var statusInput = document.createElement('input');
+                statusInput.type = 'hidden';
+                statusInput.name = 'status';
+                statusInput.value = status;
+                form.appendChild(statusInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+
+            this.value = '';
+        });
+
+        // 搜索
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            var keyword = document.getElementById('keyword').value;
+            var status = document.getElementById('statusFilter').value;
+            window.location.href = '/admin/comments?status=' + status + '&keyword=' + encodeURIComponent(keyword);
+        });
+
+        // 重置
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            window.location.href = '/admin/comments';
+        });
+
+        // 回车搜索
+        document.getElementById('keyword').addEventListener('keypress', function(e) {
+            if (e.which === 13 || e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+
+        // 状态筛选
+        document.getElementById('statusFilter').addEventListener('change', function() {
+            var status = this.value;
+            var keyword = document.getElementById('keyword').value;
+            window.location.href = '/admin/comments?status=' + status + '&keyword=' + encodeURIComponent(keyword);
+        });
+    </script>
+</body>
+</html>

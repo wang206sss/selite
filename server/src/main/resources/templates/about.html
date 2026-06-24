@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萨克斯之家 - 关于我们</title>
+
+    <th:block th:replace="fragments/header :: header-resources"></th:block>
+    <style>
+    .faq-answer.hidden { display: none !important; }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-800">
+    <th:block th:replace="fragments/header :: header-content"></th:block>
+
+    <!-- 英雄区域 -->
+    <section class="pt-24 md:pt-0 min-h-[30vh] md:min-h-[40vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-0">
+            <div class="text-center">
+                <h1 class="text-[clamp(1.5rem,5vw,2.5rem)] md:text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight text-shadow mb-6">
+                    <span th:text="#{about.hero_tit}">关于</span>
+                    <span class="text-primary" th:text="#{about.hero_title}">ROLLINS·罗林斯乐器</span>
+                </h1>
+                <p class="text-sm md:text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto" th:text="#{about.hero_desc}">
+                    二十年来，我们致力于为音乐爱好者提供高品质的萨克斯乐器
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <img src="https://picsum.photos/id/26/800/600" alt="萨克斯工坊" class="rounded-xl shadow-lg w-full">
+                </div>
+                <div>
+                    <h3 class="text-xl md:text-2xl font-bold text-secondary mb-6" th:text="#{about.story_title}">我们的故事</h3>
+                    <p class="text-sm md:text-base text-neutral-600 mb-6 text-auto-wrap" th:text="#{about.company_intro}">
+                       罗林斯乐器河北有限公司是一家以生产和销售高品质萨克斯等优质乐器产品为主要经营项目的企业，名下品牌包括：ROLLINS、Karlorly等。自企业创立伊始，罗林斯乐器河北有限公司就树立了“恪守品质，塑造优质音质”的品质理念，严格把控萨克斯等乐器产品的品质审核，确保每一件流通到市场的罗林斯乐器都能拥有优质音质，为每一位客户创造良好的演奏体验和非凡优越的视听效果。
+                    </p>
+                    <p class="text-sm md:text-base text-neutral-600 mb-6 text-auto-wrap" th:text="#{about.brand_origin}">
+                        罗林斯(ROLLINS)，源于法国的萨克斯品牌。创立于2010年，主要产品包括中音萨克斯、高音萨克斯、次中音萨克斯、小高音萨克斯等萨克斯乐器。ROLLINS(罗林斯)萨克斯由法国工艺大师Ferd先生亲自把关设计，传承法国萨克斯的独特工艺和艺术灵魂，融入Fred先生对萨克斯的独特理解，让一把把音色醇厚、苍劲有力的精品萨克斯奏响惊世之音。
+                    </p>
+                    <p class="text-sm md:text-base text-neutral-600 mb-6 text-auto-wrap" th:text="#{about.craftsmanship}">
+                        ROLLINS(罗林斯)的管身漆料和材质，精选德国上等黄铜和传统的纤维素配方全面搭配，确保每一个管身都能具有良好的震动性;ROLLINS(罗林斯)的按键设计和其他配件，在传承萨克斯经典制作工艺的同时，针对当代音乐家的演奏习惯加以改进，使其吹奏感如同中古时期的萨克斯管一般轻盈敏锐，更全面符合当代人的演奏习惯，让演奏更加随心所欲，自然舒适。
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 我们的使命和愿景 -->
+            <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-neutral-50 rounded-xl p-6 md:p-8 shadow-elegant hover-lift">
+                    <div class="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
+                        <div class="w-8 h-8 md:w-16 md:h-16 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                            <i class="fa fa-bullseye text-primary text-base md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.mission_title}">我们的使命</h3>
+                    </div>
+                    <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.mission}">
+                        为音乐爱好者提供高品质的萨克斯乐器和专业的音乐服务，帮助他们实现音乐梦想，感受萨克斯的魅力。
+                    </p>
+                </div>
+
+                <div class="bg-neutral-50 rounded-xl p-6 md:p-8 shadow-elegant hover-lift">
+                    <div class="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
+                        <div class="w-8 h-8 md:w-16 md:h-16 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                            <i class="fa fa-eye text-primary text-base md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.vision_title}">我们的愿景</h3>
+                    </div>
+                    <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.vision}">
+                        成为全球最专业、最值得信赖的萨克斯乐器供应商，推动萨克斯音乐在中国的普及和发展。
+                    </p>
+                </div>
+
+                <div class="bg-neutral-50 rounded-xl p-6 md:p-8 shadow-elegant hover-lift">
+                    <div class="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
+                        <div class="w-8 h-8 md:w-16 md:h-16 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
+                            <i class="fa fa-heart text-primary text-base md:text-2xl"></i>
+                        </div>
+                        <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.values_title}">我们的价值观</h3>
+                    </div>
+                    <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.values}">
+                        诚信、专业、创新、共赢。我们坚持诚信经营，为客户提供专业的产品和服务；不断创新，满足客户日益增长的需求；与客户、供应商和员工实现共赢。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 我们的团队 -->
+    <section class="bg-neutral-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-xl md:text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-secondary mb-4" th:text="#{about.team_title}">我们的团队</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6"></div>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-sm md:text-base text-auto-wrap" th:text="#{about.team_desc_full}">
+                   罗林斯乐器现有萨克斯乐器从业人员多名。在他们当中，既有多年萨克斯品质检验经验和演奏经验的音乐人，也有熟知现代营销体系并有效运营和推广企业自身产品的运营人，也有熟练掌握互联网科技，为企业构建优异电商平台为客户提供优异选购服务的科技从业者。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
+                <!-- 团队成员1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-elegant hover-lift">
+                    <img src="/uploads/admin/images/ldx.jpg" alt="刘东升" class="w-full h-48 md:h-80 object-cover" loading="lazy" width="400" height="500">
+                    <div class="p-4 md:p-6">
+                        <h3 class="font-semibold text-base md:text-lg mb-1" th:text="#{about.team_1_name}">刘东升</h3>
+                        <p class="text-primary mb-3 text-sm md:text-base" th:text="#{about.team_1_role}">创始人 & 首席演奏家</p>
+                        <p class="text-neutral-600 text-sm text-auto-wrap text-auto-wrap" th:text="#{about.team_1_desc}">
+                            毕业于俄罗斯圣彼得堡音乐学院，曾任中国萨克斯优秀教师，拥有20年演奏和教学经验。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 团队成员2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-elegant hover-lift">
+                    <img src="https://picsum.photos/id/65/400/500" alt="何红" class="w-full h-48 md:h-80 object-cover" loading="lazy" width="400" height="500">
+                    <div class="p-4 md:p-6">
+                        <h3 class="font-semibold text-base md:text-lg mb-1" th:text="#{about.team_2_name}">何红</h3>
+                        <p class="text-primary mb-3 text-sm md:text-base" th:text="#{about.team_2_role}">乐器专家</p>
+                        <p class="text-neutral-600 text-sm text-auto-wrap text-auto-wrap" th:text="#{about.team_2_desc}">
+                            拥有15年萨克斯销售和选琴咨询经验，曾在多家乐器公司担任技术顾问。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 团队成员3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-elegant hover-lift">
+                    <img src="https://picsum.photos/id/91/400/500" alt="张伟" class="w-full h-48 md:h-80 object-cover" loading="lazy" width="400" height="500">
+                    <div class="p-4 md:p-6">
+                        <h3 class="font-semibold text-base md:text-lg mb-1" th:text="#{about.team_3_name}">李渊明</h3>
+                        <p class="text-primary mb-3 text-sm md:text-base" th:text="#{about.team_3_role}">维修主管</p>
+                        <p class="text-neutral-600 text-sm text-auto-wrap text-auto-wrap" th:text="#{about.team_3_desc}">
+                            毕业于乐器制作专业，拥有多年萨克斯维修和保养经验，曾为多位知名演奏家修复乐器。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 团队成员4 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-elegant hover-lift">
+                    <img src="https://picsum.photos/id/177/400/500" alt="宋世杰" class="w-full h-48 md:h-80 object-cover" loading="lazy" width="400" height="500">
+                    <div class="p-4 md:p-6">
+                        <h3 class="font-semibold text-base md:text-lg mb-1" th:text="#{about.team_4_name}">宋世杰</h3>
+                        <p class="text-primary mb-3 text-sm md:text-base" th:text="#{about.team_4_role}">教学总监</p>
+                        <p class="text-neutral-600 text-sm text-auto-wrap text-auto-wrap" th:text="#{about.team_4_desc}">
+                            音乐学院萨克斯专业毕业，拥有丰富的教学经验。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 我们的服务 -->
+    <section class="py-10 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-xl md:text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-secondary mb-4" th:text="#{about.services_title}">我们的服务</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6"></div>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-sm md:text-base text-auto-wrap" th:text="#{about.services_desc}">
+                    除了提供高品质的萨克斯乐器，我们还为客户提供全方位的音乐服务，让您的音乐学习和演奏更加顺畅。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+                <!-- 服务1 -->
+                <div class="bg-neutral-50 rounded-3xl p-6 md:p-8 shadow-elegant hover-lift h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-certificate text-primary text-lg md:text-2xl"></i>
+                            </div>
+                            <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.svc_consult}">专业选琴咨询</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.svc_consult_desc}">
+                            我们的乐器专家会根据您的演奏水平、音乐风格和预算，为您提供一对一的选琴建议，确保您找到最适合自己的乐器。
+                        </p>
+                    </div>
+                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 服务2 -->
+                <div class="bg-neutral-50 rounded-3xl p-6 md:p-8 shadow-elegant hover-lift h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-music text-primary text-lg md:text-2xl"></i>
+                            </div>
+                            <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.svc_course}">专业萨克斯课程</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.svc_course_desc}">
+                            我们提供从初级到高级的萨克斯课程，由经验丰富的专业教师授课，采用个性化教学方法，帮助学生快速提高演奏水平。
+                        </p>
+                    </div>
+                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 服务3 -->
+                <div class="bg-neutral-50 rounded-3xl p-6 md:p-8 shadow-elegant hover-lift h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-wrench text-primary text-lg md:text-2xl"></i>
+                            </div>
+                            <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.svc_repair}">乐器维修保养</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.svc_repair_desc}">
+                            我们的专业维修团队提供全方位的乐器维修和保养服务，包括调整、更换零件、深度清洁等，让您的乐器始终保持最佳状态。
+                        </p>
+                    </div>
+                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 服务4 -->
+                <div class="bg-neutral-50 rounded-3xl p-6 md:p-8 shadow-elegant hover-lift h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-truck text-primary text-lg md:text-2xl"></i>
+                            </div>
+                            <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.svc_shipping}">全球配送</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.svc_shipping_desc}">
+                            我们提供安全快捷的全国配送服务，所有乐器均经过专业包装，确保在运输过程中不受损坏。
+                        </p>
+                    </div>
+                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 服务5 -->
+                <div class="bg-neutral-50 rounded-3xl p-6 md:p-8 shadow-elegant hover-lift h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-headphones text-primary text-lg md:text-2xl"></i>
+                            </div>
+                            <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.svc_guide}">演奏指导</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.svc_guide_desc}">
+                            我们的专业演奏家提供一对一的演奏指导，帮助您解决演奏中的技术难题，提高音乐表现力。
+                        </p>
+                    </div>
+                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 服务6 -->
+                <div class="bg-neutral-50 rounded-3xl p-6 md:p-8 shadow-elegant hover-lift h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-users text-primary text-lg md:text-2xl"></i>
+                            </div>
+                            <h3 class="text-base md:text-xl font-semibold text-secondary" th:text="#{about.svc_events}">音乐活动</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.svc_events_desc}">
+                            我们定期举办萨克斯演奏会、大师班和音乐交流活动，为音乐爱好者提供展示和学习的平台。
+                        </p>
+                    </div>
+                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 常见问题 -->
+    <section class="py-10 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-xl md:text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-secondary mb-4" th:text="#{contact.faq_title}">常见问题</h2>
+                <div class="w-20 h-1 bg-primary mx-auto mb-6"></div>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-sm md:text-base text-auto-wrap" th:text="#{about.faq_subtitle}">
+                    我们收集了客户最常提出的问题，如果您有其他疑问，请随时联系我们。
+                </p>
+            </div>
+
+            <div class="max-w-3xl mx-auto">
+                <div class="space-y-4" id="faq-container">
+                    <!-- FAQ项目1 -->
+                    <div class="faq-item border border-neutral-200 rounded-lg overflow-hidden">
+                        <button class="faq-question w-full flex justify-between items-center p-6 text-left font-medium text-neutral-800 hover:bg-neutral-50 transition-custom focus:outline-none text-sm md:text-base"
+                            aria-expanded="false" aria-controls="faq-answer-1">
+                            <span th:text="#{about.faq_q1}">如何选择适合我的萨克斯？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq-answer-1" class="faq-answer px-3 pb-6 hidden">
+                            <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.faq_q1_desc}">
+                                选择萨克斯需要考虑您的演奏水平、音乐风格和预算。初学者通常适合中音萨克斯，它的音域适中，容易上手。如果您有一定演奏经验，可以根据音乐风格选择高音或次中音萨克斯。我们的乐器专家会为您提供一对一的选琴咨询，帮助您找到最适合的乐器。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ项目2 -->
+                    <div class="faq-item border border-neutral-200 rounded-lg overflow-hidden">
+                        <button class="faq-question w-full flex justify-between items-center p-6 text-left font-medium text-neutral-800 hover:bg-neutral-50 transition-custom focus:outline-none text-sm md:text-base"
+                            aria-expanded="false" aria-controls="faq-answer-2">
+                            <span th:text="#{about.faq_q2}">萨克斯的保养需要注意什么？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq-answer-2" class="faq-answer px-3 pb-6 hidden">
+                            <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.faq_q2_desc}">
+                                萨克斯的保养非常重要，可以延长乐器的使用寿命并保持良好的演奏状态。每次使用后应清洁管体和笛头，每周至少进行一次全面清洁，包括擦拭表面、清洁内部管道和检查按键。避免将乐器暴露在极端温度或湿度环境中，存放时应使用专业的乐器盒。我们提供专业的乐器保养服务，详情请咨询客服。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ项目3 -->
+                    <div class="faq-item border border-neutral-200 rounded-lg overflow-hidden">
+                        <button class="faq-question w-full flex justify-between items-center p-6 text-left font-medium text-neutral-800 hover:bg-neutral-50 transition-custom focus:outline-none text-sm md:text-base"
+                            aria-expanded="false" aria-controls="faq-answer-3">
+                            <span th:text="#{about.faq_q3}">购买萨克斯后有保修服务吗？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq-answer-3" class="faq-answer px-3 pb-6 hidden">
+                            <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.faq_q3_desc}">
+                                是的，我们所有的萨克斯都提供至少一年的保修服务，部分高端品牌提供两年保修。保修范围包括制造缺陷、按键故障和漆面问题等。正常使用磨损、意外损坏或不当保养造成的问题不在保修范围内。购买后请保留保修卡和购买凭证，以便享受保修服务。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ项目4 -->
+                    <div class="faq-item border border-neutral-200 rounded-lg overflow-hidden">
+                        <button class="faq-question w-full flex justify-between items-center p-6 text-left font-medium text-neutral-800 hover:bg-neutral-50 transition-custom focus:outline-none text-sm md:text-base"
+                            aria-expanded="false" aria-controls="faq-answer-4">
+                            <span th:text="#{about.faq_q4}">可以退换货吗？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq-answer-4" class="faq-answer px-3 pb-6 hidden">
+                            <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.faq_q4_desc}">
+                                我们支持7天无理由退换货服务，但乐器必须保持全新状态，未使用且原包装完好。退换货时请联系客服，我们会安排专业人员检查乐器状态。如因质量问题退换货，我们将承担往返运费；如因个人原因退换货，运费需由客户承担。定制款乐器除外。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ项目5 -->
+                    <div class="faq-item border border-neutral-200 rounded-lg overflow-hidden">
+                        <button class="faq-question w-full flex justify-between items-center p-6 text-left font-medium text-neutral-800 hover:bg-neutral-50 transition-custom focus:outline-none text-sm md:text-base"
+                            aria-expanded="false" aria-controls="faq-answer-5">
+                            <span th:text="#{about.faq_q5}">有萨克斯教学课程吗？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div id="faq-answer-5" class="faq-answer px-3 pb-6 hidden">
+                            <p class="text-neutral-600 text-sm md:text-base text-auto-wrap text-auto-wrap" th:text="#{about.faq_q5_desc}">
+                                是的，我们提供从初级到高级的萨克斯教学课程，由经验丰富的专业教师授课一对一教学。课程内容包括基础乐理、演奏技巧、曲目学习和音乐表达等。我们还定期举办萨克斯大师班和音乐交流活动，为学员提供展示才华的平台。详情请查看我们的教学服务页面或联系客服咨询。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 客户反馈统计 -->
+    <section class="py-16 bg-secondary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center p-6 bg-white/10 rounded-xl backdrop-blur-sm">
+                    <div class="text-2xl md:text-4xl font-bold mb-2">98%</div>
+                    <p class="text-white/80 text-xs md:text-base" th:text="#{home.stat_satisfaction}">客户满意度</p>
+                </div>
+                <div class="text-center p-6 bg-white/10 rounded-xl backdrop-blur-sm">
+                    <div class="text-2xl md:text-4xl font-bold mb-2">5,000+</div>
+                    <p class="text-white/80 text-xs md:text-base" th:text="#{home.stat_sales}">乐器销售</p>
+                </div>
+                <div class="text-center p-6 bg-white/10 rounded-xl backdrop-blur-sm">
+                    <div class="text-2xl md:text-4xl font-bold mb-2">15+</div>
+                    <p class="text-white/80 text-xs md:text-base" th:text="#{home.stat_brands}">合作品牌</p>
+                </div>
+                <div class="text-center p-6 bg-white/10 rounded-xl backdrop-blur-sm">
+                    <div class="text-2xl md:text-4xl font-bold mb-2">20<span th:text="#{about.stats_years_unit}">年</span></div>
+                    <p class="text-white/80 text-xs md:text-base" th:text="#{about.stats_years}">行业经验</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+
+    <script th:src="@{/js/mobile-menu.js}"></script>
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white', 'shadow-md');
+                navbar.classList.remove('bg-white/90');
+            } else {
+                navbar.classList.remove('bg-white', 'shadow-md');
+                navbar.classList.add('bg-white/90');
+            }
+        });
+        
+        // 移动端菜单切换
+        var menuToggle = document.getElementById('menu-toggle');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function() {
+                var mobileMenu = document.getElementById('mobile-menu');
+                if (mobileMenu) mobileMenu.classList.toggle('hidden');
+            });
+        }
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 关闭移动端菜单
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                }
+            });
+        });
+        
+        // 产品轮播
+        const carouselTrack = document.getElementById('carousel-track');
+        const carouselItems = document.querySelectorAll('.carousel-item');
+        const prevButton = document.getElementById('carousel-prev');
+        const nextButton = document.getElementById('carousel-next');
+        const indicators = document.querySelectorAll('.carousel-indicator');
+        
+        let currentIndex = 0;
+        const itemWidth = 100; // 百分比
+        const itemsPerView = window.innerWidth < 768 ? 1 : window.innerWidth < 1024 ? 2 : 3;
+        
+        function updateCarousel() {
+            carouselTrack.style.transform = `translateX(-${currentIndex * (itemWidth / itemsPerView)}%)`;
+            
+            // 更新指示器
+            indicators.forEach((indicator, index) => {
+                if (index === Math.floor(currentIndex / itemsPerView)) {
+                    indicator.classList.add('active');
+                } else {
+                    indicator.classList.remove('active');
+                }
+            });
+        }
+        
+        prevButton.addEventListener('click', () => {
+            currentIndex = Math.max(0, currentIndex - 1);
+            updateCarousel();
+        });
+        
+        nextButton.addEventListener('click', () => {
+            currentIndex = Math.min(carouselItems.length - itemsPerView, currentIndex + 1);
+            updateCarousel();
+        });
+        
+        indicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                currentIndex = index * itemsPerView;
+                updateCarousel();
+            });
+        });
+        
+        // 窗口大小变化时重新计算
+        window.addEventListener('resize', () => {
+            const newItemsPerView = window.innerWidth < 768 ? 1 : window.innerWidth < 1024 ? 2 : 3;
+            if (newItemsPerView !== itemsPerView) {
+                location.reload(); // 简单处理：刷新页面
+            }
+        });
+
+        // 防伪验证
+        document.querySelector('#authentication button')?.addEventListener('click', function() {
+            const verificationResult = document.getElementById('verification-result');
+            if (verificationResult) {
+                verificationResult.classList.remove('hidden');
+
+                // 3秒后自动隐藏结果
+                setTimeout(() => {
+                    verificationResult.classList.add('hidden');
+                }, 5000);
+            }
+        });
+    </script>
+    <!--FAQ功能实现-->
+    <script>
+        var faqContainer = document.getElementById('faq-container');
+        if (!faqContainer) {
+            alert('FAQ容器未找到');
+        } else {
+            var questions = faqContainer.querySelectorAll('.faq-question');
+            questions.forEach(function(btn) {
+                btn.onclick = function() {
+                    var answerId = btn.getAttribute('aria-controls');
+                    var answer = document.getElementById(answerId);
+                    var isOpen = btn.getAttribute('aria-expanded') === 'true';
+                    // 单开
+                    questions.forEach(function(b) {
+                        b.setAttribute('aria-expanded', 'false');
+                        var aid = b.getAttribute('aria-controls');
+                        var ans = document.getElementById(aid);
+                        if (ans) ans.classList.add('hidden');
+                        var icon = b.querySelector('i');
+                        if (icon) icon.style.transform = 'rotate(0deg)';
+                    });
+                    if (!isOpen) {
+                        btn.setAttribute('aria-expanded', 'true');
+                        answer.classList.remove('hidden');
+                        var icon = btn.querySelector('i');
+                        if (icon) icon.style.transform = 'rotate(180deg)';
+                    }
+                }
+            });
+        }
+        </script>
+</body>
+</html>
+    

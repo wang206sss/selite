@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
+    <title>使用条款 - ROLLINS·罗林斯</title>
+</head>
+<body class="font-inter bg-neutral-100">
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <section class="pt-28 pb-12 bg-secondary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center ">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4" th:text="#{footer.terms_of_use}">使用条款</h1>
+            <p class="text-neutral-300 max-w-xl mx-auto" th:text="#{terms_hero_desc}">请仔细阅读以下条款，使用本网站即表示您同意遵守</p>
+        </div>
+    </section>
+
+    <section class="py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl ">
+            <div class="bg-white rounded-2xl shadow-elegant p-8 md:p-12 space-y-8 text-neutral-700 leading-relaxed">
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{terms_list_tit1}">一、接受条款</h3>
+                    <p th:text="#{terms_list_desc1}">访问或使用ROLLINS·罗林斯网站（以下简称"本站"），即表示您同意遵守本使用条款。如果您不同意这些条款，请勿使用本站服务。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{terms_list_tit2}">二、账户注册</h3>
+                    <p th:text="#{terms_list_desc2}">您可能需要注册账户才能使用本站部分功能。您应提供准确、完整的注册信息，并对账户下的所有活动负责。请妥善保管您的账户密码，如发现未经授权使用，请立即通知我们。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{terms_list_tit3}">三、产品信息</h3>
+                    <p th:text="#{terms_list_desc3}">我们尽力确保产品描述、图片和价格的准确性，但不保证所有信息完全无误。产品实际外观可能与网站图片存在细微差异。价格如有变动，以订单确认时的价格为准。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{terms_list_tit4}">四、订单与支付</h3>
+                    <p th:text="#{terms_list_desc4}">提交订单即表示您做出购买要约，我们保留接受或拒绝任何订单的权利。所有订单需经我们确认后方生效。我们支持多种安全支付方式，具体以结算页面显示为准。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{terms_list_tit5}">五、知识产权</h3>
+                    <p th:text="#{terms_list_desc5}">本站所有内容，包括但不限于文字、图片、图标、标识、音频和视频，均受知识产权法保护。未经书面许可，禁止复制、传播或用于商业目的。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{terms_list_tit6}">六、免责声明</h3>
+                    <p th:text="#{terms_list_desc6}">本站按"现状"提供服务，不作任何明示或默示保证。在法律允许范围内，我们不对因使用本站而产生的任何直接或间接损失承担责任。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{terms_list_tit7}">七、条款修改</h3>
+                    <p th:text="#{terms_list_desc7}">我们保留随时修改本条款的权利，修改后的条款将在本站发布时生效。建议您定期查阅使用条款，继续使用本站即表示接受修订后的条款。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+</html>

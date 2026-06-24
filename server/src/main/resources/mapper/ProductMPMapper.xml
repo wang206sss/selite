@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.instrument.mp.mapper.ProductMPMapper">
+
+    <!-- 分页联表查询 — COALESCE 优先取当前语种，否则降级 zh_CN -->
+    <select id="selectPageWithLang" resultType="com.instrument.mp.entity.ProductMP">
+        SELECT
+            p.id, p.category, p.brand, p.model, p.price, p.original_price AS originalPrice,
+            p.stock_quantity AS stockQuantity, p.in_stock AS inStock,
+            p.image_url AS imageUrl, p.main_images AS mainImages,
+            p.target_audience AS targetAudience, p.rating, p.review_count AS reviewCount,
+            p.featured, p.sort_order AS sortOrder, p.status,
+            p.created_at AS createdAt, p.updated_at AS updatedAt,
+            COALESCE(lang.name, fallback.name) AS name,
+            COALESCE(lang.brief, fallback.brief) AS brief_description
+        FROM products p
+        LEFT JOIN product_i18n lang
+            ON p.id = lang.product_id AND lang.lang_code = #{lang}
+        LEFT JOIN product_i18n fallback
+            ON p.id = fallback.product_id AND fallback.lang_code = 'zh_CN'
+            AND lang.id IS NULL
+        <where>
+            <if test="query.status != null and query.status != ''">
+                AND p.status = #{query.status}
+            </if>
+            <if test="query.category != null and query.category != ''">
+                AND p.category = #{query.category}
+            </if>
+            <if test="query.brand != null and query.brand != ''">
+                AND p.brand = #{query.brand}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (COALESCE(lang.name, fallback.name, '') LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY p.sort_order ASC, p.id DESC
+    </select>
+
+    <!-- 单条查询（同逻辑） -->
+    <select id="selectByIdWithLang" resultType="com.instrument.mp.entity.ProductMP">
+        SELECT
+            p.id, p.category, p.brand, p.model, p.price, p.original_price AS originalPrice,
+            p.stock_quantity AS stockQuantity, p.in_stock AS inStock,
+            p.image_url AS imageUrl, p.main_images AS mainImages,
+            p.target_audience AS targetAudience, p.rating, p.review_count AS reviewCount,
+            p.featured, p.sort_order AS sortOrder, p.status,
+            p.created_at AS createdAt, p.updated_at AS updatedAt
+        FROM products p
+        WHERE p.id = #{id}
+    </select>
+
+</mapper>

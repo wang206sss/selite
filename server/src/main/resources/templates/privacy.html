@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
+    <title>隐私政策 - ROLLINS·罗林斯</title>
+</head>
+<body class="font-inter bg-neutral-100">
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <section class="pt-28 pb-12 bg-secondary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center ">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4" th:text="#{footer.privacy}">隐私政策</h1>
+            <p class="text-neutral-300 max-w-xl mx-auto" th:text="#{privacy.hero_desc}">我们重视您的隐私，承诺保护您的个人信息安全</p>
+        </div>
+    </section>
+
+    <section class="py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl ">
+            <div class="bg-white rounded-2xl shadow-elegant p-8 md:p-12 space-y-8 text-neutral-700 leading-relaxed">
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{privacy.info_collection}">一、信息收集</h3>
+                    <p th:text="#{privacy.info_collection_desc}">当您注册账户、下单购买产品或使用我们的服务时，我们可能会收集以下信息：</p>
+                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                        <li th:text="#{privacy.info_collection_desc2}">个人身份信息（姓名、电话号码、电子邮箱、收货地址等）</li>
+                        <li th:text="#{privacy.info_collection_desc3}">交易信息（购买记录、支付方式等）</li>
+                        <li th:text="#{privacy.info_collection_desc4}">设备信息（IP地址、浏览器类型、操作系统等）</li>
+                        <li th:text="#{privacy.info_collection_desc5}">您在网站上提交的咨询、评价和反馈内容</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{privacy.info_collection1}">二、信息使用</h3>
+                    <p th:text="#{privacy.info_collection1_desc}">我们收集的信息将用于以下目的：</p>
+                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                        <li th:text="#{privacy.info_collection1_desc2}">处理您的订单并提供售后服务</li>
+                        <li th:text="#{privacy.info_collection1_desc3}">向您发送产品更新、促销活动和重要通知</li>
+                        <li th:text="#{privacy.info_collection1_desc4}">改进我们的产品和服务质量</li>
+                        <li th:text="#{privacy.info_collection1_desc5}">防止欺诈和保障交易安全</li>
+                        <li th:text="#{privacy.info_collection1_desc6}">遵守适用的法律法规要求</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{privacy.info_collec3}">三、信息保护</h3>
+                    <p th:text="#{privacy.info_collec3_desc}">我们采用行业标准的安全措施保护您的个人信息，包括数据加密、访问控制和定期安全审计。您的支付信息通过安全套接层（SSL）技术进行加密传输。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{privacy.info_collec2}">四、信息共享</h3>
+                    <p th:text="#{privacy.info_collec2_desc}">我们不会向第三方出售、交易或转让您的个人信息，除非：</p>
+                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                        <li th:text="#{privacy.info_collec2_desc3}">获得您的明确同意</li>
+                        <li th:text="#{privacy.info_collec2_desc4}">法律要求或政府机关依法要求</li>
+                        <li th:text="#{privacy.info_collec2_desc5}">与可信赖的服务提供商合作（如物流配送）且已签署保密协议</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{privacy.info_coller3}">五、Cookie使用</h3>
+                    <p th:text="#{privacy.info_coller3_desc}">我们使用Cookie来改善您的浏览体验，包括记住您的偏好设置、购物车内容以及分析网站流量。您可以通过浏览器设置禁用Cookie，但这可能影响部分功能的正常使用。</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-secondary mb-3" th:text="#{privacy.info_coller4}">六、您的权利</h3>
+                    <p th:text="#{privacy.info_coller4_desc}">您有权访问、更正、删除您的个人信息，也可以选择退订营销邮件。如需行使这些权利，请联系我们的客服团队。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full top-0 z-50 transition-all duration-300 bg-white/90 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="#" class="flex items-center">
+                        <i class="fa fa-music text-primary text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-neutral-800">Rollins Saxophone</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-neutral-700 hover:text-primary font-medium transition-custom nav-link" th:text="#{nav.home}">首页</a>
+                    <a href="#" class="text-neutral-700 hover:text-primary font-medium transition-custom nav-link">产品中心</a>
+                    <a href="#" class="text-primary font-medium transition-custom nav-link active" th:text="#{nav.about}">关于我们</a>
+                    <a href="#" class="text-neutral-700 hover:text-primary font-medium transition-custom nav-link" th:text="#{about.brand_story}">品牌故事</a>
+                    <a href="#" class="text-neutral-700 hover:text-primary font-medium transition-custom nav-link" th:text="#{nav.artists}">艺术家</a>
+                    <a href="#" class="text-neutral-700 hover:text-primary font-medium transition-custom nav-link" th:text="#{nav.contact}">联系我们</a>
+                </nav>
+                
+                <!-- 搜索和移动端菜单按钮 -->
+                <div class="flex flex-wrap items-center gap-x-2">
+                    <div class="relative hidden md:block">
+                        <input type="text" placeholder="搜索产品..." class="w-48 py-2 pl-10 pr-4 rounded-full border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                        <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                    </div>
+                    <div class="relative">
+                        <button class="text-neutral-700 hover:text-primary focus:outline-none relative">
+                            <i class="fa fa-shopping-cart text-xl"></i>
+                            <span class="absolute -top-2 -right-2 bg-primary text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">3</span>
+                        </button>
+                    </div>
+                    <div class="md:hidden">
+                        <button id="menu-toggle" class="text-neutral-700 hover:text-primary focus:outline-none" title="切换菜单">
+                            <i class="fa fa-bars text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-neutral-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-6">
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">首页</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">产品中心</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-primary bg-neutral-100">关于我们</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">品牌故事</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">艺术家</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary">联系我们</a>
+                <div class="relative mt-4">
+                    <input type="text" placeholder="搜索产品..." class="w-full py-2 pl-10 pr-4 rounded-full border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <section class="pt-24 pb-4 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-sm text-neutral-500">
+                <a href="#" class="hover:text-primary">首页</a> 
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <a href="#" class="hover:text-primary">关于我们</a> 
+                <i class="fa fa-angle-right mx-2 text-neutral-300"></i>
+                <span class="text-neutral-700">企业人物</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页面标题区 -->
+    <section class="pt-24 md:pt-0 min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
+            <div class="text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-shadow mb-6">企业核心团队</h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto">
+                    Rollins Saxophone的成功离不开这支充满激情与专业的核心团队，他们将艺术与工艺完美结合，铸就了卓越的萨克斯品牌
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心人物介绍 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">
+                    领导团队
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4">
+                    引领Rollins走向卓越的领导者
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap">
+                    我们的核心领导团队拥有丰富的行业经验和深厚的音乐造诣，他们共同致力于将Rollins打造成全球顶尖的萨克斯品牌
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 创始人 -->
+                <div class="bg-neutral-50 rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="zoom-container h-80">
+                        <img src="https://picsum.photos/id/1074/600/800" alt="Jonathan Rollins - 创始人兼首席设计师" class="w-full h-full object-cover zoom-image img-loading">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-neutral-800 mb-1">Jonathan Rollins</h3>
+                        <p class="text-primary font-medium mb-3">创始人兼首席设计师</p>
+                        <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap">
+                            拥有40年萨克斯制造经验，曾为世界顶级演奏家定制乐器。Jonathan将传统工艺与现代技术完美融合，创造出独特的Rollins音色。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">萨克斯演奏家</span>
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">乐器设计</span>
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">品牌战略</span>
+                        </div>
+                        <div class="flex space-x-3">
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-twitter"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CEO -->
+                <div class="bg-neutral-50 rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="zoom-container h-80">
+                        <img src="https://picsum.photos/id/1025/600/800" alt="Elena Martinez - 首席执行官" class="w-full h-full object-cover zoom-image img-loading">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-neutral-800 mb-1">Elena Martinez</h3>
+                        <p class="text-primary font-medium mb-3">首席执行官</p>
+                        <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap">
+                            前世界知名乐器公司高管，拥有25年音乐行业管理经验。Elena负责公司全球战略规划，推动Rollins在国际市场的快速发展。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">企业管理</span>
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">国际市场</span>
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">战略规划</span>
+                        </div>
+                        <div class="flex space-x-3">
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-twitter"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技术总监 -->
+                <div class="bg-neutral-50 rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="zoom-container h-80">
+                        <img src="https://picsum.photos/id/1012/600/800" alt="David Chen - 技术总监" class="w-full h-full object-cover zoom-image img-loading">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-neutral-800 mb-1">David Chen</h3>
+                        <p class="text-primary font-medium mb-3">技术总监</p>
+                        <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap">
+                            材料工程博士，专注于黄铜合金研究15年。David研发的特殊合金配方为Rollins萨克斯带来了独特的共鸣和音色表现力。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">材料科学</span>
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">工艺创新</span>
+                            <span class="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-xs">质量控制</span>
+                        </div>
+                        <div class="flex space-x-3">
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-twitter"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-700 hover:bg-primary hover:text-white transition-colors">
+                                <i class="fa fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 专家顾问团 -->
+    <section class="py-16 bg-neutral-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">
+                    艺术顾问
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4">
+                    世界级艺术家顾问团
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap">
+                    我们邀请了全球顶尖的萨克斯演奏家组成顾问团，参与产品研发与音色调校，确保每一支Rollins萨克斯都能满足专业演奏需求
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 艺术家1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-40 h-40 mx-auto -mt-10 relative top-10">
+                        <img src="https://picsum.photos/id/1027/300/300" alt="Marcus Johnson - 爵士萨克斯大师" class="w-full h-full object-cover rounded-full border-4 border-white shadow-md img-loading">
+                    </div>
+                    <div class="pt-14 pb-6 px-4">
+                        <h3 class="text-lg font-bold text-neutral-800 mb-1">Marcus Johnson</h3>
+                        <p class="text-primary text-sm mb-3">爵士萨克斯大师</p>
+                        <p class="text-neutral-600 text-sm mb-4 text-auto-wrap text-auto-wrap">
+                            格莱美奖提名艺术家，拥有15张个人专辑，曾与众多爵士乐传奇合作
+                        </p>
+                        <a href="#" class="text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 艺术家2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-40 h-40 mx-auto -mt-10 relative top-10">
+                        <img src="https://picsum.photos/id/1062/300/300" alt="Sophie Laurent - 古典萨克斯演奏家" class="w-full h-full object-cover rounded-full border-4 border-white shadow-md img-loading">
+                    </div>
+                    <div class="pt-14 pb-6 px-4">
+                        <h3 class="text-lg font-bold text-neutral-800 mb-1">Sophie Laurent</h3>
+                        <p class="text-primary text-sm mb-3">古典萨克斯演奏家</p>
+                        <p class="text-neutral-600 text-sm mb-4 text-auto-wrap text-auto-wrap">
+                            巴黎音乐学院教授，国际萨克斯大赛评委，当代古典萨克斯代表人物
+                        </p>
+                        <a href="#" class="text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 艺术家3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-40 h-40 mx-auto -mt-10 relative top-10">
+                        <img src="https://picsum.photos/id/1066/300/300" alt="Hiroshi Tanaka - 现代爵士演奏家" class="w-full h-full object-cover rounded-full border-4 border-white shadow-md img-loading">
+                    </div>
+                    <div class="pt-14 pb-6 px-4">
+                        <h3 class="text-lg font-bold text-neutral-800 mb-1">Hiroshi Tanaka</h3>
+                        <p class="text-primary text-sm mb-3">现代爵士演奏家</p>
+                        <p class="text-neutral-600 text-sm mb-4 text-auto-wrap text-auto-wrap">
+                            东京爵士音乐节艺术总监，以创新演奏风格闻名全球
+                        </p>
+                        <a href="#" class="text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 艺术家4 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 text-center">
+                    <div class="w-40 h-40 mx-auto -mt-10 relative top-10">
+                        <img src="https://picsum.photos/id/1083/300/300" alt="Carlos Mendez - 拉丁爵士大师" class="w-full h-full object-cover rounded-full border-4 border-white shadow-md img-loading">
+                    </div>
+                    <div class="pt-14 pb-6 px-4">
+                        <h3 class="text-lg font-bold text-neutral-800 mb-1">Carlos Mendez</h3>
+                        <p class="text-primary text-sm mb-3">拉丁爵士大师</p>
+                        <p class="text-neutral-600 text-sm mb-4 text-auto-wrap text-auto-wrap">
+                            格莱美奖得主，融合拉丁音乐与爵士乐的先锋人物
+                        </p>
+                        <a href="#" class="text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 企业发展历程 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">
+                    发展历程
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-neutral-800 mb-4">
+                    Rollins的成长故事
+                </h2>
+                <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap">
+                    从一个小型工作室到全球知名的萨克斯品牌，Rollins的每一步都离不开团队的努力与创新
+                </p>
+            </div>
+            
+            <div class="relative pl-10 md:pl-16">
+                <!-- 时间线项目 -->
+                <div class="timeline-item relative mb-16">
+                    <div class="bg-neutral-50 rounded-xl p-6 shadow-card">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-neutral-800">品牌创立</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-sm font-medium mt-2 md:mt-0">
+                                2005年
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap">
+                            Jonathan Rollins在纽约布鲁克林创立了Rollins Saxophone工作室，专注于为专业演奏家定制高端萨克斯。凭借精湛的工艺和独特的音色，很快在专业圈子中建立了良好声誉。
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <img src="https://picsum.photos/id/1059/400/300" alt="早期工作室照片" class="rounded-lg w-full h-40 object-cover img-loading">
+                            <img src="https://picsum.photos/id/1060/400/300" alt="第一支定制萨克斯" class="rounded-lg w-full h-40 object-cover img-loading">
+                            <img src="https://picsum.photos/id/1061/400/300" alt="Jonathan工作照" class="rounded-lg w-full h-40 object-cover img-loading">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item relative mb-16">
+                    <div class="bg-neutral-50 rounded-xl p-6 shadow-card">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-neutral-800">扩展国际市场</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-sm font-medium mt-2 md:mt-0">
+                                2012年
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap">
+                            Elena Martinez加入团队担任CEO，带领Rollins走向国际市场。在欧洲和亚洲设立分销网络，与知名音乐学院建立合作关系，成为专业音乐教育领域的首选品牌之一。
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <img src="https://picsum.photos/id/1063/600/400" alt="国际展会照片" class="rounded-lg w-full h-48 object-cover img-loading">
+                            <img src="https://picsum.photos/id/1064/600/400" alt="欧洲分销商会议" class="rounded-lg w-full h-48 object-cover img-loading">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item relative mb-16">
+                    <div class="bg-neutral-50 rounded-xl p-6 shadow-card">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-neutral-800">技术突破</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-sm font-medium mt-2 md:mt-0">
+                                2017年
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap">
+                            David Chen博士研发的ACX合金技术获得专利，应用于全新的Professional系列萨克斯，带来了前所未有的音色表现力和演奏响应。该系列获得多项国际乐器大奖。
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <img src="https://picsum.photos/id/1065/600/400" alt="ACX合金技术展示" class="rounded-lg w-full h-48 object-cover img-loading">
+                            <img src="https://picsum.photos/id/1066/600/400" alt="Professional系列发布会" class="rounded-lg w-full h-48 object-cover img-loading">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item relative">
+                    <div class="bg-neutral-50 rounded-xl p-6 shadow-card">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-neutral-800">全球扩张</h3>
+                            <span class="inline-block px-3 py-1 bg-secondary text-white rounded-full text-sm font-medium mt-2 md:mt-0">
+                                2022年至今
+                            </span>
+                        </div>
+                        <p class="text-neutral-600 mb-4 text-auto-wrap text-auto-wrap">
+                            建立全球艺术家合作计划，与20多位国际顶级萨克斯演奏家合作开发签名型号。在中国、日本和德国设立研发中心，推出面向不同市场的定制化产品，年销量突破10,000支。
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <img src="https://picsum.photos/id/1067/400/300" alt="全球艺术家巡演" class="rounded-lg w-full h-40 object-cover img-loading">
+                            <img src="https://picsum.photos/id/1068/400/300" alt="德国研发中心" class="rounded-lg w-full h-40 object-cover img-loading">
+                            <img src="https://picsum.photos/id/1069/400/300" alt="签名系列发布会" class="rounded-lg w-full h-40 object-cover img-loading">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 企业文化 -->
+    <section class="py-16 bg-secondary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block px-3 py-1 bg-white/10 text-primary rounded-full text-sm font-medium mb-3">
+                    企业文化
+                </span>
+                <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-white mb-4">
+                    我们的价值观与使命
+                </h2>
+                <p class="max-w-2xl mx-auto text-white/80">
+                    Rollins不仅致力于制造卓越的乐器，更致力于传播萨克斯文化，培养音乐人才
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- 使命 -->
+                <div class="bg-white/5 backdrop-blur-sm rounded-xl p-6 text-center transform transition-transform hover:scale-105">
+                    <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary mx-auto mb-6">
+                        <i class="fa fa-compass text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" th:text="#{about.mission_title}">我们的使命</h3>
+                    <p class="text-white/80">
+                        为每一位萨克斯演奏者提供能够激发创造力的卓越乐器，让更多人感受萨克斯音乐的魅力
+                    </p>
+                </div>
+                
+                <!-- 愿景 -->
+                <div class="bg-white/5 backdrop-blur-sm rounded-xl p-6 text-center transform transition-transform hover:scale-105">
+                    <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary mx-auto mb-6">
+                        <i class="fa fa-eye text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" th:text="#{about.vision_title}">我们的愿景</h3>
+                    <p class="text-white/80">
+                        成为全球最受尊敬的萨克斯品牌，推动萨克斯音乐的创新与发展
+                    </p>
+                </div>
+                
+                <!-- 价值观1 -->
+                <div class="bg-white/5 backdrop-blur-sm rounded-xl p-6 text-center transform transition-transform hover:scale-105">
+                    <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary mx-auto mb-6">
+                        <i class="fa fa-diamond text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" th:text="#{brand.quality}">卓越品质</h3>
+                    <p class="text-white/80">
+                        我们对每一个细节精益求精，确保每一支Rollins萨克斯都达到最高标准
+                    </p>
+                </div>
+                
+                <!-- 价值观2 -->
+                <div class="bg-white/5 backdrop-blur-sm rounded-xl p-6 text-center transform transition-transform hover:scale-105">
+                    <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary mx-auto mb-6">
+                        <i class="fa fa-users text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">艺术传承</h3>
+                    <p class="text-white/80">
+                        支持音乐教育，培养年轻人才，传承并创新萨克斯音乐艺术
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-neutral-50 rounded-2xl overflow-hidden shadow-card">
+                <div class="grid grid-cols-1 lg:grid-cols-2">
+                    <div class="p-8 lg:p-12">
+                        <span class="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">
+                            联系我们
+                        </span>
+                        <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-neutral-800 mb-4">
+                            加入我们或了解更多
+                        </h2>
+                        <p class="text-neutral-600 mb-8 text-auto-wrap text-auto-wrap">
+                            无论您是音乐爱好者、专业演奏家，还是对我们的团队和产品感兴趣，都欢迎与我们联系
+                        </p>
+                        
+                        <form class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-neutral-700 mb-1" th:text="#{contact.name}">姓名</label>
+                                    <input type="text" id="name" class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="您的姓名">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-neutral-700 mb-1" th:text="#{contact.email_label}">邮箱</label>
+                                    <input type="email" id="email" class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="您的邮箱地址">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="subject" class="block text-sm font-medium text-neutral-700 mb-1" th:text="#{contact.subject}">主题</label>
+                                <select id="subject" class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
+                                    <option value="">请选择联系主题</option>
+                                    <option value="general">一般咨询</option>
+                                    <option value="products" th:text="#{contact.subject_opt_product}">产品咨询</option>
+                                    <option value="career">加入我们</option>
+                                    <option value="cooperation">合作洽谈</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-neutral-700 mb-1">留言</label>
+                                <textarea id="message" rows="4" class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom" placeholder="请输入您的留言内容"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full py-3 bg-primary text-white font-medium rounded-lg shadow-lg hover:bg-primary/90 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2">
+                                发送留言
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="bg-secondary p-8 lg:p-12 text-white">
+                        <h3 class="text-xl font-bold mb-6" th:text="#{contact.info_title}">联系方式</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                                    <i class="fa fa-map-marker"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium">总部地址</h4>
+                                    <p class="text-white/80 mt-1">美国纽约州纽约市布鲁克林区音乐街123号 Rollins大厦</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                                    <i class="fa fa-globe"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium">全球分支机构</h4>
+                                    <p class="text-white/80 mt-1">德国汉堡、日本东京、中国上海、法国巴黎</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                                    <i class="fa fa-phone"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium">联系电话</h4>
+                                    <p class="text-white/80 mt-1">+1 (212) 555-7890</p>
+                                    <p class="text-white/80">+86 (21) 8888-7777 (中国)</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                                    <i class="fa fa-envelope"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium">电子邮箱</h4>
+                                    <p class="text-white/80 mt-1">info@rollinssax.com</p>
+                                    <p class="text-white/80">support@rollinssax.com</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                                    <i class="fa-regular fa-clock"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-medium" th:text="#{contact.working_hours}">工作时间</h4>
+                                    <p class="text-white/80 mt-1">周一至周五: 9:00 - 18:00</p>
+                                    <p class="text-white/80">周六: 10:00 - 16:00 (仅展厅)</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-10">
+                            <h4 class="font-medium mb-4" th:text="#{contact.follow_us}">关注我们</h4>
+                            <div class="flex space-x-4">
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+                                    <i class="fa fa-facebook"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+                                    <i class="fa fa-twitter"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+                                    <i class="fa fa-instagram"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+                                    <i class="fa fa-youtube-play"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+                                    <i class="fa fa-linkedin"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            const backToTop = document.getElementById('back-to-top');
+            
+            if (window.scrollY > 100) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('bg-white/90');
+                navbar.classList.add('bg-white');
+                
+                backToTop.classList.remove('opacity-0', 'invisible');
+                backToTop.classList.add('opacity-100', 'visible');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('bg-white/90');
+                navbar.classList.remove('bg-white');
+                
+                backToTop.classList.add('opacity-0', 'invisible');
+                backToTop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 返回顶部功能
+        document.getElementById('back-to-top').addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 图片加载完成后移除加载状态
+        document.querySelectorAll('img').forEach(img => {
+            img.addEventListener('load', function() {
+                this.classList.remove('img-loading');
+            });
+        });
+        
+        // 滚动时的渐入动画
+        const fadeElements = document.querySelectorAll('.timeline-item, .grid > div');
+        
+        const fadeInOnScroll = function() {
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('fade-in');
+                }
+            });
+        };
+        
+        window.addEventListener('scroll', fadeInOnScroll);
+        // 初始加载时检查
+        fadeInOnScroll();
+    </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>视频管理 - Rollins</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+</head>
+<body class="bg-neutral-100">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content p-8">
+        <div class="flex justify-between mb-6">
+            <h1 class="text-3xl font-bold">🎬 精彩视频管理</h1>
+            <button onclick="showForm()" class="bg-primary text-white px-5 py-2.5 rounded-lg"><i class="fa fa-plus mr-2"></i>添加视频</button>
+        </div>
+        <!-- 编辑表单弹窗 -->
+        <div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;align-items:center;justify-content:center;overflow-y:auto;padding:40px 0;">
+            <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 my-auto">
+                <h3 class="text-lg font-bold mb-4" id="formTitle">添加视频</h3>
+                <form id="videoForm" class="grid grid-cols-2 gap-4">
+                    <input type="hidden" id="vid" name="id">
+                    <div class="col-span-2"><label class="block text-sm font-medium mb-1">视频标题 *</label><input type="text" name="title" id="ftitle" class="w-full px-3 py-2 border rounded-lg" required></div>
+                    <div><label class="block text-sm font-medium mb-1">演奏者</label><input type="text" name="performer" id="fperformer" class="w-full px-3 py-2 border rounded-lg"></div>
+                    <div><label class="block text-sm font-medium mb-1">视频时长</label><input type="text" name="duration" id="fduration" class="w-full px-3 py-2 border rounded-lg" placeholder="18:45"></div>
+                    <div><label class="block text-sm font-medium mb-1">观看次数</label><input type="number" name="viewCount" id="fviewCount" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                    <div><label class="block text-sm font-medium mb-1">点赞数</label><input type="number" name="likeCount" id="flikeCount" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                    <div><label class="block text-sm font-medium mb-1">评论数</label><input type="number" name="commentCount" id="fcommentCount" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                    <div><label class="block text-sm font-medium mb-1">排序</label><input type="number" name="sortOrder" id="fsortOrder" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                    <div class="col-span-2"><label class="block text-sm font-medium mb-1">视频文件（本地上传）</label><input type="file" name="videoFile" id="fvideoFile" accept="video/*" class="w-full px-3 py-2 border rounded-lg"></div>
+                    <div><label class="block text-sm font-medium mb-1">缩略图</label><input type="file" name="thumbFile" id="fthumbFile" accept="image/*" class="w-full px-3 py-2 border rounded-lg"></div>
+                    <div><label class="block text-sm font-medium mb-1">演奏者头像</label><input type="file" name="avatarFile" id="favatarFile" accept="image/*" class="w-full px-3 py-2 border rounded-lg"></div>
+                    <div class="col-span-2 flex items-center gap-4">
+                        <label class="flex items-center"><input type="checkbox" name="featured" id="ffeatured" value="true"> <span class="ml-1 text-sm">设为主推视频</span></label>
+                    </div>
+                    <div class="col-span-2 flex justify-end gap-3">
+                        <button type="button" onclick="hideForm()" class="px-4 py-2 border rounded-lg">取消</button>
+                        <button type="submit" class="px-3 py-2 bg-primary text-white rounded-lg"><i class="fa fa-save mr-2"></i>保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 视频列表 -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-4 py-3">视频</th><th class="px-4 py-3">演奏者</th><th class="px-4 py-3">时长</th><th class="px-4 py-3">观看/点赞/评论</th><th class="px-4 py-3">主推</th><th class="px-4 py-3">操作</th>
+                </tr></thead>
+                <tbody class="divide-y">
+                    <tr th:each="v : ${videos}" class="hover:bg-gray-50">
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <img th:src="${v.thumbnailUrl} ?: 'https://via.placeholder.com/80x45'" class="w-20 h-12 object-cover rounded">
+                                <span class="font-medium text-sm" th:text="${v.title}">标题</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <img th:src="${v.performerAvatar} ?: 'https://via.placeholder.com/24'" class="w-6 h-6 rounded-full object-cover">
+                                <span class="text-sm" th:text="${v.performer}">-</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-sm" th:text="${v.duration}">-</td>
+                        <td class="px-4 py-3 text-sm">
+                            👁<span th:text="${v.viewCount}">0</span> 👍<span th:text="${v.likeCount}">0</span> 💬<span th:text="${v.commentCount}">0</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span th:if="${v.featured}" class="text-primary">★</span><span th:unless="${v.featured}" class="text-gray-300">-</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a href="#" th:attr="onclick=|editVideo(${v.id})|" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a href="#" th:attr="onclick=|toggleFeat(${v.id})|" class="text-orange-500 mr-2"><i class="fa fa-star"></i></a>
+                            <a href="#" th:attr="onclick=|delVideo(${v.id})|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table></div>
+    </div>
+
+    <script>
+        function $(id){return document.getElementById(id);}
+        function showForm(){ $('formTitle').textContent='添加视频'; $('videoForm').reset(); $('vid').value=''; $('editModal').style.display='flex'; }
+        function hideForm(){ $('editModal').style.display='none'; }
+        function editVideo(id){
+            var row = document.querySelector('[onclick*="editVideo('+id+')"]').closest('tr');
+            $('vid').value = id;
+            $('ftitle').value = row.cells[0].querySelector('span').textContent;
+            $('fperformer').value = row.cells[1].querySelector('span').textContent;
+            $('fduration').value = row.cells[2].textContent.trim();
+            $('formTitle').textContent = '编辑视频';
+            $('editModal').style.display = 'flex';
+        }
+        $('videoForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            var fd = new FormData(this);
+            fetch('/admin/videos/save', { method: 'POST', body: fd }).then(r => r.json()).then(function(d) {
+                toast(d.message, d.success); if (d.success) { hideForm(); setTimeout(function(){location.reload()},500); }
+            });
+        });
+        function toggleFeat(id){ fetch('/admin/videos/toggle-featured/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);if(d.success)location.reload();}); }
+        function delVideo(id){ if(confirm('确定删除？'))fetch('/admin/videos/delete/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);if(d.success)location.reload();}); }
+    </script>
+</body>
+</html>

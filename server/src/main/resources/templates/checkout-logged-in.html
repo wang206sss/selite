@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>结算 - 萨克斯资讯</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <section class="pt-24 md:pt-20 min-h-[20vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 py-10 text-center">
+            <h1 class="text-3xl font-bold mb-2" th:text="#{checkout.breadcrumb}">确认订单</h1>
+            <p class="text-white/70" th:text="'欢迎, ' + ${username}">欢迎</p>
+        </div>
+    </section>
+
+    <section class="py-8">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- 会员标识 -->
+                    <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                            <i class="fa fa-user text-white"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-neutral-800" th:text="'会员: ' + ${username}">会员</p>
+                            <p class="text-xs text-neutral-500">已登录 · 享受会员服务</p>
+                        </div>
+                    </div>
+
+                    <!-- 收货信息 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-4 flex items-center gap-2">
+                            <i class="fa fa-map-marker text-primary"></i> 收货信息
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-neutral-700 mb-1">收货人 <span class="text-red-500">*</span></label>
+                                <input type="text" id="checkout-name" placeholder="请输入收货人姓名"
+                                       class="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-neutral-700 mb-1">手机号 <span class="text-red-500">*</span></label>
+                                <input type="tel" id="checkout-phone" placeholder="请输入手机号码"
+                                       class="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-neutral-700 mb-1">收货地址 <span class="text-red-500">*</span></label>
+                                <textarea id="checkout-address" rows="3" placeholder="省/市/区 详细地址"
+                                          class="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-neutral-700 mb-1">备注</label>
+                                <input type="text" id="checkout-note" placeholder="选填：如有特殊要求请注明"
+                                       class="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 支付方式 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-4">支付方式</h3>
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-3 p-3 border-2 border-primary rounded-lg bg-primary/5 cursor-pointer">
+                                <input type="radio" name="payment" value="cod" checked class="text-primary">
+                                <i class="fa fa-money text-primary text-lg"></i>
+                                <div><span class="font-medium text-neutral-800">货到付款</span><p class="text-xs text-neutral-500">确认订单后，我们为您发货，货到付款</p></div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 border-2 border-neutral-200 rounded-lg hover:border-primary/30 cursor-pointer">
+                                <input type="radio" name="payment" value="transfer" class="text-primary">
+                                <i class="fa fa-credit-card text-neutral-500 text-lg"></i>
+                                <div><span class="font-medium text-neutral-800">银行转账</span><p class="text-xs text-neutral-500">提交订单后获取转账信息</p></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 商品清单 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-4">商品清单</h3>
+                        <div class="space-y-4">
+                            <div th:each="item : ${cartItems}" class="flex items-center gap-4 pb-4 border-b border-neutral-100 last:border-0">
+                                <img th:src="${item.imageUrl}" onerror="this.src='https://picsum.photos/id/1091/80/80'"
+                                     class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg flex-shrink-0">
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-medium text-neutral-800 truncate" th:text="${item.name}">产品名</p>
+                                    <p th:if="${item.specValue != null and !item.specValue.isEmpty()}"
+                                       class="text-sm text-neutral-500">型号: <span th:text="${item.specValue}">规格</span></p>
+                                    <p class="text-sm text-neutral-500">×<span th:text="${item.quantity}">1</span></p>
+                                </div>
+                                <span class="font-semibold text-neutral-800"
+                                      th:text="'¥' + ${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 订单摘要 -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-sm p-6 sticky top-24">
+                        <h3 class="text-lg font-semibold text-neutral-800 mb-4">订单摘要</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between"><span class="text-neutral-500">商品数量</span><span th:text="${itemCount}">0</span></div>
+                            <div class="flex justify-between"><span class="text-neutral-500">商品金额</span><span th:text="${cartTotal}">¥0.00</span></div>
+                            <div class="flex justify-between"><span class="text-neutral-500" th:text="#{checkout.shipping_fee}">运费</span><span class="text-green-600" th:text="${shipping}">¥0.00</span></div>
+                            <div class="flex justify-between border-t border-neutral-200 pt-3">
+                                <span class="text-lg font-semibold">应付总额</span>
+                                <span class="text-xl font-bold text-neutral-800" th:text="${grandTotal}">¥0.00</span>
+                            </div>
+                        </div>
+                        <button id="submit-order-btn"
+                                class="mt-6 w-full py-3 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors">
+                            <i class="fa-solid fa-circle-check mr-2"></i> 提交订单
+                        </button>
+                        <a href="/cart" class="block mt-3 text-center text-sm text-primary hover:underline">返回购物车</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 提交成功弹窗 -->
+    <div id="success-modal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-lg mx-4 text-center i18n-container">
+            <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-check text-green-500 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-neutral-800 mb-2">订单提交成功！</h3>
+            <p class="text-neutral-500 mb-1">订单号: <span id="order-id-display" class="font-mono font-bold text-primary">--</span></p>
+            <p class="text-neutral-400 text-sm mb-6">我们会尽快联系您确认订单信息</p>
+            <a href="/" class="inline-block px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors" th:text="#{error.back_home}">返回首页</a>
+        </div>
+    </div>
+
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+
+    <script src="/js/cart.js"></script>
+    <script th:src="@{/js/mobile-menu.js}"></script>
+    <script>
+        document.getElementById('submit-order-btn').addEventListener('click', function() {
+            var name = document.getElementById('checkout-name').value.trim();
+            var phone = document.getElementById('checkout-phone').value.trim();
+            var address = document.getElementById('checkout-address').value.trim();
+            var note = document.getElementById('checkout-note').value.trim();
+            var payment = document.querySelector('input[name="payment"]:checked').value;
+
+            if (!name || !phone || !address) {
+                alert('请填写完整的收货信息');
+                return;
+            }
+
+            var btn = this;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 提交中...';
+
+            fetch('/checkout/submit', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: name, phone: phone, address: address, note: note, payment: payment})
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> 提交订单';
+                if (data.success) {
+                    document.getElementById('order-id-display').textContent = data.orderId;
+                    document.getElementById('success-modal').classList.remove('hidden');
+                } else {
+                    alert(data.message || '提交失败');
+                }
+            })
+            .catch(function() {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> 提交订单';
+                alert('网络错误，请重试');
+            });
+        });
+    </script>
+</body>
+</html>

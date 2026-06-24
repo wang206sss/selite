@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - Rollins Saxophone</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    <!-- 自定义工具类 -->
+    
+    
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 min-h-screen flex flex-col justify-center py-8">
+    <div class="w-full max-w-lg mx-auto px-4 i18n-container">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="flex items-center justify-center mb-4">
+                <i class="fa fa-music text-primary text-4xl mr-3"></i>
+                <span class="text-2xl font-bold text-neutral-800" th:text="register.title">Rollins Saxophone</span>
+            </div>
+            <p class="text-neutral-600 text-auto-wrap text-auto-wrap" th:text="#{register.description}">注册页面，创建您的账户，开始音乐之旅</p>
+        </div>
+
+        <!-- 注册表单 -->
+        <div class="bg-white rounded-xl shadow-lg p-8 transition-all duration-300">
+            <!-- 成功消息 -->
+            <div th:if="${successMessage}" class="mb-4 p-4 bg-green-50 border border-success rounded-lg flex items-start">
+                <i class="fa-solid fa-circle-check text-success text-xl mr-3 mt-0.5"></i>
+                <span th:text="${successMessage}" class="text-green-700"></span>
+            </div>
+            
+            <!-- 错误消息 -->
+            <div th:if="${errorMessage}" class="mb-4 p-4 bg-red-50 border border-error rounded-lg flex items-start">
+                <i class="fa-solid fa-circle-exclamation text-error text-xl mr-3 mt-0.5"></i>
+                <span th:text="${errorMessage}" class="text-red-700"></span>
+            </div>
+            
+            <!-- Thymeleaf验证错误 -->
+            <div th:if="${error}" class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/auth/register}" th:object="${user}" method="post" id="registerForm">
+                <div class="mb-6">
+                    <label for="username" class="block text-sm font-medium text-neutral-700 mb-2" th:text="#{register.username}">用户名</label>
+                    <div class="relative">
+                        <i class="fa fa-user absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                        <input type="text" id="username" name="username" th:value="${user?.username}" required
+                               class="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors" th:placeholder="#{register.username_desc}"
+                               placeholder="请输入用户名（3-20个字符）"
+                               minlength="3"
+                               maxlength="20">
+                    </div>
+                    <div id="usernameError" class="hidden mt-1 text-sm text-error"></div>
+                    <div th:if="${#fields.hasErrors('username')}" class="mt-1 text-sm text-red-600">
+                        <span th:errors="*{username}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label for="phoneNumber" class="block text-sm font-medium text-neutral-700 mb-2" th:text="#{register.phoneNumber}">手机号 (选填)</label>
+                    <div class="relative">
+                        <i class="fa fa-phone absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                        <input type="tel" id="phoneNumber" name="phoneNumber" th:value="${user?.phoneNumber}"
+                               class="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors" th:placeholder="#{register.phoneNumber_desc}"
+                               placeholder="请输入11位手机号码" maxlength="11">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label for="email" class="block text-sm font-medium text-neutral-700 mb-2" th:text="#{register.email}">邮箱地址</label>
+                    <div class="relative">
+                        <i class="fa fa-envelope absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                        <input type="email" id="email" name="email" th:value="${user?.email}" required
+                               class="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors" th:placeholder="#{register.email_desc}"
+                               placeholder="请输入邮箱地址">
+                    </div>
+                    <div id="emailError" class="hidden mt-1 text-sm text-error"></div>
+                    <div th:if="${#fields.hasErrors('email')}" class="mt-1 text-sm text-red-600">
+                        <span th:errors="*{email}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-neutral-700 mb-2" th:text="#{register.password}">密码</label>
+                    <div class="relative">
+                        <i class="fa fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                        <input type="password" id="password" name="password" required
+                               class="w-full pl-10 pr-12 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors" th:placeholder="#{register.password_desc}"
+                               placeholder="请输入密码（至少6个字符）"
+                               minlength="6">
+                        <button type="button" id="togglePassword" 
+                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-neutral-500 hover:text-neutral-700 transition-colors">
+                            <i class="fa fa-eye"></i>
+                        </button>
+                    </div>
+                    <div id="passwordError" class="hidden mt-1 text-sm text-error"></div>
+                    <div th:if="${#fields.hasErrors('password')}" class="mt-1 text-sm text-red-600">
+                        <span th:errors="*{password}"></span>
+                    </div>
+                    <div class="text-xs text-neutral-500 mt-1" th:text="#{register.password_long}">
+                        密码长度至少6位
+                    </div>
+                </div>
+                
+                <!-- 确认密码字段 -->
+                <div class="mb-6">
+                    <label for="confirmPassword" class="block text-sm font-medium text-neutral-700 mb-2" th:text="#{register.confirmPassword}">确认密码</label>
+                    <div class="relative">
+                        <i class="fa fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required
+                               class="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors" th:placeholder="#{register.confirmPassword_desc}"
+                               placeholder="请再次输入密码">
+                    </div>
+                    <div id="confirmPasswordError" class="hidden mt-1 text-sm text-error"></div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="flex items-start">
+                        <input type="checkbox" required class="w-4 h-4 mt-1 text-primary border-neutral-300 rounded focus:ring-primary/50">
+                        <span class="ml-2 text-sm text-neutral-600 text-auto-wrap">
+                            <span th:text="#{register.agree}">我同意</span>
+                            <a href="/terms" class="text-primary hover:text-primary/80 transition-colors" ><span th:text="#{register.terms}">服务条款</span></a>
+                            和
+                            <a href="/privacy" class="text-primary hover:text-primary/80 transition-colors" th:text="#{register.privacy}">隐私政策</a>
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" 
+                        class="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 btn-hover flex items-center justify-center">
+                    <i class="fa fa-user-plus mr-2"></i>
+                    <span th:text="#{register.register_btn}">创建账户</span>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-neutral-600 text-auto-wrap">
+                    <span th:text="#{register.has_account}">已有账户？</span>
+                    <a href="/auth/login" class="text-primary hover:text-primary/80 font-medium transition-colors" th:text="#{register.login_btn}">立即登录</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- 返回首页 -->
+        <div class="text-center mt-6">
+            <a href="/" class="text-sm text-neutral-500 hover:text-primary transition-colors inline-flex items-center">
+                <i class="fa fa-arrow-left mr-1"></i>
+                <span th:text="#{register.back_to_home}">返回首页</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 页脚 -->
+    <footer class="mt-10 py-4 text-center text-neutral-500 text-sm">
+        <p th:text="#{register.copyright}">© 2024 Rollins Saxophone. 保留所有权利.</p>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const togglePasswordBtn = document.getElementById('togglePassword');
+            
+            // 密码可见性切换
+            togglePasswordBtn.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                togglePasswordBtn.innerHTML = type === 'password' ? '<i class="fa fa-eye"></i>' : '<i class="fa fa-eye-slash"></i>';
+            });
+            
+            // 表单验证
+            registerForm.addEventListener('submit', function(event) {
+                let isValid = true;
+                
+                // 重置错误信息
+                document.querySelectorAll('[id$="Error"]').forEach(el => el.classList.add('hidden'));
+                
+                // 用户名验证
+                const username = usernameInput.value.trim();
+                if (!username || username.length < 3 || username.length > 20) {
+                    document.getElementById('usernameError').textContent = '用户名长度应在3-20个字符之间';
+                    document.getElementById('usernameError').classList.remove('hidden');
+                    isValid = false;
+                }
+                
+                // 邮箱验证
+                const email = emailInput.value.trim();
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!email || !emailPattern.test(email)) {
+                    document.getElementById('emailError').textContent = '请输入有效的邮箱地址';
+                    document.getElementById('emailError').classList.remove('hidden');
+                    isValid = false;
+                }
+                
+                // 密码验证
+                const password = passwordInput.value;
+                if (!password || password.length < 6) {
+                    document.getElementById('passwordError').textContent = '密码长度至少为6位';
+                    document.getElementById('passwordError').classList.remove('hidden');
+                    isValid = false;
+                }
+                
+                // 确认密码验证
+                if (password !== confirmPasswordInput.value) {
+                    document.getElementById('confirmPasswordError').textContent = '两次输入的密码不一致';
+                    document.getElementById('confirmPasswordError').classList.remove('hidden');
+                    isValid = false;
+                }
+                
+                // 如果验证失败，阻止表单提交并添加震动动画
+                if (!isValid) {
+                    event.preventDefault();
+                    registerForm.classList.add('animate-shake');
+                    setTimeout(() => {
+                        registerForm.classList.remove('animate-shake');
+                    }, 500);
+                }
+            });
+            
+            // 实时输入验证
+            [usernameInput, emailInput, passwordInput, confirmPasswordInput].forEach(input => {
+                input.addEventListener('input', function() {
+                    const errorElement = document.getElementById(this.id + 'Error');
+                    if (errorElement && !errorElement.classList.contains('hidden')) {
+                        errorElement.classList.add('hidden');
+                    }
+                });
+            });
+            
+            // 输入框焦点效果增强
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('ring-2', 'ring-primary/20');
+                    this.parentElement.classList.add('rounded-lg');
+                });
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('ring-2', 'ring-primary/20');
+                });
+            });
+            
+            // 添加表单字段动画效果
+            const formFields = document.querySelectorAll('input');
+            formFields.forEach(field => {
+                field.addEventListener('focus', function() {
+                    this.classList.add('translate-x-1');
+                    this.style.transition = 'transform 0.2s ease-out';
+                });
+                field.addEventListener('blur', function() {
+                    this.classList.remove('translate-x-1');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${news.title} + ' - ROLLINS·罗林斯'">新闻详情</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <th:block th:replace="~{fragments/header :: header}"></th:block>
+
+    <!-- 英雄区域 -->
+    <section class="pt-20 md:pt-24 min-h-[25vh] sm:min-h-[35vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 th:if="${news.category != null}" class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight mb-3" th:text="${news.category}">分类名</h1>
+                <p th:if="${categoryDescription != null and !categoryDescription.isEmpty()}" class="text-white/70 text-[clamp(1rem,2vw,1.25rem)] max-w-xl mx-auto" th:text="${categoryDescription}">分类描述</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 面包屑导航 -->
+    <div class="bg-white border-b shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 ">
+            <nav class="flex items-center text-sm text-gray-500 flex-wrap">
+                <a href="/" class="hover:text-primary transition-colors"><i class="fas fa-home mr-1"></i><span th:text="#{nav.home}">首页</span></a>
+                <i class="fas fa-angle-right mx-2 text-gray-300"></i>
+                <a href="/news" class="hover:text-primary transition-colors" th:text="#{news.breadcrumb_list}">新闻资讯</a>
+                <th:block th:if="${news.category != null}">
+                    <i class="fas fa-angle-right mx-2 text-gray-300"></i>
+                    <a th:href="@{/news(category=${news.category})}" th:text="${news.category}" class="hover:text-primary transition-colors"></a>
+                </th:block>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 文章标题区 -->
+    <div class="bg-white pt-6 pb-2">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-[clamp(1.35rem,4vw,2.5rem)] font-bold text-neutral-800 leading-tight mb-4 sm:mb-5" th:text="${news.title}">标题</h1>
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-gray-500 pb-2">
+                    <span th:if="${news.author != null}" class="inline-flex items-center"><i class="fas fa-user-circle mr-1.5 text-primary"></i><span th:text="${news.author}">作者</span></span>
+                    <span class="inline-flex items-center"><i class="fas fa-calendar mr-1.5 text-primary"></i><span th:text="${#temporals.format(news.publishDate, 'yyyy-MM-dd')}">日期</span></span>
+                    <span class="inline-flex items-center"><i class="fas fa-eye mr-1.5 text-primary"></i><span th:text="${news.viewCount}">0</span> 阅读</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 文章内容 -->
+    <section class="py-8 sm:py-12 lg:py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto">
+                <img th:if="${news.imageUrl != null}" th:src="${news.imageUrl}" th:alt="${news.title}"
+                     class="w-full rounded-xl sm:rounded-2xl shadow-lg mb-6 sm:mb-10 object-cover max-h-64 sm:max-h-96">
+
+                <div class="prose-content text-neutral-700" th:utext="${news.content}">新闻内容</div>
+
+                <div th:if="${news.tags != null and !news.tags.isEmpty()}" class="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-neutral-200">
+                    <span class="text-xs sm:text-sm text-gray-400 mr-2" th:text="#{news.tags_label}">标签：</span>
+                    <span th:each="tag : ${#strings.arraySplit(news.tags, ',')}"
+                          class="inline-block px-2 sm:px-6 py-1 bg-neutral-100 text-neutral-600 rounded-full text-xs sm:text-sm mr-1.5 sm:mr-2 mb-2 text-auto-wrap" th:text="${tag.trim()}">标签</span>
+                </div>
+
+                <div class="mt-8 sm:mt-10 flex justify-center gap-4">
+                    <a href="/news" class="inline-flex items-center px-5 sm: py-2.5 sm: text-clamp-btn">
+                        <i class="fas fa-arrow-left mr-2"></i><span th:text="#{news.return_list}">返回新闻列表</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 推荐新闻 -->
+    <section th:if="${relatedNews != null and !relatedNews.isEmpty()}" class="py-10 sm:py-12 bg-neutral-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8" th:text="#{product.detail_related}">相关推荐</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 max-w-5xl mx-auto">
+                <a th:each="item : ${relatedNews}" th:href="@{/news/{id}(id=${item.id})}"
+                   class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition group">
+                    <img th:src="${item.imageUrl != null ? item.imageUrl : 'https://picsum.photos/id/24/600/400'}" class="w-full h-32 sm:h-40 object-cover">
+                    <div class="p-3 sm:p-5">
+                        <h3 class="font-semibold text-sm sm:text-base group-hover:text-primary transition line-clamp-2" th:text="${item.title}">标题</h3>
+                        <p class="text-xs sm:text-sm text-neutral-500 mt-1 sm:mt-2" th:text="${#temporals.format(item.publishDate, 'yyyy-MM-dd')}">日期</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+    <script th:src="@{/js/mobile-menu.js}"></script>
+</body>
+</html>

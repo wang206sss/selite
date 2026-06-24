@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - 萨克斯资讯</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+</head>
+<body class="font-inter bg-neutral-100 min-h-screen flex items-center justify-center">
+    <div class="text-center">
+        <div class="text-9xl font-bold text-primary mb-4">404</div>
+        <h2 class="text-2xl font-semibold text-neutral-800 mb-4" th:text="#{error.page_not_found}">页面未找到</h2>
+        <p class="text-neutral-600 mb-8 text-auto-wrap text-auto-wrap" th:text="#{error.page_not_found_desc}">您访问的内容不存在或已被移除。</p>
+        <a href="/" class="inline-block px-3 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+            <i class="fa fa-home mr-2"></i>返回首页
+        </a>
+    </div>
+</body>
+</html>

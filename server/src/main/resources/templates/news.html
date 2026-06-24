@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业新闻 - ROLLINS·罗林斯</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    <style>
+        .fade-enter { animation: fadeIn 0.35s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .loading-spin { display: inline-block; width: 1.5rem; height: 1.5rem; border: 2px solid #D4AF37; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <!-- Hero -->
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
+            <div class="text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight mb-6" th:text="#{news.hero_title}">企业新闻</h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto" th:text="#{news.hero_desc}">产品发布及市场资讯</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-12 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- 新闻列表 -->
+                <div class="w-full lg:w-8/12" style="display:flex;flex-direction:column;min-height:85vh">
+                    <!-- 分类筛选 -->
+                    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-nowrap overflow-x-auto md:flex-wrap gap-2 pb-2" id="filter-btns" style="-webkit-overflow-scrolling: touch; scrollbar-width: none;">
+                            <button data-cat="" class="cat-btn flex-shrink-0 whitespace-nowrap px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium bg-primary text-white" th:text="#{common.all}">全部</button>
+                            <button th:each="cat : ${categories}" th:data-cat="${cat}" th:text="${cat}"
+                                    class="cat-btn flex-shrink-0 whitespace-nowrap px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200"></button>
+                        </div>
+                        <span class="text-sm text-neutral-500"><span th:text="#{news.total_prefix}">共</span><b class="text-primary" id="total-count" th:text="${totalElements}">0</b><span th:text="#{news.total_suffix}">条</span></span>
+                    </div>
+
+                    <!-- Loading -->
+                    <div id="loading" class="text-center py-20" style="display:none;"><span class="loading-spin"></span><p class="text-gray-400 mt-3" th:text="#{common.loading}">加载中...</p></div>
+
+                    <!-- News cards -->
+                    <div id="news-container" class="space-y-4 sm:space-y-6 fade-enter" style="min-height:600px">
+                        <th:block th:each="news,iterStat : ${newsList}">
+                            <article class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                                <!-- 大卡片布局：移动端首条显示 + PC端全部显示 -->
+                                <div th:class="${iterStat.index == 0} ? '' : 'hidden md:block'">
+                                    <div class="flex flex-col md:flex-row">
+                                        <div class="md:w-1/3">
+                                            <img th:src="${news.imageUrl != null ? news.imageUrl : 'https://picsum.photos/id/24/600/400'}" th:alt="${news.title}" class="w-full h-40 sm:h-48 md:h-full object-cover">
+                                        </div>
+                                        <div class="md:w-2/3 p-4 sm:p-6">
+                                            <div class="flex flex-wrap items-center gap-2 mb-2 sm:mb-3">
+                                                <span th:if="${news.category != null}" class="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full" th:text="${news.category}"></span>
+                                                <span class="text-xs sm:text-sm text-neutral-500" th:text="${#temporals.format(news.publishDate, 'yyyy-MM-dd')}"></span>
+                                                <span class="ml-auto text-xs sm:text-sm text-neutral-500"><i class="fas fa-eye mr-1"></i><span th:text="${news.viewCount}">0</span></span>
+                                            </div>
+                                            <h2 class="text-lg sm:text-xl font-semibold mb-2 sm:mb-3"><a th:href="@{/news/{id}(id=${news.id})}" th:text="${news.title}" class="hover:text-primary transition-colors"></a></h2>
+                                            <p class="text-neutral-600 mb-4 line-clamp-2 text-sm" th:text="${news.summary}"></p>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs sm:text-sm text-neutral-500" th:text="${news.author}"></span>
+                                                <a th:href="@{/news/{id}(id=${news.id})}" class="text-primary hover:text-primary/80 text-xs sm:text-sm font-medium">阅读全文 <i class="fas fa-angle-right ml-1"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 小卡片布局：仅移动端非首条显示 -->
+                                <div th:class="${iterStat.index == 0} ? 'hidden' : 'block md:hidden'">
+                                    <div class="flex gap-3 sm:gap-4 p-3 sm:p-4">
+                                        <img th:src="${news.imageUrl != null ? news.imageUrl : 'https://picsum.photos/id/24/200/200'}" th:alt="${news.title}" class="w-20 h-20 sm:w-28 sm:h-28 object-cover rounded-lg shrink-0">
+                                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                                            <div>
+                                                <div class="flex items-center gap-2 mb-1">
+                                                    <span th:if="${news.category != null}" class="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full" th:text="${news.category}"></span>
+                                                    <span class="text-xs text-neutral-500" th:text="${#temporals.format(news.publishDate, 'yyyy-MM-dd')}"></span>
+                                                </div>
+                                                <h2 class="text-sm sm:text-base font-semibold line-clamp-2 mb-1"><a th:href="@{/news/{id}(id=${news.id})}" th:text="${news.title}" class="hover:text-primary transition-colors"></a></h2>
+                                                <p class="text-neutral-500 text-xs sm:text-sm line-clamp-1" th:text="${news.summary}"></p>
+                                            </div>
+                                            <div class="flex items-center justify-between mt-2">
+                                                <span class="text-xs text-neutral-400" th:text="${news.author}"></span>
+                                                <span class="text-xs text-neutral-400"><i class="fas fa-eye mr-1"></i><span th:text="${news.viewCount}">0</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </th:block>
+                    </div>
+
+                    <!-- Empty -->
+                    <div id="empty-state" class="text-center py-20 text-gray-400" th:if="${#lists.isEmpty(newsList)}">
+                        <i class="fa-regular fa-newspaper text-6xl block mb-4"></i><p class="text-lg" th:text="#{news.no_news}">暂无新闻</p>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div id="pagination" th:if="${totalPages > 1}" style="margin-top:auto;padding-top:2rem;display:flex;justify-content:center;width:100%;">
+                        <nav class="flex flex-wrap items-center gap-x-2">
+                            <button id="prev-btn" class="page-btn px-2 sm: py-1.5 sm: text-clamp-btn" data-page="0"><i class="fas fa-angle-left"></i></button>
+                            <span id="page-numbers">
+                                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                                    <button th:text="${i + 1}" th:data-page="${i}"
+                                            th:classappend="${i == currentPage ? 'bg-primary text-white' : 'border border-neutral-300 text-neutral-700 hover:bg-neutral-100'}"
+                                            class="page-btn px-2 sm: py-1.5 sm: text-clamp-btn"></button>
+                                </th:block>
+                            </span>
+                            <button id="next-btn" class="page-btn px-2 sm: py-1.5 sm: text-clamp-btn" data-page="2"><i class="fas fa-angle-right"></i></button>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- 侧边栏 -->
+                <div class="w-full lg:w-4/12 space-y-8">
+                    <!-- 搜索 -->
+                    <div class="bg-white rounded-xl shadow-card p-4 sm:p-6">
+                        <h3 class="text-base sm:text-lg font-semibold mb-3 sm:mb-4" th:text="#{news.search_title}">搜索新闻</h3>
+                        <form id="search-form" class="relative">
+                            <input type="text" id="search-input"  th:placeholder="#{news.search_placeholder}"placeholder="输入关键词搜索..." th:value="${keyword}"
+                                   class="w-full py-2.5 sm:py-3 pl-10 sm:pl-12 pr-4 rounded-lg border text-sm border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                            <i class="fas fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+                        </form>
+                    </div>
+
+                    <!-- 新闻分类 (with counts) - 移动端隐藏，顶部筛选按钮已覆盖此功能 -->
+                    <div class="bg-white rounded-xl shadow-card p-4 sm:p-6 hidden lg:block">
+                        <h3 class="text-base sm:text-lg font-semibold mb-3 sm:mb-4" th:text="#{news.category_title}">新闻分类</h3>
+                        <ul class="space-y-2" id="sidebar-cats">
+                            <li>
+                                <a href="#" data-cat="" class="sidebar-cat flex justify-between items-center py-2 px-4 rounded-lg bg-primary/10 text-primary font-medium transition-colors">
+                                    <span th:text="#{news.all_news}">全部新闻</span><span th:text="${totalElements}">0</span>
+                                </a>
+                            </li>
+                            <li th:each="cat : ${categories}">
+                                <a href="#" th:data-cat="${cat}" class="sidebar-cat flex justify-between items-center py-2 px-4 rounded-lg hover:bg-neutral-100 text-neutral-700 transition-colors">
+                                    <span th:text="${cat}"></span>
+                                    <span class="cat-count text-sm" th:text="${categoryCounts.getOrDefault(cat, 0)}">0</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 热门 -->
+                    <div class="bg-white rounded-xl shadow-card p-4 sm:p-6">
+                        <h3 class="text-base sm:text-lg font-semibold mb-3 sm:mb-4" th:text="#{news.popular}">热门新闻</h3>
+                        <div class="space-y-4">
+                            <a th:each="news : ${popularNews}" th:href="@{/news/{id}(id=${news.id})}" class="flex gap-3 group">
+                                <img th:src="${news.imageUrl != null ? news.imageUrl : 'https://picsum.photos/id/24/100/100'}" class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg shrink-0">
+                                <div>
+                                    <h4 class="font-medium group-hover:text-primary transition line-clamp-2" th:text="${news.title}"></h4>
+                                    <p class="text-sm text-neutral-500 mt-1" th:text="${#temporals.format(news.publishDate, 'yyyy-MM-dd')}"></p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 订阅 -->
+                    <div class="bg-gradient-to-br from-primary/90 to-secondary rounded-xl shadow-card p-4 sm:p-6 text-white">
+                        <h3 class="text-base sm:text-lg font-semibold mb-3" th:text="#{news.subscribe_title}">订阅新闻</h3>
+                        <p class="text-white/80 mb-4" th:text="#{news.subscribe_desc}">订阅新闻简报，获取最新萨克斯资讯和活动预告。</p>
+                        <form onsubmit="alert('订阅成功！');return false" class="space-y-3">
+                            <input type="email" th:placeholder="#{news.subscribe_email}" placeholder="您的邮箱地址" class="w-full py-3 px-4 rounded-lg border border-white/30 bg-white/10 focus:outline-none text-white placeholder-white/60">
+                            <button type="submit" class="w-full py-3 px-4 bg-white text-secondary font-medium rounded-lg hover:bg-white/90 transition" th:text="#{btn.subscribe}">立即订阅</button>
+                        </form>
+                    </div>
+
+                    <!-- 标签 -->
+                    <div class="bg-white rounded-xl shadow-card p-4 sm:p-6">
+                        <h3 class="text-base sm:text-lg font-semibold mb-3 sm:mb-4" th:text="#{news.tags}">热门标签</h3>
+                        <div class="flex flex-wrap gap-2" id="tag-cloud">
+                            <a th:each="cat : ${categories}" href="#" th:data-cat="${cat}" th:text="${cat}"
+                               class="tag-link px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-neutral-100 text-neutral-700 text-xs sm:text-sm hover:bg-primary hover:text-white transition-colors"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 品牌优势 -->
+    <section class="py-10 sm:py-14 lg:py-16 bg-neutral-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12"><h2 class="text-2xl font-bold text-neutral-800 mb-4" th:text="#{brand.advantage_title}">我们的品牌优势</h2><p class="text-neutral-600 max-w-3xl mx-auto text-auto-wrap text-auto-wrap" th:text="#{brand.advantage_subtitle}">作为萨克斯行业的领军品牌，我们始终坚持品质第一、创新驱动的理念。</p></div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-8">
+                <div class="bg-white rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:shadow-lg transition"><div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-6"><i class="fas fa-certificate text-lg sm:text-2xl text-primary"></i></div><h3 class="text-base sm:text-xl font-semibold mb-2 sm:mb-3" th:text="#{brand.quality}">卓越品质</h3><p class="text-neutral-600 text-auto-wrap text-auto-wrap" th:text="#{advantages.quality_desc}">每一支萨克斯都经过严格质量控制。</p></div>
+                <div class="bg-white rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:shadow-lg transition"><div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-6"><i class="fa-regular fa-lightbulb text-lg sm:text-2xl text-primary"></i></div><h3 class="text-base sm:text-xl font-semibold mb-2 sm:mb-3" th:text="#{brand.innovation}">创新设计</h3><p class="text-neutral-600 text-auto-wrap text-auto-wrap" th:text="#{advantages.innovation_desc}">融合传统工艺与现代科技的创新设计。</p></div>
+                <div class="bg-white rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:shadow-lg transition"><div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-6"><i class="fas fa-users text-lg sm:text-2xl text-primary"></i></div><h3 class="text-base sm:text-xl font-semibold mb-2 sm:mb-3" th:text="#{brand.collaboration}">艺术家合作</h3><p class="text-neutral-600 text-auto-wrap text-auto-wrap" th:text="#{advantages.collaboration_desc}">与全球顶尖萨克斯演奏家紧密合作。</p></div>
+                <div class="bg-white rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:shadow-lg transition"><div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-6"><i class="fas fa-heart text-lg sm:text-2xl text-primary"></i></div><h3 class="text-base sm:text-xl font-semibold mb-2 sm:mb-3" th:text="#{brand.service}">完善服务</h3><p class="text-neutral-600 text-auto-wrap text-auto-wrap" th:text="#{advantages.service_desc}">专业售后服务和教学资源支持。</p></div>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+    <script th:src="@{/js/mobile-menu.js}"></script>
+    <script>
+        var currentCategory = '';
+        var currentPage = 0;
+        var currentKeyword = '';
+
+        function $(id) { return document.getElementById(id); }
+
+        function fetchNews(cat, page, kw) {
+            currentCategory = cat || '';
+            currentPage = page || 0;
+            currentKeyword = kw || '';
+            var url = '/api/news?page=' + currentPage + '&size=8';
+            if (currentCategory) url += '&category=' + encodeURIComponent(currentCategory);
+            if (currentKeyword) url += '&keyword=' + encodeURIComponent(currentKeyword);
+            var newUrl = '/news?page=' + currentPage;
+            if (currentCategory) newUrl += '&category=' + encodeURIComponent(currentCategory);
+            if (currentKeyword) newUrl += '&keyword=' + encodeURIComponent(currentKeyword);
+            history.pushState({cat:currentCategory,page:currentPage,kw:currentKeyword}, '', newUrl);
+
+            var container = $('news-container');
+            var loading = $('loading');
+            var empty = $('empty-state');
+            var pagination = $('pagination');
+            if (container) { container.style.opacity = '0.4'; container.style.minHeight = '600px'; }
+            if (loading) loading.style.display = 'block';
+            if (empty) empty.style.display = 'none';
+
+            fetch(url)
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (loading) loading.style.display = 'none';
+                    if (!container) return;
+                    var html = '';
+                    if (!data.content || data.content.length === 0) {
+                        html = '<div class="text-center py-20 text-gray-400"><i class="fa-regular fa-newspaper text-6xl block mb-4"></i><p class="text-lg">暂无新闻</p></div>';
+                        if (pagination) pagination.style.display = 'none';
+                        if ($('total-count')) $('total-count').textContent = '0';
+                    } else {
+                        if ($('total-count')) $('total-count').textContent = data.totalElements;
+                        for (var i = 0; i < data.content.length; i++) {
+                            var item = data.content[i];
+                            var img = item.imageUrl || 'https://picsum.photos/id/24/600/400';
+                            var thumb = item.imageUrl || 'https://picsum.photos/id/24/200/200';
+                            var cat = item.category || '';
+                            var date = item.publishDate ? item.publishDate.substring(0,10) : '';
+                            // 大卡片布局wrapper的visibility class: 首条始终显示, 其余仅md+显示
+                            var largeWrapCls = (i === 0) ? '' : 'hidden md:block';
+                            // 小卡片布局wrapper的visibility class: 首条始终隐藏, 其余仅移动端显示
+                            var compactWrapCls = (i === 0) ? 'hidden' : 'block md:hidden';
+
+                            html += '<article class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1">' +
+                                // 大卡片布局：移动端首条 + PC端全部
+                                '<div class="' + largeWrapCls + '">' +
+                                '<div class="flex flex-col md:flex-row">' +
+                                '<div class="md:w-1/3"><img src="' + img + '" alt="" class="w-full h-40 sm:h-48 md:h-full object-cover"></div>' +
+                                '<div class="md:w-2/3 p-4 sm:p-6">' +
+                                '<div class="flex flex-wrap items-center gap-2 mb-2 sm:mb-3">' +
+                                (cat ? '<span class="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full">' + cat + '</span>' : '') +
+                                '<span class="text-xs sm:text-sm text-neutral-500">' + date + '</span>' +
+                                '<span class="ml-auto text-xs sm:text-sm text-neutral-500"><i class="fas fa-eye mr-1"></i>' + (item.viewCount||0) + '</span>' +
+                                '</div>' +
+                                '<h2 class="text-lg sm:text-xl font-semibold mb-2 sm:mb-3"><a href="/news/' + item.id + '" class="hover:text-primary transition-colors">' + item.title + '</a></h2>' +
+                                '<p class="text-neutral-600 mb-4 line-clamp-2 text-sm">' + (item.summary||'') + '</p>' +
+                                '<div class="flex items-center justify-between"><span class="text-xs sm:text-sm text-neutral-500">' + (item.author||'') + '</span>' +
+                                '<a href="/news/' + item.id + '" class="text-primary text-sm font-medium">阅读全文 <i class="fas fa-angle-right ml-1"></i></a></div>' +
+                                '</div></div></div>' +
+                                // 小卡片布局：仅移动端非首条
+                                '<div class="' + compactWrapCls + '">' +
+                                '<div class="flex gap-3 sm:gap-4 p-3 sm:p-4">' +
+                                '<img src="' + thumb + '" alt="" class="w-20 h-20 sm:w-28 sm:h-28 object-cover rounded-lg shrink-0">' +
+                                '<div class="flex-1 min-w-0 flex flex-col justify-between">' +
+                                '<div>' +
+                                '<div class="flex items-center gap-2 mb-1">' +
+                                (cat ? '<span class="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full">' + cat + '</span>' : '') +
+                                '<span class="text-xs text-neutral-500">' + date + '</span>' +
+                                '</div>' +
+                                '<h2 class="text-sm sm:text-base font-semibold line-clamp-2 mb-1"><a href="/news/' + item.id + '" class="hover:text-primary transition-colors">' + item.title + '</a></h2>' +
+                                '<p class="text-neutral-500 text-xs sm:text-sm line-clamp-1">' + (item.summary||'') + '</p>' +
+                                '</div>' +
+                                '<div class="flex items-center justify-between mt-2">' +
+                                '<span class="text-xs text-neutral-400">' + (item.author||'') + '</span>' +
+                                '<span class="text-xs text-neutral-400"><i class="fas fa-eye mr-1"></i>' + (item.viewCount||0) + '</span>' +
+                                '</div></div></div></div>' +
+                                '</article>';
+                        }
+                        if (data.totalPages > 1) {
+                            renderPagination(data.totalPages, data.number);
+                        } else if (pagination) {
+                            pagination.style.display = 'none';
+                        }
+                    }
+                    container.innerHTML = html;
+                    container.style.opacity = '1';
+                    container.classList.remove('fade-enter');
+                    void container.offsetWidth;
+                    container.classList.add('fade-enter');
+                    highlightCatButtons(currentCategory);
+                    highlightSidebarCats(currentCategory);
+                })
+                .catch(function() {
+                    if (loading) loading.style.display = 'none';
+                    if (container) container.style.opacity = '1';
+                });
+        }
+
+        function renderPagination(totalPages, current) {
+            var pg = $('pagination');
+            if (!pg) return;
+            if (totalPages <= 1) { pg.style.display = 'none'; return; }
+            pg.style.display = 'flex';
+            pg.style.justifyContent = 'center';
+            pg.style.width = '100%';
+            var nums = $('page-numbers');
+            if (!nums) return;
+            var h = '';
+            for (var i = 0; i < totalPages; i++) {
+                var cls = (i === current) ? 'bg-primary text-white' : 'border border-neutral-300 text-neutral-700 hover:bg-neutral-100';
+                h += '<button class="page-btn px-2 sm: py-1.5 sm: text-clamp-btn" data-page="' + i + '">' + (i+1) + '</button>';
+            }
+            nums.innerHTML = h;
+            var prev = $('prev-btn'), next = $('next-btn');
+            if (prev) { prev.dataset.page = Math.max(0, current - 1); prev.disabled = current <= 0; }
+            if (next) { next.dataset.page = Math.min(totalPages - 1, current + 1); next.disabled = current >= totalPages - 1; }
+            if (nums) {
+                nums.querySelectorAll('.page-btn').forEach(function(b) {
+                    b.addEventListener('click', function() { fetchNews(currentCategory, parseInt(this.dataset.page), currentKeyword); });
+                });
+            }
+        }
+
+        function highlightCatButtons(cat) {
+            document.querySelectorAll('.cat-btn').forEach(function(b) {
+                b.className = (b.dataset.cat === cat)
+                    ? 'cat-btn flex-shrink-0 whitespace-nowrap px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium bg-primary text-white'
+                    : 'cat-btn flex-shrink-0 whitespace-nowrap px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200';
+            });
+        }
+        function highlightSidebarCats(cat) {
+            document.querySelectorAll('.sidebar-cat').forEach(function(a) {
+                a.className = (a.dataset.cat === cat)
+                    ? 'sidebar-cat flex justify-between items-center py-2 px-4 rounded-lg bg-primary/10 text-primary font-medium transition-colors'
+                    : 'sidebar-cat flex justify-between items-center py-2 px-4 rounded-lg hover:bg-neutral-100 text-neutral-700 transition-colors';
+            });
+        }
+
+        // Bind events on DOM ready
+        function bindAll() {
+            document.querySelectorAll('.cat-btn').forEach(function(b) {
+                b.addEventListener('click', function(e) { e.preventDefault(); fetchNews(this.dataset.cat, 0, currentKeyword); });
+            });
+            document.querySelectorAll('.sidebar-cat').forEach(function(a) {
+                a.addEventListener('click', function(e) { e.preventDefault(); fetchNews(this.dataset.cat, 0, currentKeyword); });
+            });
+            document.querySelectorAll('.tag-link').forEach(function(a) {
+                a.addEventListener('click', function(e) { e.preventDefault(); fetchNews(this.dataset.cat, 0, currentKeyword); });
+            });
+            var prev = $('prev-btn'), next = $('next-btn');
+            if (prev) prev.addEventListener('click', function() { fetchNews(currentCategory, parseInt(this.dataset.page), currentKeyword); });
+            if (next) next.addEventListener('click', function() { fetchNews(currentCategory, parseInt(this.dataset.page), currentKeyword); });
+            var pn = $('page-numbers');
+            if (pn) { pn.querySelectorAll('.page-btn').forEach(function(b) {
+                b.addEventListener('click', function() { fetchNews(currentCategory, parseInt(this.dataset.page), currentKeyword); });
+            });}
+            var si = $('search-input');
+            if (si) { si.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); fetchNews(currentCategory, 0, this.value); }
+            });}
+            window.addEventListener('popstate', function(e) {
+                if (e.state) { fetchNews(e.state.cat, e.state.page, e.state.kw); }
+            });
+        }
+        bindAll();
+    </script>
+</body>
+</html>

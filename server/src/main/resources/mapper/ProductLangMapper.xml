@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.instrument.mp.mapper.ProductLangMapper">
+
+    <!-- 批量查指定商品+语种的翻译 -->
+    <select id="selectByProductIdsAndLangs" resultType="com.instrument.mp.entity.ProductLang">
+        SELECT id, product_id AS productId, lang_code AS langCode,
+               name, subtitle, brief, detail,
+               create_time AS createTime, update_time AS updateTime
+        FROM product_i18n
+        WHERE product_id IN
+        <foreach collection="productIds" item="pid" open="(" separator="," close=")">
+            #{pid}
+        </foreach>
+        AND lang_code IN
+        <foreach collection="langs" item="lc" open="(" separator="," close=")">
+            #{lc}
+        </foreach>
+    </select>
+
+    <!-- 按商品ID删除所有翻译 -->
+    <delete id="deleteByProductId">
+        DELETE FROM product_i18n WHERE product_id = #{productId}
+    </delete>
+
+</mapper>

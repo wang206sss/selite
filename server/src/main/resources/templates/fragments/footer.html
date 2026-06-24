@@ -1,0 +1,185 @@
+<!-- 订阅 -->
+    <section class="py-16 bg-secondary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-2xl md:text-3xl font-bold mb-6" th:text="#{news.subscribe}">订阅我们的通讯</h2>
+                <p class="text-white/80 mb-8" th:text="#{news.subscribe_desc}">订阅我们的电子邮件，获取最新产品信息、促销活动和音乐教学资源。</p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
+                    <input type="email" th:placeholder="#{news.subscribe_email}" placeholder="输入您的邮箱地址" class="flex-1 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-neutral-800 transition-all">
+                    <button class="px-3 py-3 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-all transform hover:-translate-y-0.5 whitespace-nowrap shadow-lg hover:shadow-xl" th:text="#{btn.subscribe}">
+                        立即订阅
+                    </button>
+                </div>
+
+                <p class="text-white/60 text-sm mt-4" th:text="#{footer.privacy_text}">我们尊重您的隐私，绝不会向第三方分享您的信息。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer th:fragment="footer" class="bg-neutral-900 text-white pt-16 pb-8">
+        <!-- Cookie 协议弹窗 -->
+        <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 z-[9999] bg-white border-t border-gray-200 shadow-2xl" style="display:none;">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 ">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 max-w-6xl mx-auto">
+                    <div class="flex items-start gap-3 flex-1">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary text-lg mt-0.5">
+                            <i class="fa fa-shield"></i>
+                        </div>
+                        <div class="text-sm text-neutral-600 leading-relaxed text-auto-wrap">
+                            <p class="font-semibold text-neutral-800 mb-0.5">Cookie Consent / Cookie 协议</p>
+                            <p>We use cookies to enhance your browsing experience, analyze site traffic, and personalize content. By clicking "Accept All", you consent to our use of cookies. 我们使用 Cookie 来改善您的浏览体验、分析网站流量和个性化内容。<a href="/privacy" class="text-accent hover:underline font-medium">Privacy Policy 隐私政策</a></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0 self-end sm:self-center">
+                        <button id="cookie-reject" class="px-4 py-2 text-sm font-medium text-neutral-500 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">Reject 拒绝</button>
+                        <button id="cookie-accept" class="px-5 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-yellow-600 transition-colors shadow-sm whitespace-nowrap">Accept All 全部接受</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center mb-6">
+                        <i class="fa fa-music text-primary text-2xl mr-2 transition-transform duration-300 hover:rotate-12"></i>
+                        <span class="text-xl font-bold" th:text="#{footer.brand_name}">罗林斯乐器</span>
+                    </div>
+                    <p class="text-neutral-400 mb-6" th:text="#{footer.company_desc}">专业萨克斯乐器供应商，为音乐爱好者提供高品质的乐器和服务。</p>
+                    <div class="flex space-x-4">
+                        <th:block th:if="${socialLinks != null and not #lists.isEmpty(socialLinks)}">
+                            <a th:each="link : ${socialLinks}"
+                               th:href="${link.url}" target="_blank" rel="noopener"
+                               class="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-primary hover:text-white transition-all duration-300 transform hover:-translate-y-1"
+                               th:title="${link.platform}">
+                                <i th:class="${link.iconClass} + ' text-xl'"></i>
+                            </a>
+                        </th:block>
+                        <th:block th:if="${socialLinks == null or #lists.isEmpty(socialLinks)}">
+                            <a href="https://weixin.qq.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-green-500 hover:text-white transition-all duration-300 transform hover:-translate-y-1" title="微信">
+                                <i class="fa fa-weixin text-xl"></i>
+                            </a>
+                            <a href="https://weibo.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-red-500 hover:text-white transition-all duration-300 transform hover:-translate-y-1" title="微博">
+                                <i class="fa fa-weibo text-xl"></i>
+                            </a>
+                            <a href="https://youtube.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-red-600 hover:text-white transition-all duration-300 transform hover:-translate-y-1" title="YouTube">
+                                <i class="fa fa-youtube-play text-xl"></i>
+                            </a>
+                            <a href="https://instagram.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-pink-500 hover:text-white transition-all duration-300 transform hover:-translate-y-1" title="Instagram">
+                                <i class="fa fa-instagram text-xl"></i>
+                            </a>
+                        </th:block>
+                    </div>
+                </div>
+                
+                <div class="hidden md:block">
+                    <h3 class="text-lg font-semibold mb-6 text-white" th:text="#{footer.quick_links}">快速链接</h3>
+                    <ul class="space-y-3">
+                        <li><a href="/" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{nav.home}">首页</a></li>
+                        <li><a href="/about" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.about}">关于我们</a></li>
+                        <li><a href="/yishujia" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{nav.artists}">艺术家</a></li>
+                        <li><a href="/products" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{nav.products}">产品列表</a></li>
+                        <li><a href="/anti-counterfeit" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{nav.anti_counterfeit}">防伪验证</a></li>
+                        <li><a href="/news" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.news_consult}">新闻资讯</a></li>
+                        <li><a href="/contact" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.contact_us}">联系我们</a></li>
+                    </ul>
+                </div>
+
+                <div class="hidden md:block">
+                    <h3 class="text-lg font-semibold mb-6 text-white" th:text="#{footer.product_cats}">产品分类</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.sax_soprano}">高音萨克斯</a></li>
+                        <li><a href="#" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.sax_alto}">中音萨克斯</a></li>
+                        <li><a href="#" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.sax_tenor}">次中音萨克斯</a></li>
+                        <li><a href="#" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.sax_baritone}">上低音萨克斯</a></li>
+                        <li><a href="#" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.accessories}">配件与保养</a></li>
+                        <li><a href="#" class="text-neutral-400 hover:text-primary transition-colors duration-300" th:text="#{footer.courses}">教学课程</a></li>
+                    </ul>
+                </div>
+
+                <div class="hidden md:block">
+                    <h3 class="text-lg font-semibold mb-6 text-white" th:text="#{footer.contact_us}">联系我们</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker text-primary mt-1 mr-3"></i>
+                            <span class="text-neutral-400" th:text="#{footer.address}">北京市朝阳区建国路88号萨克斯大厦15层</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone text-primary mr-3"></i>
+                            <span class="text-neutral-400">+86-13253155362</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope text-primary mr-3"></i>
+                            <span class="text-neutral-400">lbxbq16@163.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-regular fa-clock text-primary mr-3"></i>
+                            <span class="text-neutral-400" th:text="#{footer.mon_fri_hours}">周一至周五 9:00-18:00</span>
+                        </li>
+                        <li class="pt-2">
+                            <a href="/contact" class="inline-flex items-center px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors duration-300">
+                                <i class="fa fa-comment mr-2"></i> <span th:text="#{footer.online_consult}">在线咨询</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-neutral-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-neutral-500 text-sm mb-4 md:mb-0" th:text="'© ' + ${#dates.format(#dates.createNow(), 'yyyy')} + ' ' + #{footer.copyright}">© 2025 萨克斯之家. 保留所有权利.</p>
+                    <div class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+                        <a href="/privacy" class="text-neutral-500 hover:text-primary text-sm transition-colors duration-300" th:text="#{footer.privacy}">隐私政策</a>
+                        <a href="/terms" class="text-neutral-500 hover:text-primary text-sm transition-colors duration-300" th:text="#{footer.terms_of_use}">使用条款</a>
+                        <a href="/shipping" class="text-neutral-500 hover:text-primary text-sm transition-colors duration-300" th:text="#{footer.shipping_info}">配送信息</a>
+                        <a href="/returns" class="text-neutral-500 hover:text-primary text-sm transition-colors duration-300" th:text="#{footer.returns}">退换政策</a>
+                        <a href="/sitemap" class="text-neutral-500 hover:text-primary text-sm transition-colors duration-300" th:text="#{footer.sitemap}">网站地图</a>
+                    </div>
+                </div>
+            </div>
+
+        <!-- 返回顶部按钮 -->
+        <button id="back-to-top" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 z-50 hover:bg-primary/90 transform hover:-translate-y-1">
+            <i class="fa fa-chevron-up"></i>
+        </button>
+
+        <script>
+            // 返回顶部功能
+            var backToTopBtn = document.getElementById('back-to-top');
+            if (backToTopBtn) {
+                window.addEventListener('scroll', function() {
+                    if (window.scrollY > 300) {
+                        backToTopBtn.classList.remove('opacity-0', 'invisible');
+                        backToTopBtn.classList.add('opacity-100', 'visible');
+                    } else {
+                        backToTopBtn.classList.add('opacity-0', 'invisible');
+                        backToTopBtn.classList.remove('opacity-100', 'visible');
+                    }
+                });
+                backToTopBtn.addEventListener('click', function() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+
+            // ====== Cookie 协议 ======
+            (function() {
+                var banner = document.getElementById('cookie-banner');
+                if (!banner) return;
+                var consent = localStorage.getItem('cookie-consent');
+                if (consent === 'accepted' || consent === 'rejected') return;
+                banner.style.display = 'block';
+                document.getElementById('cookie-accept').addEventListener('click', function() {
+                    localStorage.setItem('cookie-consent', 'accepted');
+                    banner.style.display = 'none';
+                });
+                document.getElementById('cookie-reject').addEventListener('click', function() {
+                    localStorage.setItem('cookie-consent', 'rejected');
+                    banner.style.display = 'none';
+                });
+            })();
+
+        </script>
+        </div>
+    </footer>

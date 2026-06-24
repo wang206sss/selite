@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - Rollins Saxophone</title>
+    <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
+</head>
+<body class="font-inter bg-neutral-100 text-neutral-700">
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <section class="pt-24 md:pt-20 min-h-[16vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 py-8 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold mb-1" th:text="#{user.orders}">我的订单</h1>
+            <p class="text-white/60 text-sm" th:text="'欢迎, ' + ${username}">欢迎</p>
+        </div>
+    </section>
+
+    <section class="py-8">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <div th:if="${orderViews == null or orderViews.empty}" class="bg-white rounded-xl shadow-sm p-16 text-center">
+                <div class="w-20 h-20 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-4">
+                    <i class="fa fa-box-open text-neutral-300 text-3xl"></i>
+                </div>
+                <p class="text-neutral-500 font-medium text-lg mb-2" th:text="#{user.no_orders}">暂无订单</p>
+                <p class="text-neutral-400 text-sm mb-6" th:text="#{user.browse_products}">快去选购心仪的萨克斯吧</p>
+                <a href="/products" class="inline-block px-3 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium" th:text="#{btn.browse_products}">浏览产品</a>
+            </div>
+
+            <div th:unless="${orderViews == null or orderViews.empty}" class="space-y-4">
+                <div th:each="ov : ${orderViews}" class="bg-white rounded-xl shadow-sm p-5">
+                    <!-- 头部：订单号 + 状态 + 时间 -->
+                    <div class="flex flex-wrap justify-between items-start gap-2 mb-3 pb-3 border-b border-neutral-100">
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono font-bold text-primary" th:text="${ov.orderNumber}">ORD...</span>
+                            <span class="text-xs px-2.5 py-1 rounded-full font-medium"
+                                  th:class="${ov.statusCode == 'PENDING'} ? 'bg-yellow-100 text-yellow-700' : (${ov.statusCode == 'SHIPPED'} ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700')"
+                                  th:text="${ov.statusText}">待处理</span>
+                        </div>
+                        <span class="text-sm text-neutral-500" th:text="${#temporals.format(ov.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                    </div>
+                    <!-- 商品列表 -->
+                    <div class="space-y-2 mb-3">
+                        <div th:each="item : ${ov.items}" class="flex items-center gap-3 text-sm">
+                            <img th:src="${item.imageUrl != null and !item.imageUrl.isEmpty() and !item.imageUrl.startsWith('data:') ? item.imageUrl : 'https://picsum.photos/id/1091/60/60'}"
+                                 onerror="this.src='https://picsum.photos/id/1091/60/60'"
+                                 class="w-10 h-10 object-cover rounded-lg flex-shrink-0 bg-neutral-100">
+                            <span class="flex-1 text-neutral-800 truncate" th:text="${item.name}">商品名</span>
+                            <span th:if="${item.specValue != null and !item.specValue.isEmpty()}" class="text-neutral-400 text-xs" th:text="${item.specValue}"></span>
+                            <span class="text-neutral-500">x<span th:text="${item.quantity}">1</span></span>
+                            <span class="text-neutral-700 font-medium whitespace-nowrap" th:text="'¥' + ${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 2, 'POINT')}"></span>
+                        </div>
+                    </div>
+                    <!-- 底部：收货信息 + 总价 -->
+                    <div class="flex flex-wrap justify-between items-end gap-2 pt-3 border-t border-neutral-100">
+                        <div>
+                            <p class="text-sm text-neutral-600 text-auto-wrap"><i class="fa fa-user-circle text-neutral-400 mr-1 text-xs"></i><span th:text="${ov.customerName}"></span></p>
+                            <p class="text-xs text-neutral-400 mt-0.5 max-w-xs truncate" th:text="${ov.shippingAddress}"></p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-neutral-400">共 <b th:text="${ov.itemCount}">0</b> 件</span>
+                            <span class="ml-3 text-lg font-bold text-neutral-800" th:text="'¥' + ${#numbers.formatDecimal(ov.totalAmount, 0, 'COMMA', 2, 'POINT')}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="fragments/footer :: footer"></th:block>
+</body>
+</html>

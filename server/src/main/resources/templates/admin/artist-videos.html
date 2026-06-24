@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>视频管理 - Rollins</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+</head>
+<body class="bg-neutral-100">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content p-8">
+        <h1 class="text-3xl font-bold mb-6">🎬 艺术家视频管理</h1>
+        <!-- 选择艺术家 -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <label class="block text-sm font-bold mb-2">选择艺术家</label>
+            <select id="artistSelect" class="w-full max-w-md px-4 py-2.5 border rounded-lg" onchange="loadVideos()">
+                <option value="">-- 请选择艺术家 --</option>
+                <option th:each="a : ${artists}" th:value="${a.id}" th:text="${a.name}">艺术家名</option>
+            </select>
+        </div>
+
+        <!-- 视频编辑器 -->
+        <div id="editor" class="bg-white rounded-xl shadow p-6" style="display:none">
+            <div class="flex justify-between mb-4">
+                <h3 class="font-bold text-lg">视频列表</h3>
+                <button onclick="addVideo()" class="bg-primary text-white px-4 py-2 rounded-lg text-sm">+ 添加视频</button>
+            </div>
+            <div id="videos-container" class="space-y-3 mb-6"></div>
+            <div class="flex justify-end gap-3">
+                <button onclick="saveVideos()" class="bg-green-500 text-white px-3 py-3 rounded-lg hover:bg-green-600"><i class="fa fa-save mr-2"></i>保存视频</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var currentArtistId = null;
+        var videoList = [];
+        var vidCounter = 0;
+
+        function $(id) { return document.getElementById(id); }
+        function loadVideos() {
+            currentArtistId = $('artistSelect').value;
+            if (!currentArtistId) { $('editor').style.display = 'none'; return; }
+            fetch('/admin/artist-videos/api/' + currentArtistId)
+                .then(r => r.json())
+                .then(data => {
+                    videoList = data.videos || [];
+                    $('editor').style.display = 'block';
+                    renderVideos();
+                });
+        }
+
+        function renderVideos() {
+            var c = $('videos-container'); c.innerHTML = '';
+            vidCounter = 0;
+            videoList.forEach(function(v) { addVideoItem(v); });
+            if (videoList.length === 0) addVideoItem({});
+        }
+
+        function addVideoItem(data) {
+            data = data || { title: '', url: '', thumbnail: '' };
+            var id = 'v' + (++vidCounter);
+            var div = document.createElement('div'); div.className = 'flex gap-3 items-start bg-gray-50 p-3 rounded-lg'; div.id = id;
+            div.innerHTML = '<img class="v-thumb w-24 h-16 object-cover rounded border" src="' + (data.thumbnail || 'https://via.placeholder.com/120x80') + '" onerror="this.src=\'https://via.placeholder.com/120x80\'">' +
+                '<div class="flex-1 grid grid-cols-1 gap-2">' +
+                '<input class="v-title w-full px-2 py-1.5 border rounded text-sm" placeholder="视频标题" value="' + (data.title || '') + '">' +
+                '<div class="flex gap-2"><input class="v-url flex-1 px-2 py-1.5 border rounded text-sm" placeholder="视频URL (YouTube链接或本地路径)" value="' + (data.url || '') + '">' +
+                '<label class="cursor-pointer px-3 py-1.5 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100 whitespace-nowrap">上传缩略图<input type="file" accept="image/*" class="hidden" onchange="uploadThumb(this,\'' + id + '\')"></label></div>' +
+                '<input class="v-thumbnail hidden" value="' + (data.thumbnail || '') + '">' +
+                '<button class="text-red-500 text-xs" onclick="document.getElementById(\'' + id + '\').remove()">删除</button></div>';
+            c.appendChild(div);
+        }
+
+        function uploadThumb(input, itemId) {
+            if (!input.files[0]) return;
+            var fd = new FormData(); fd.append('file', input.files[0]);
+            fetch('/admin/upload', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.success) {
+                        document.querySelector('#' + itemId + ' .v-thumb').src = d.url;
+                        document.querySelector('#' + itemId + ' .v-thumbnail').value = d.url;
+                    }
+                });
+        }
+
+        function addVideo() { addVideoItem({}); }
+
+        function saveVideos() {
+            var items = [];
+            document.querySelectorAll('#videos-container > div').forEach(function(d) {
+                items.push({
+                    title: d.querySelector('.v-title').value,
+                    url: d.querySelector('.v-url').value,
+                    thumbnail: d.querySelector('.v-thumbnail').value
+                });
+            });
+            var fd = new FormData();
+            fd.append('videos', JSON.stringify(items));
+            fetch('/admin/artist-videos/save/' + currentArtistId, { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(d => { toast(d.message, d.success); if (d.success) loadVideos(); });
+        }
+    </script>
+</body>
+</html>

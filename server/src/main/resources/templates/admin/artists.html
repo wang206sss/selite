@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>艺术家管理 - Rollins</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+    <style>
+        .tab-btn.active { color: #D4AF37; border-bottom: 3px solid #D4AF37; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+    </style>
+</head>
+<body class="bg-neutral-100">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content p-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">艺术家管理</h1>
+        <div class="bg-white rounded-t-2xl border-b">
+            <button class="tab-btn active px-3 py-4 font-medium" data-tab="tab1"><i class="fa fa-users mr-2"></i>艺术家列表</button>
+            <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab2"><i class="fa fa-video-camera mr-2"></i>精彩视频</button>
+            <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab3"><i class="fa fa-filter mr-2"></i>风格分类</button>
+        </div>
+
+        <!-- Tab 1 -->
+        <div id="tab1" class="tab-panel active bg-white rounded-b-2xl shadow-lg p-6">
+            <div class="flex flex-wrap gap-4 mb-6 items-center">
+                <input type="text" id="searchInput" placeholder="搜索艺术家..." class="flex-1 min-w-[200px] px-4 py-2.5 border rounded-lg" th:value="${keyword}">
+                <button onclick="searchArtists()" class="bg-blue-500 text-white px-3 py-2.5 rounded-lg"><i class="fa fa-search mr-2"></i>搜索</button>
+                <a href="/admin/artists/new" class="bg-primary text-white px-5 py-2.5 rounded-lg"><i class="fa fa-plus mr-2"></i>添加艺术家</a>
+            </div>
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-4 py-3">艺术家</th><th class="px-4 py-3">风格</th><th class="px-4 py-3">活跃年代</th><th class="px-4 py-3">状态</th><th class="px-4 py-3">操作</th>
+                </tr></thead>
+                <tbody class="divide-y">
+                    <tr th:each="a : ${artists}" class="hover:bg-gray-50">
+                        <td class="px-4 py-3"><div class="font-medium" th:text="${a.name}">名</div><div class="text-xs text-gray-400" th:text="${a.stageName}">艺名</div></td>
+                        <td class="px-4 py-3 text-sm" th:text="${a.genre}">-</td>
+                        <td class="px-4 py-3 text-sm" th:text="${a.activeYears}">-</td>
+                        <td class="px-4 py-3">
+                            <span th:if="${a.visible}" class="text-green-600 text-xs">显示</span><span th:unless="${a.visible}" class="text-gray-400 text-xs">隐藏</span>
+                            <span th:if="${a.featured}" class="text-primary text-xs ml-1">★</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a th:href="@{/admin/artists/{id}/edit(id=${a.id})}" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a href="#" th:attr="onclick=|toggleVisible(${a.id})|" class="text-yellow-600 mr-2"><i class="fa fa-eye"></i></a>
+                            <a href="#" th:attr="onclick=|toggleFeatured(${a.id})|" class="text-orange-500 mr-2"><i class="fa fa-star"></i></a>
+                            <a href="#" th:attr="onclick=|deleteArtist(${a.id})|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table></div>
+            <div th:if="${totalPages > 1}" class="flex justify-center mt-6 gap-1">
+                <a th:if="${currentPage > 0}" th:href="@{/admin/artists(page=${currentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
+                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                    <a th:href="@{/admin/artists(page=${i})}" th:text="${i + 1}" th:classappend="${i == currentPage ? 'bg-primary text-white' : ''}" class="px-3 py-1 border rounded"></a>
+                </th:block>
+                <a th:if="${currentPage < totalPages - 1}" th:href="@{/admin/artists(page=${currentPage + 1})}" class="px-3 py-1 border rounded">›</a>
+            </div>
+        </div>
+
+        <!-- Tab 2: Video Management (yishujia 精彩视频) -->
+        <div id="tab2" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+            <p class="text-sm text-gray-500 mb-4">管理 <a href="/yishujia" target="_blank" class="text-primary">yishujia页面</a> "精彩视频" 区域展示的视频</p>
+            <div class="flex justify-between mb-4">
+                <span class="text-sm text-gray-400" id="vidCount"></span>
+                <button onclick="showVideoForm()" class="bg-primary text-white px-4 py-2 rounded-lg text-sm"><i class="fa fa-plus mr-2"></i>添加视频</button>
+            </div>
+            <div class="overflow-x-auto">
+                <div class="i18n-table-wrapper"><table class="i18n-table w-full text-sm">
+                    <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                        <th class="px-3 py-2">视频</th><th class="px-3 py-2">演奏者</th><th class="px-3 py-2">时长</th><th class="px-3 py-2">观看/点赞/评论</th><th class="px-3 py-2">主推</th><th class="px-3 py-2">操作</th>
+                    </tr></thead>
+                    <tbody id="videoTableBody"><tr><td colspan="6" class="text-center py-8 text-gray-400">加载中...</td></tr></tbody>
+                </table></div>
+
+            <!-- Video Edit Modal -->
+            <div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:60;align-items:center;justify-content:center;overflow-y:auto;padding:40px 0;">
+                <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 my-auto">
+                    <h3 class="text-lg font-bold mb-4" id="vModalTitle">添加视频</h3>
+                    <form id="vForm" class="grid grid-cols-2 gap-3">
+                        <input type="hidden" id="vId">
+                        <div class="col-span-2"><label class="block text-xs font-medium mb-1">视频标题 *</label><input type="text" id="vTitle" class="w-full px-3 py-2 border rounded-lg" required></div>
+                        <div><label class="block text-xs font-medium mb-1">演奏者</label><input type="text" id="vPerformer" class="w-full px-3 py-2 border rounded-lg"></div>
+                        <input type="hidden" id="vDuration" value="">
+                        <div><label class="block text-xs font-medium mb-1">观看次数</label><input type="number" id="vViewCount" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                        <div><label class="block text-xs font-medium mb-1">点赞数</label><input type="number" id="vLikeCount" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                        <div><label class="block text-xs font-medium mb-1">评论数</label><input type="number" id="vCommentCount" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                        <div><label class="block text-xs font-medium mb-1">排序</label><input type="number" id="vSortOrder" class="w-full px-3 py-2 border rounded-lg" value="0"></div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-medium mb-1">视频文件 <span class="text-gray-400">(MP4/MOV, 建议≤100MB)</span></label>
+                            <div id="vCurrentVideo" class="mb-1 text-xs text-blue-600" style="display:none"></div>
+                            <input type="file" id="vFile" accept="video/*" class="w-full px-3 py-2 border rounded-lg" onchange="handleVideoFile(this)">
+                            <span id="vFileSize" class="text-xs text-gray-400"></span>
+                            <span id="vDurationDisplay" class="text-xs text-green-600 font-medium ml-2"></span>
+                            <div id="vUploadBar" style="display:none;margin-top:4px;height:4px;background:#e5e7eb;border-radius:2px;overflow:hidden"><div id="vUploadProgress" style="height:100%;width:0%;background:#D4AF37;transition:width 0.3s"></div></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">视频缩略图 <span class="text-gray-400">(横版16:9, 建议800×450)</span></label>
+                            <input type="file" id="vThumb" accept="image/*" class="w-full px-3 py-2 border rounded-lg" onchange="previewImage(this,'vThumbPreview')">
+                            <img id="vThumbPreview" class="mt-1 w-full h-20 object-cover rounded border" style="display:none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">演奏者头像 <span class="text-gray-400">(正方形, 建议200×200)</span></label>
+                            <input type="file" id="vAvatar" accept="image/*" class="w-full px-3 py-2 border rounded-lg" onchange="previewImage(this,'vAvatarPreview')">
+                            <img id="vAvatarPreview" class="mt-1 w-16 h-16 object-cover rounded-full border" style="display:none">
+                        </div>
+                        <div class="col-span-2 flex items-center gap-4"><label class="flex items-center"><input type="checkbox" id="vFeatured"> <span class="ml-1 text-xs">主推视频</span></label></div>
+                        <div class="col-span-2 flex justify-end gap-2">
+                            <button type="button" onclick="$('videoModal').style.display='none'" class="px-4 py-2 border rounded-lg text-sm">取消</button>
+                            <button type="submit" class="px-3 py-2 bg-primary text-white rounded-lg text-sm"><i class="fa fa-save mr-2"></i>保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Genre Management -->
+        <div id="tab3" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+            <p class="text-sm text-gray-500 mb-4">管理 <a href="/yishujia" target="_blank" class="text-primary">yishujia页面</a> 的艺术家风格分类及封面图片</p>
+            <div class="flex gap-3 mb-6 max-w-lg">
+                <input type="text" id="genreNameInput" placeholder="输入风格名称..." class="flex-1 px-4 py-2.5 border rounded-lg">
+                <button onclick="addGenre()" class="bg-primary text-white px-3 py-2.5 rounded-lg whitespace-nowrap"><i class="fa fa-plus mr-2"></i>添加</button>
+            </div>
+            <div class="space-y-3 max-w-2xl" id="genreList">
+                <span class="text-gray-400">加载中...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function $(id) { return document.getElementById(id); }
+        function reloadPage() { location.reload(); }
+
+        // Tabs
+        function activateTab(id) {
+            document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+            var btn = document.querySelector('[data-tab="'+id+'"]'); if (btn) btn.classList.add('active');
+            var panel = $(id); if (panel) panel.classList.add('active');
+            try { sessionStorage.setItem('artistTab', id); } catch(e) {}
+        }
+        (function() { var s; try { s = sessionStorage.getItem('artistTab'); } catch(e) {} activateTab(s || 'tab1'); })();
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.onclick = function() { activateTab(this.dataset.tab); }; });
+
+        // Tab1
+        function searchArtists() { location.href = '/admin/artists?keyword=' + encodeURIComponent($('searchInput').value); }
+        function toggleVisible(id) { if(confirm('切换可见性？')) fetch('/admin/artists/'+id+'/toggle-visible',{method:'POST'}).then(reloadPage); }
+        function toggleFeatured(id) { if(confirm('切换精选？')) fetch('/admin/artists/'+id+'/toggle-featured',{method:'POST'}).then(reloadPage); }
+        function deleteArtist(id) { if(confirm('确定删除？')) fetch('/admin/artists/'+id+'/delete',{method:'POST'}).then(reloadPage); }
+
+        // Tab2: Global Video CRUD
+        var allVideos = [];
+        // 图片URL代理：解决中文文件名导致的图片加载失败
+        function imgUrl(url, placeholder) {
+            if (!url) return placeholder || 'https://via.placeholder.com/80x45';
+            if (url.startsWith('/uploads/videos/')) {
+                var filename = url.replace('/uploads/videos/', '');
+                return '/api/video/image?file=' + encodeURIComponent(filename);
+            }
+            return url;
+        }
+        function loadVideos() {
+            fetch('/admin/videos/api/all').then(r => r.json()).then(function(data) {
+                allVideos = data || [];
+                $('vidCount').textContent = '共 ' + allVideos.length + ' 个视频';
+                var h = '';
+                allVideos.forEach(function(v) {
+                    h += '<tr class="hover:bg-gray-50"><td class="px-3 py-2"><div class="flex items-center gap-2"><img src="'+imgUrl(v.thumbnailUrl,'https://via.placeholder.com/80x45')+'" class="w-16 h-10 object-cover rounded" onerror="this.src=\'https://via.placeholder.com/80x45\'"><span class="font-medium">'+(v.title||'-')+'</span></div></td>'+
+                        '<td class="px-3 py-2"><div class="flex items-center gap-1"><img src="'+imgUrl(v.performerAvatar,'https://via.placeholder.com/20')+'" class="w-5 h-5 rounded-full object-cover" onerror="this.style.display=\'none\'"><span>'+(v.performer||'-')+'</span></div></td>'+
+                        '<td class="px-3 py-2">'+(v.duration||'-')+'</td>'+
+                        '<td class="px-3 py-2 text-xs">👁'+(v.viewCount||0)+' 👍'+(v.likeCount||0)+' 💬'+(v.commentCount||0)+'</td>'+
+                        '<td class="px-3 py-2">'+(v.featured?'<span class="text-primary">★</span>':'<span class="text-gray-300">-</span>')+'</td>'+
+                        '<td class="px-3 py-2"><a href="#" onclick="editVideo('+v.id+')" class="text-blue-600 mr-1"><i class="fa fa-edit"></i></a><a href="#" onclick="toggleVFeatured('+v.id+')" class="text-orange-500 mr-1"><i class="fa fa-star"></i></a><a href="#" onclick="deleteVideo('+v.id+')" class="text-red-600"><i class="fa fa-trash"></i></a></td></tr>';
+                });
+                $('videoTableBody').innerHTML = h || '<tr><td colspan="6" class="text-center py-8 text-gray-400">暂无视频</td></tr>';
+            });
+        }
+
+        function resetVideoForm() {
+            // 清除所有文件选择和预览图，防止上一个视频的残留数据带入当前视频
+            $('vFile').value = '';
+            $('vThumb').value = '';
+            $('vAvatar').value = '';
+            $('vFileSize').textContent = '';
+            $('vDurationDisplay').textContent = '';
+            $('vCurrentVideo').style.display = 'none';
+            $('vCurrentVideo').textContent = '';
+            $('vThumbPreview').style.display = 'none';
+            $('vThumbPreview').src = '';
+            $('vAvatarPreview').style.display = 'none';
+            $('vAvatarPreview').src = '';
+        }
+        function showVideoForm() {
+            $('vModalTitle').textContent = '添加视频'; $('vForm').reset(); $('vId').value = '';
+            resetVideoForm();
+            $('videoModal').style.display = 'flex';
+        }
+        function editVideo(id) {
+            var v = allVideos.find(function(x){return x.id==id;}); if(!v) return;
+            resetVideoForm();
+            $('vModalTitle').textContent = '编辑视频'; $('vId').value = v.id;
+            $('vTitle').value = v.title||''; $('vPerformer').value = v.performer||'';
+            $('vDuration').value = v.duration||''; $('vDurationDisplay').textContent = v.duration ? '⏱ ' + v.duration : ''; $('vViewCount').value = v.viewCount||0;
+            $('vLikeCount').value = v.likeCount||0; $('vCommentCount').value = v.commentCount||0;
+            $('vSortOrder').value = v.sortOrder||0; $('vFeatured').checked = v.featured||false;
+            // 显示已有的缩略图和头像预览（通过imgUrl代理解决中文文件名问题）
+            if (v.thumbnailUrl) {
+                $('vThumbPreview').src = imgUrl(v.thumbnailUrl);
+                $('vThumbPreview').style.display = 'block';
+            }
+            if (v.performerAvatar) {
+                $('vAvatarPreview').src = imgUrl(v.performerAvatar);
+                $('vAvatarPreview').style.display = 'block';
+            }
+            // 显示当前视频文件链接（编辑时文件不回传是浏览器安全限制）
+            if (v.videoUrl) {
+                $('vCurrentVideo').innerHTML = '当前视频: <a href="'+imgUrl(v.videoUrl)+'" target="_blank" class="underline">点击预览</a> (重新上传可替换)';
+                $('vCurrentVideo').style.display = 'block';
+            }
+            $('videoModal').style.display = 'flex';
+        }
+
+        // Form submit managed by the upload handler below
+
+        function toggleVFeatured(id) { fetch('/admin/videos/toggle-featured/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);loadVideos();}); }
+        function deleteVideo(id) { if(confirm('确定删除？'))fetch('/admin/videos/delete/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);loadVideos();}); }
+
+        // 视频文件选择：自动读取文件大小和时长
+        function handleVideoFile(inp) {
+            var file = inp.files[0];
+            if (!file) return;
+            // 文件大小
+            var size = file.size;
+            var sizeTxt = size < 1048576 ? (size/1024).toFixed(1)+' KB' : (size/1048576).toFixed(1)+' MB';
+            $('vFileSize').textContent = '已选择: ' + sizeTxt + ' | ';
+            $('vDurationDisplay').textContent = '正在读取时长...';
+            // 读取视频时长
+            var video = document.createElement('video');
+            video.preload = 'metadata';
+            video.onloadedmetadata = function() {
+                var totalSec = Math.round(video.duration);
+                if (isNaN(totalSec) || totalSec <= 0) {
+                    $('vDurationDisplay').textContent = '';
+                    return;
+                }
+                var h = Math.floor(totalSec / 3600);
+                var m = Math.floor((totalSec % 3600) / 60);
+                var s = totalSec % 60;
+                var durTxt;
+                if (h > 0) {
+                    durTxt = h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+                } else {
+                    durTxt = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+                }
+                $('vDuration').value = durTxt;
+                $('vDurationDisplay').textContent = '⏱ ' + durTxt;
+                URL.revokeObjectURL(video.src);
+            };
+            video.src = URL.createObjectURL(file);
+        }
+        function previewImage(inp, previewId) {
+            if (inp.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) { var img = $(previewId); img.src = e.target.result; img.style.display = 'block'; };
+                reader.readAsDataURL(inp.files[0]);
+            }
+        }
+
+        // Form submit with fetch + loading state
+        $('vForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var fd = new FormData();
+            var vid = $('vId').value; if (vid) fd.append('id', vid);
+            fd.append('title', $('vTitle').value || '');
+            fd.append('performer', $('vPerformer').value || '');
+            fd.append('duration', $('vDuration').value || '');
+            fd.append('viewCount', $('vViewCount').value || '0');
+            fd.append('likeCount', $('vLikeCount').value || '0');
+            fd.append('commentCount', $('vCommentCount').value || '0');
+            fd.append('sortOrder', $('vSortOrder').value || '0');
+            fd.append('featured', $('vFeatured').checked);
+            if ($('vFile').files[0]) fd.append('videoFile', $('vFile').files[0]);
+            if ($('vThumb').files[0]) fd.append('thumbFile', $('vThumb').files[0]);
+            if ($('vAvatar').files[0]) fd.append('avatarFile', $('vAvatar').files[0]);
+
+            // Show loading
+            $('vUploadBar').style.display = 'block';
+            $('vUploadProgress').style.width = '30%';
+            $('vUploadProgress').style.transition = 'width 10s ease';
+            setTimeout(function() { $('vUploadProgress').style.width = '80%'; }, 100);
+
+            fetch('/admin/videos/save', { method: 'POST', body: fd, credentials: 'same-origin', redirect: 'manual' })
+                .then(function(r) {
+                    if (r.type === 'opaqueredirect' || r.status === 302 || r.status === 301) {
+                        // 认证失效，提示用户刷新
+                        throw new Error('登录会话已过期，请刷新页面后重新登录再操作');
+                    }
+                    if (!r.ok) throw new Error('服务器错误 (HTTP ' + r.status + ')，请稍后重试');
+                    return r.json();
+                })
+                .then(function(d) {
+                    $('vUploadProgress').style.width = '100%';
+                    $('vUploadProgress').style.transition = 'width 0.3s';
+                    setTimeout(function() { $('vUploadBar').style.display = 'none'; $('vUploadProgress').style.width = '0%'; }, 800);
+                    toast(d.message, d.success);
+                    if (d.success) { $('videoModal').style.display = 'none'; loadVideos(); }
+                })
+                .catch(function(err) {
+                    toast('上传失败: ' + (err.message || '网络错误'), false);
+                    $('vUploadBar').style.display = 'none';
+                    $('vUploadProgress').style.width = '0%';
+                });
+        });
+        loadVideos();
+
+        // Tab3: Genre CRUD with cover images
+        var genreData = [];
+        function loadGenres() {
+            fetch('/admin/artists/api/genres/detail').then(r => r.json()).then(function(data) {
+                genreData = data || [];
+                var c = $('genreList');
+                if (genreData.length === 0) { c.innerHTML = '<div class="text-center py-8 text-gray-400">暂无风格</div>'; return; }
+                var h = '';
+                genreData.forEach(function(g, i) {
+                    h += '<div class="flex items-center gap-3 bg-gray-50 rounded-lg px-3 py-3">' +
+                        '<img src="' + (g.cover || 'https://via.placeholder.com/80x60') + '" class="w-20 h-14 object-cover rounded border" onerror="this.src=\'https://via.placeholder.com/80x60\'">' +
+                        '<span class="font-medium flex-1">' + g.name + '</span>' +
+                        '<label class="cursor-pointer text-xs text-blue-600 hover:underline mr-2">换封面<input type="file" accept="image/*" class="hidden" onchange="uploadGenreCover(' + i + ',this)"></label>' +
+                        '<a href="#" onclick="deleteGenre(\'' + g.name + '\')" class="text-red-600 p-1"><i class="fa fa-trash"></i></a>' +
+                        '</div>';
+                });
+                c.innerHTML = h;
+            });
+        }
+        function uploadGenreCover(idx, inp) {
+            if (!inp.files[0]) return;
+            var fd = new FormData(); fd.append('file', inp.files[0]);
+            fetch('/admin/upload', { method: 'POST', body: fd }).then(r => r.json()).then(function(d) {
+                if (d.success) {
+                    var g = genreData[idx];
+                    fetch('/admin/artists/api/genres/cover', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'name=' + encodeURIComponent(g.name) + '&cover=' + encodeURIComponent(d.url) })
+                        .then(r => r.json()).then(function(j) { toast(j.message, j.success); if (j.success) loadGenres(); });
+                }
+            });
+        }
+        function addGenre() {
+            var n = $('genreNameInput').value.trim(); if (!n) return;
+            fetch('/admin/artists/api/genres/add', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'name=' + encodeURIComponent(n) })
+                .then(r => r.json()).then(function(d) { toast(d.message, d.success); if (d.success) { $('genreNameInput').value = ''; loadGenres(); } });
+        }
+        function deleteGenre(n) {
+            if (!confirm('确定删除 "' + n + '"？')) return;
+            fetch('/admin/artists/api/genres/delete', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'name=' + encodeURIComponent(n) })
+                .then(r => r.json()).then(function(d) { toast(d.message, d.success); if (d.success) loadGenres(); });
+        }
+        loadGenres();
+    </script>
+</body>
+</html>

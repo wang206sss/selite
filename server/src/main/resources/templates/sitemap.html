@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
+    <title>网站地图 - ROLLINS·罗林斯</title>
+    <style>
+        .sitemap-card { transition: all 0.25s ease; }
+        .sitemap-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .sitemap-link { transition: all 0.2s ease; display: block; padding: 6px 10px; border-radius: 6px; margin: 2px 0; }
+        .sitemap-link:hover { background: rgba(212,175,55,0.08); color: #D4AF37; padding-left: 14px; }
+    </style>
+</head>
+<body class="font-inter bg-neutral-100">
+    <th:block th:replace="~{fragments/header :: header-content}"></th:block>
+
+    <section class="pt-28 pb-12 bg-gradient-to-br from-secondary to-secondary/90 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center ">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4" th:text="#{footer.sitemap}">网站地图</h1>
+            <p class="text-neutral-300 max-w-xl mx-auto" th:text="#{footer.site_hero}">浏览我们网站的全部页面，快速找到您需要的任何内容</p>
+        </div>
+    </section>
+
+    <section class="py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl ">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                <!-- 主页与产品 -->
+                <div class="sitemap-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent"><i class="fas fa-home text-lg"></i></div>
+                        <h3 class="text-lg font-bold text-secondary" th:text="#{site.home_product}">主页与产品</h3>
+                    </div>
+                    <a href="/" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.home}">首页 — 品牌形象展示</a>
+                    <a href="/products" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.products}">产品列表 — 全部萨克斯浏览</a>
+                    <a href="/saxophone-products" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.saxophone_products}">萨克斯产品 — 分类筛选</a>
+                    <a href="/saxophone_artists" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.saxophone_artists}">艺术家系列 — 联名款产品</a>
+                    <a href="/search" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.search}">产品搜索 — 快速查找</a>
+                </div>
+
+                <!-- 新闻与艺术家 -->
+                <div class="sitemap-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600"><i class="fa-regular fa-newspaper text-lg"></i></div>
+                        <h3 class="text-lg font-bold text-secondary" th:text="#{site.news_artists}">新闻与艺术家</h3>
+                    </div>
+                    <a href="/news" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.news}">新闻资讯 — 行业动态和公司新闻</a>
+                    <a href="/yishujia" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.artists}">艺术家 — 签约演奏家展示</a>
+                    <a href="/artists-collection" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.artists_collection}">艺术家合集 — 精选作品集</a>
+                </div>
+
+                <!-- 关于我们 -->
+                <div class="sitemap-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center text-green-600"><i class="fa-regular fa-building text-lg"></i></div>
+                        <h3 class="text-lg font-bold text-secondary" th:text="#{nav.about}">关于我们</h3>
+                    </div>
+                    <a href="/about" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.brand}">关于我们 — 品牌故事与理念</a>
+                    <a href="/company-profile" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.company_profile}">公司简介 — 企业信息介绍</a>
+                    <a href="/executive-detail" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.executive_detail}">核心团队 — 管理层介绍</a>
+                    <a href="/authentication" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.authentication}">防伪验证 — 正品查询</a>
+                </div>
+
+                <!-- 客户服务 -->
+                <div class="sitemap-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center text-orange-600"><i class="fas fa-headphones text-lg"></i></div>
+                        <h3 class="text-lg font-bold text-secondary" th:text="#{site.customer_service}">客户服务</h3>
+                    </div>
+                    <a href="/contact" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.contact}">联系我们 — 在线咨询与反馈</a>
+                    <a href="/cart" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.cart}">购物车 — 查看已选商品</a>
+                    <a href="/checkout" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.checkout}">结算页面 — 订单确认</a>
+                </div>
+
+                <!-- 政策与条款 -->
+                <div class="sitemap-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-red-600"><i class="fa-regular fa-file-text text-lg"></i></div>
+                        <h3 class="text-lg font-bold text-secondary" th:text="#{site.terms_of_use}">政策与条款</h3>
+                    </div>
+                    <a href="/privacy" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.privacy_policy}">隐私政策 — 个人信息保护声明</a>
+                    <a href="/terms" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.terms_of_use}">使用条款 — 网站使用协议</a>
+                    <a href="/shipping" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.shipping}">配送信息 — 物流与包装标准</a>
+                    <a href="/returns" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.returns}">退换政策 — 售后与保修说明</a>
+                </div>
+
+                <!-- 账户中心 -->
+                <div class="sitemap-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-yellow-100 flex items-center justify-center text-yellow-600"><i class="fa-regular fa-user text-lg"></i></div>
+                        <h3 class="text-lg font-bold text-secondary" th:text="#{site.account_center}">账户中心</h3>
+                    </div>
+                    <a href="/login" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.login}">登录 — 已有账户登录</a>
+                    <a href="/register" class="sitemap-link text-neutral-600 text-sm text-auto-wrap" th:text="#{site.register}">注册 — 创建新账户</a>
+                </div>
+
+            </div>
+
+            <!-- 底部说明 -->
+            <div class="mt-12 text-center text-sm text-neutral-400">
+                <p><span th:text="#{site.help}">如果您在寻找特定内容时遇到困难，请随时</span><a href="/contact" class="text-accent hover:underline"><span th:text="#{site.help1}">联系我们的客服团队</span></a><span th:text="#{site.help2}">获取帮助。</span></p>
+            </div>
+        </div>
+    </section>
+
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+</body>
+</html>

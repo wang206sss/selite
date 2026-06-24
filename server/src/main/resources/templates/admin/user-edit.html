@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${user.id != null ? '编辑用户' : '新增用户'} + ' - Rollins Saxophone'">用户编辑</title>
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/sidebar.css" rel="stylesheet">
+    
+</head>
+<body class="bg-neutral-100 font-inter">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content p-6">
+        <div class="max-w-2xl mx-auto">
+            <!-- 顶部 -->
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-neutral-800">
+                    <i class="fa mr-2 text-primary" th:classappend="${user.id != null ? 'fa-edit' : 'fa-plus' }"></i>
+                    <span th:text="${user.id != null ? '编辑用户' : '新增用户'}">编辑用户</span>
+                </h1>
+                <a href="/admin/users" class="px-4 py-2 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50 transition-colors">
+                    <i class="fa fa-arrow-left mr-1"></i>返回列表
+                </a>
+            </div>
+
+            <!-- 表单 -->
+            <div class="bg-white rounded-xl shadow-sm p-8">
+                <form th:action="@{/admin/api/users}" method="post" id="userForm">
+                    <!-- 编辑模式隐藏ID -->
+                    <input type="hidden" id="userId" th:value="${user.id}">
+
+                    <!-- 基本信息 -->
+                    <h3 class="text-base font-semibold text-neutral-800 mb-4 pb-2 border-b">基本信息</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">用户名 <span class="text-red-500">*</span></label>
+                            <input type="text" id="username" th:value="${user.username}" required minlength="3" maxlength="20"
+                                   class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">邮箱 <span class="text-red-500">*</span></label>
+                            <input type="email" id="email" th:value="${user.email}" required
+                                   class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">
+                                <span th:if="${user.id != null}">新密码 (留空不修改)</span>
+                                <span th:unless="${user.id != null}">密码 <span class="text-red-500">*</span></span>
+                            </label>
+                            <input type="password" id="password" th:required="${user.id == null}" minlength="6"
+                                   class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                   th:placeholder="${user.id != null ? '留空则保持原密码' : '至少6位'}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">真实姓名</label>
+                            <input type="text" id="realName" th:value="${user.realName}"
+                                   class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">手机号</label>
+                            <input type="tel" id="phoneNumber" th:value="${user.phoneNumber}" maxlength="11"
+                                   class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        </div>
+                    </div>
+
+                    <!-- 角色与VIP -->
+                    <h3 class="text-base font-semibold text-neutral-800 mb-4 pb-2 border-b">角色与权限</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">角色</label>
+                            <select id="role" class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="ROLE_USER" th:selected="${user.role == 'ROLE_USER'}">普通用户</option>
+                                <option value="ROLE_ADMIN" th:selected="${user.role == 'ROLE_ADMIN'}">管理员</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">VIP状态</label>
+                            <select id="isVip" onchange="document.getElementById('vipLevelGroup').style.display=this.value==='true'?'':'none'" class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="false" th:selected="${!user.isVip}">非VIP</option>
+                                <option value="true" th:selected="${user.isVip}">VIP</option>
+                            </select>
+                        </div>
+                        <div id="vipLevelGroup" th:style="${user.isVip ? '' : 'display:none'}">
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">VIP等级</label>
+                            <select id="vipLevel" class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="1" th:selected="${user.vipLevel == 1}">VIP 1</option>
+                                <option value="2" th:selected="${user.vipLevel == 2}">VIP 2</option>
+                                <option value="3" th:selected="${user.vipLevel == 3}">VIP 3</option>
+                                <option value="4" th:selected="${user.vipLevel == 4}">VIP 4</option>
+                                <option value="5" th:selected="${user.vipLevel == 5}">VIP 5</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 账户状态 -->
+                    <h3 class="text-base font-semibold text-neutral-800 mb-4 pb-2 border-b">账户状态</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">状态</label>
+                            <select id="isActive" class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="true" th:selected="${user.isActive}">活跃 (可登录)</option>
+                                <option value="false" th:selected="${!user.isActive}">停用 (禁止登录)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-1.5">积分</label>
+                            <input type="number" id="points" th:value="${user.points != null ? user.points : 0}" min="0"
+                                   class="w-full px-4 py-2.5 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        </div>
+                    </div>
+
+                    <!-- 按钮 -->
+                    <div class="flex gap-3 pt-4 border-t">
+                        <button type="submit" class="px-3 py-2.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                            <i class="fa fa-save mr-1.5"></i>保存
+                        </button>
+                        <a href="/admin/users" class="px-3 py-2.5 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50 transition-colors">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var id = document.getElementById('userId').value;
+            var isNew = !id;
+            var username = document.getElementById('username').value.trim();
+            var email = document.getElementById('email').value.trim();
+            var password = document.getElementById('password').value;
+            var realName = document.getElementById('realName').value.trim();
+            var phone = document.getElementById('phoneNumber').value.trim();
+            var role = document.getElementById('role').value;
+            var isVip = document.getElementById('isVip').value === 'true';
+            var vipLevel = parseInt(document.getElementById('vipLevel').value) || 0;
+            var isActive = document.getElementById('isActive').value === 'true';
+            var points = parseInt(document.getElementById('points').value) || 0;
+
+            if (!username || !email) { alert('请填写用户名和邮箱'); return; }
+            if (isNew && !password) { alert('请输入密码'); return; }
+            if (password && password.length < 6) { alert('密码至少6位'); return; }
+
+            var body = {
+                username: username, email: email, role: role,
+                realName: realName, phoneNumber: phone,
+                isVip: isVip, vipLevel: vipLevel,
+                isActive: isActive, points: points
+            };
+            if (password) body.password = password;
+            if (!isNew) body.id = parseInt(id);
+
+            var url = isNew ? '/admin/api/users' : '/admin/api/users/' + id;
+            var method = isNew ? 'POST' : 'PUT';
+
+            fetch(url, {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body)
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.success) {
+                    alert('保存成功！');
+                    window.location.href = '/admin/users';
+                } else {
+                    alert('保存失败: ' + (d.message || '未知错误'));
+                }
+            })
+            .catch(function() { alert('网络错误'); });
+        });
+    </script>
+</body>
+</html>
