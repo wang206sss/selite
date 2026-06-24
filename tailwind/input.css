@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========== 全局样式 ========== */
+@layer base {
+  html, body { overflow-x: hidden; }
+  img, svg, video, iframe, table { max-width: 100%; }
+
+  /* 多语言自适应基础规则 */
+  *, *::before, *::after { word-wrap: break-word; }
+  a, button, label, span, p, h1, h2, h3, h4, h5, h6, th, td, li, div {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ========== 多语言兼容工具类 ========== */
+/* 短按钮/标签：单行不换行 + 超长省略 */
+.text-nowrap { white-space: nowrap; }
+/* 单行超长省略号 + tooltip 场景（表头、菜单标签） */
+.text-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 长文本自动换行 */
+.text-auto-wrap { word-wrap: break-word; overflow-wrap: anywhere; white-space: normal; }
+/* 弹性自动换行容器 */
+.flex-auto-row { display: flex; flex-wrap: wrap; }
+
+/* 自适应字号：短按钮/导航在长语种下自动缩小 */
+.text-clamp-btn { font-size: clamp(0.7rem, 2.5vw, 0.875rem); }
+.text-clamp-nav { font-size: clamp(0.75rem, 2vw, 0.9375rem); }
+
+/* 弹性容器通用：min-width 安全 + padding 隔离 */
+.i18n-container {
+  min-width: 0;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+/* 多语言弹窗/下拉菜单安全宽度 */
+.i18n-dropdown {
+  min-width: 180px;
+  width: max-content;
+  max-width: 90vw;
+}
+
+/* 表格多语言兼容：外层横向滚动 + 单元格最小宽度 */
+.i18n-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.i18n-table th, .i18n-table td {
+  min-width: 60px;
+  max-width: 200px;
+}
+
+/* 操作按钮组：弹性不换行 + 间距自适应 */
+.i18n-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.i18n-action-group > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ========== 导航下划线动画 ========== */
+.nav-underline {
+  @apply relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary after:transition-all after:duration-300 hover:after:w-full;
+}
+.nav-underline.active { @apply after:w-full text-primary; }
+
+/* ========== 功能按钮 ========== */
+.header-action-btn {
+  @apply p-2 rounded-full hover:bg-primary/10 transition-all duration-300 relative overflow-hidden transform hover:scale-110 hover:text-primary;
+}
+.header-action-btn::after {
+  content: '';
+  @apply absolute inset-0 bg-primary/20 rounded-full scale-0 transition-transform duration-300 origin-center;
+}
+.header-action-btn:hover::after { @apply scale-100; }
+.header-action-btn i { @apply relative z-10 transition-transform duration-300; }
+.header-action-btn:hover i { @apply transform rotate-6; }
+.header-action-btn:active i { @apply transform rotate-0 scale-90; }
+.btn-active { @apply transform scale-95; }
+
+/* ========== 下拉菜单 ========== */
+.dropdown {
+  @apply opacity-0 invisible pointer-events-none translate-y-2 absolute z-[9999];
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+}
+.dropdown.dropdown-enter {
+  @apply opacity-100 visible pointer-events-auto translate-y-0;
+}
+
+/* ========== 文字阴影 ========== */
+.text-shadow { text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.text-shadow-lg { text-shadow: 0 4px 8px rgba(0,0,0,0.25); }
+
+/* ========== 图片缩放容器 ========== */
+.zoom-container { overflow: hidden; position: relative; }
+.zoom-image { transition: transform 0.5s ease; }
+.zoom-container:hover .zoom-image { transform: scale(1.05); }
+
+/* ========== 图片加载占位 ========== */
+.img-loading {
+  background: #f0f0f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M20 5C11.7 5 5 11.7 5 20s6.7 15 15 15 15-6.7 15-15S28.3 5 20 5zm0 26c-6.1 0-11-4.9-11-11S13.9 9 20 9s11 4.9 11 11-4.9 11-11 11z' fill='%23ddd'/%3E%3Cpath d='M20 12v6l6 3.4' fill='none' stroke='%23aaa' stroke-width='2'/%3E%3C/svg%3E") center no-repeat;
+}
+
+/* ========== 数量选择器 ========== */
+.quantity-btn { user-select: none; }
+
+/* ========== Tab 切换 ========== */
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.5s ease-in; }
+
+/* ========== 规格选项 ========== */
+.model-option { transition: all 0.3s ease; }
+.model-option:hover { transform: translateY(-2px); }
+.model-option.selected {
+  border-color: #F5BC82 !important;
+  background-color: rgba(245, 188, 130, 0.18) !important;
+}
+
+/* ========== 缩略图滚动条 ========== */
+.thumbnails-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #D4AF37 #E5E6EB; }
+.thumbnails-scroll::-webkit-scrollbar { height: 6px; }
+.thumbnails-scroll::-webkit-scrollbar-track { background: #E5E6EB; border-radius: 10px; }
+.thumbnails-scroll::-webkit-scrollbar-thumb { background-color: #D4AF37; border-radius: 10px; }
+
+/* ========== 主图切换 ========== */
+.main-image-item { display: none; }
+.main-image-item.active { display: block; animation: fadeIn 0.5s ease-in; }
+
+/* ========== 评价星星 ========== */
+.review-stars { display: flex; gap: 0.25rem; font-size: 1.5rem; cursor: pointer; }
+.review-stars .fa { transition: transform 0.15s; }
+.review-stars .fa:hover { transform: scale(1.2); }
+.star-pick { transition: color 0.15s; }
+.star-pick.text-primary { color: #D4AF37 !important; }
+.star-pick.text-neutral-300 { color: #D1D5DB !important; }
+
+/* ========== 详情 Tab 布局（左侧滚动 + 右侧固定） ========== */
+.detail-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  height: calc(100vh - 120px);
+  max-height: 900px;
+}
+.detail-left-scroll { overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+.detail-left-scroll::-webkit-scrollbar { display: none; }
+.detail-right-fixed { position: sticky; top: 80px; align-self: start; }
+@media (max-width: 767px) {
+  .detail-wrapper { grid-template-columns: 1fr; height: auto; max-height: none; min-height: 50vh; }
+  .detail-left-scroll { max-height: 65vh; overflow-y: auto; }
+  .detail-right-fixed { position: relative; top: auto; }
+}
+
+/* ========== 首页/产品卡悬停 ========== */
+.group:hover .group-hover\:scale-105 { transform: scale(1.05); }
+.shadow-elegant { @apply shadow-lg hover:shadow-xl transition-shadow duration-300; }
+.hover-lift { @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg; }
+
+/* ========== 动画 ========== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.5s ease-in; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-spin {
+  display: inline-block; width: 1.5rem; height: 1.5rem;
+  border: 2px solid #D4AF37; border-top-color: transparent;
+  border-radius: 50%; animation: spin 0.6s linear infinite;
+}
+
+/* ========== 波纹效果 ========== */
+.ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(212, 175, 55, 0.3);
+  transform: scale(0); animation: ripple 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+/* ========== Toast / 消息提示 ========== */
+.alert { padding: 0.75rem 1.25rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+.alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* ========== 分页 ========== */
+.pagination-item { list-style: none; display: inline-block; }
+.pagination-item-link {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; text-decoration: none;
+  border: 1px solid #d1d5db; background: white; color: #4b5563;
+  font-size: 0.875rem; cursor: pointer; transition: all 0.2s;
+}
+.pagination-item-link:hover:not(:disabled) { background: #f9fafb; color: #165DFF; border-color: #165DFF; }
+.pagination-item-active .pagination-item-link { background: #165DFF; border-color: #165DFF; color: white; }
+.pagination-disabled .pagination-item-link { opacity: 0.5; cursor: not-allowed; }
+.pagination-item:not(:first-child) .pagination-item-link { border-left: none; }
+.pagination-item:first-child .pagination-item-link { border-radius: 0.375rem 0 0 0.375rem; }
+.pagination-item:last-child .pagination-item-link { border-radius: 0 0.375rem 0.375rem 0; }
+
+/* ========== 移动端菜单 ========== */
+#mobileMenu {
+  display: none; visibility: hidden; opacity: 0;
+  transition: visibility 0s linear 0.3s, opacity 0.3s;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100;
+}
+#mobileMenu.active { display: block; visibility: visible; opacity: 1; transition-delay: 0s; }
+#menuPanel {
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  position: fixed; top: 4rem; right: 0;
+  height: calc(100vh - 4rem); width: 80%; max-width: 300px;
+  background: white; z-index: 102; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#menuPanel.active { transform: translateX(0); }
+#menuBackdrop {
+  display: none; background: rgba(0,0,0,0.5);
+  position: absolute; top: 4rem; left: 0; right: 0; bottom: 0; z-index: 101;
+}
+@media (min-width: 768px) {
+  #mobileMenu, #menuBackdrop { display: none !important; }
+}
+
+/* ========== 结算页输入框 ========== */
+.input-field { transition: border-color 0.2s, box-shadow 0.2s; }
+.input-field:focus { border-color: #D4AF37; box-shadow: 0 0 0 3px rgba(212,175,55,0.1); }
+.input-error { border-color: #EF4444 !important; box-shadow: 0 0 0 3px rgba(239,68,68,0.1) !important; }
+
+/* ========== 移动端下拉居中 ========== */
+@media (max-width: 768px) {
+  #search-container, #cart-dropdown, #user-dropdown {
+    left: -180px !important; min-width: 250px; width: calc(100vw - 10px);
+  }
+}
+
+/* ========== 首页新闻分类按钮 ========== */
+.cat-btn { transition: all 0.2s ease; }
+.cat-btn:hover { transform: translateY(-1px); }
+
+/* ========== FAQ 折叠 ========== */
+.faq-toggle i { transition: transform 0.3s ease; }
+
+/* ========== 返回顶部按钮 ========== */
+#back-to-top { transition: opacity 0.3s, visibility 0.3s; }
+
+/* ========== 文本截断（兼容） ========== */
+.line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

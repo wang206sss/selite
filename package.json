@@ -1,0 +1,17 @@
+{
+  "name": "instrument-website",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i tailwind/input.css -o server/src/main/resources/static/css/tailwind.css --minify -c tailwind/tailwind.config.js",
+    "watch:css": "tailwindcss -i tailwind/input.css -o server/src/main/resources/static/css/tailwind.css --watch -c tailwind/tailwind.config.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

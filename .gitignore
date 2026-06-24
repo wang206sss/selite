@@ -1,5 +1,5 @@
 # Maven build output
-target/
+server/target/
 !.mvn/wrapper/maven-wrapper.jar
 
 # IDE
@@ -18,4 +18,6 @@ Thumbs.db
 # Node modules (if any)
 node_modules/
 
-server/
+# Uploaded files (keep out of git)
+server/uploads/
+server/uploaded_files/
