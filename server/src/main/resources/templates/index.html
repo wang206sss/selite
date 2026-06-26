@@ -3,7 +3,11 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
-    <title th:text="#{site.name} + ' - ' + #{home.title}">ROLLINS·罗林斯 - 首页</title>
+    <title th:text="${seoTitle}">ROLLINS·罗林斯 - 首页</title>
+    <meta name="description" th:attr="content=${seoDescription}">
+    <meta name="keywords" th:attr="content=${seoKeywords}">
+    <meta property="og:title" th:attr="content=${seoTitle}">
+    <meta property="og:description" th:attr="content=${seoDescription}">
     <style>
         #news-left-content { transition: opacity 0.25s ease; }
         #news-left-content.switching { opacity: 0.4; }
@@ -91,7 +95,7 @@
                 <div id="carousel-container" class="overflow-hidden">
                     <div id="carousel-track" class="flex transition-transform duration-500">
                         <th:block th:if="${featuredProducts != null and !featuredProducts.isEmpty()}">
-                            <div th:each="fp : ${featuredProducts}" class="carousel-item min-w-full md:min-w-[50%] lg:min-w-[33.333%] p-4">
+                            <div th:each="fp : ${featuredProducts}" class="carousel-item flex-shrink-0 w-full md:w-1/2 lg:w-1/3 xl:w-1/3 p-3">
                                 <a th:href="@{/products/{id}(id=${fp.id})}" class="bg-white rounded-xl overflow-hidden shadow-elegant hover-lift h-full block group min-w-0">
                                     <div class="relative">
                                         <img th:src="${fp.firstImage != null && !fp.firstImage.isEmpty()} ? ${fp.firstImage} : 'https://picsum.photos/600/400'"
@@ -107,8 +111,8 @@
                                         <p class="text-neutral-500 text-xs sm:text-sm mb-2 sm:mb-4 line-clamp-2" th:text="${fp.briefDescription} ?: '高品质萨克斯乐器'">描述</p>
                                         <div class="flex justify-between items-center gap-1 sm:gap-2">
                                             <div class="flex items-baseline gap-1 sm:gap-2 flex-wrap">
-                                                <span class="text-primary font-bold text-base sm:text-xl whitespace-nowrap" th:text="'¥' + ${#numbers.formatDecimal(fp.price, 0, 'COMMA', 0, 'POINT')}">¥0</span>
-                                                <span th:if="${fp.originalPrice > 0 and fp.originalPrice > fp.price}" class="text-neutral-400 line-through text-xs sm:text-sm whitespace-nowrap" th:text="'¥' + ${#numbers.formatDecimal(fp.originalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                                <span class="text-primary font-bold text-base sm:text-xl whitespace-nowrap" th:text="#{currency.symbol} + ${#numbers.formatDecimal(fp.price, 0, 'COMMA', 0, 'POINT')}">¥0</span>
+                                                <span th:if="${fp.originalPrice > 0 and fp.originalPrice > fp.price}" class="text-neutral-400 line-through text-xs sm:text-sm whitespace-nowrap" th:text="#{currency.symbol} + ${#numbers.formatDecimal(fp.originalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
                                             </div>
                                             <button class="bg-primary/10 text-primary text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full hover:bg-primary hover:text-white transition-colors flex items-center justify-center whitespace-nowrap flex-shrink-0"
                                                     onclick="event.preventDefault(); event.stopPropagation(); addCarouselToCart([[${fp.id}]])">
@@ -140,43 +144,40 @@
         </div>
     </section>
     <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const track = document.getElementById('carousel-track');
-        const items = document.querySelectorAll('.carousel-item');
-        const prevBtn = document.getElementById('carousel-prev');
-        const nextBtn = document.getElementById('carousel-next');
-        const indicatorContainer = document.getElementById('carousel-indicators');
-        let current = 0;
-        function getVisibleCount() {
-          if(window.innerWidth >= 1280) return 4;
-          if(window.innerWidth >= 1024) return 3;
-          if(window.innerWidth >= 768) return 2;
-          return 1;
+      (function() {
+        var track = document.getElementById('carousel-track');
+        var prevBtn = document.getElementById('carousel-prev');
+        var nextBtn = document.getElementById('carousel-next');
+        var dots = document.getElementById('carousel-indicators');
+        if (!track || !prevBtn || !nextBtn) return;
+        var current = 0, visible = 3;
+        function getContainerW() {
+          var c = document.getElementById('carousel-container');
+          return c ? c.offsetWidth : window.innerWidth;
         }
-        function getPageCount() { return Math.ceil(items.length / getVisibleCount()); }
-        function renderIndicators() {
-          if (!indicatorContainer) return;
-          indicatorContainer.innerHTML = '';
-          const pageCount = getPageCount();
-          for(let i=0; i<pageCount; i++) {
-            const btn = document.createElement('button');
-            btn.className = 'w-2 h-2 rounded-full transition-all duration-300 ' + (i === current ? 'bg-primary w-5' : 'bg-neutral-300');
-            btn.setAttribute('aria-label', '第'+(i+1)+'页');
-            btn.addEventListener('click', () => updateCarousel(i));
-            indicatorContainer.appendChild(btn);
+        function refresh() {
+          var w = window.innerWidth;
+          if (w >= 1024) visible = 3; else if (w >= 768) visible = 2; else visible = 1;
+          var items = track.querySelectorAll('.carousel-item');
+          var total = items.length;
+          var pages = Math.max(1, Math.ceil(total / visible));
+          current = Math.min(current, pages - 1);
+          track.style.transform = 'translateX(' + (-current * getContainerW()) + 'px)';
+          if (dots) {
+            dots.innerHTML = '';
+            for (var i = 0; i < pages; i++) {
+              var d = document.createElement('button');
+              d.className = 'w-2 h-2 rounded-full ' + (i === current ? 'bg-primary w-5' : 'bg-neutral-300');
+              (function(idx){ d.onclick = function(){ current = idx; refresh(); }; })(i);
+              dots.appendChild(d);
+            }
           }
         }
-        function updateCarousel(idx) {
-          const pageCount = getPageCount();
-          current = Math.max(0, Math.min(idx, pageCount - 1));
-          track.style.transform = 'translateX(' + (-(100 * current)) + '%)';
-          renderIndicators();
-        }
-        if (prevBtn) prevBtn.addEventListener('click', () => updateCarousel(current - 1));
-        if (nextBtn) nextBtn.addEventListener('click', () => updateCarousel(current + 1));
-        window.addEventListener('resize', () => { renderIndicators(); updateCarousel(current); });
-        renderIndicators(); updateCarousel(0);
-      });
+        prevBtn.onclick = function(){ if(current > 0) { current--; refresh(); } };
+        nextBtn.onclick = function(){ var items = track.querySelectorAll('.carousel-item'); var pages = Math.ceil(items.length / visible); if(current < pages - 1) { current++; refresh(); } };
+        window.addEventListener('resize', refresh);
+        refresh();
+      })();
     </script>
 
     <!-- 关于我们 -->
@@ -212,7 +213,7 @@
             </div>
             <!-- 品牌故事 -->
             <div class="mt-12 md:mt-20 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-                <div><img src="https://picsum.photos/id/26/800/600" alt="罗林斯乐器" class="rounded-xl shadow-lg w-full" /></div>
+                <div><img src="/uploads/home/054A7260.jpg" alt="罗林斯乐器" class="rounded-xl shadow-lg w-full" /></div>
                 <div>
                     <h3 class="text-2xl font-bold text-secondary mb-6" th:text="#{about.brand_story}">品牌故事</h3>
                     <p class="text-neutral-600 mb-6 text-auto-wrap text-auto-wrap" th:text="#{about.founder_story}">
@@ -267,10 +268,10 @@
                             <p class="text-neutral-500 text-xs sm:text-sm mb-2 sm:mb-4 line-clamp-2" th:text="${fp.briefDescription} ?: '高品质萨克斯乐器'">描述</p>
                             <div class="flex justify-between items-center gap-1 sm:gap-2">
                                 <div class="flex items-baseline gap-1 sm:gap-2 flex-wrap">
-                                    <span class="text-primary font-bold text-base sm:text-xl whitespace-nowrap" th:text="'¥' + ${#numbers.formatDecimal(fp.price, 0, 'COMMA', 0, 'POINT')}">¥0</span>
+                                    <span class="text-primary font-bold text-base sm:text-xl whitespace-nowrap" th:text="#{currency.symbol} + ${#numbers.formatDecimal(fp.price, 0, 'COMMA', 0, 'POINT')}">¥0</span>
                                     <span th:if="${fp.originalPrice > 0 and fp.originalPrice > fp.price}"
                                           class="text-neutral-400 line-through text-xs sm:text-sm whitespace-nowrap"
-                                          th:text="'¥' + ${#numbers.formatDecimal(fp.originalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                          th:text="#{currency.symbol} + ${#numbers.formatDecimal(fp.originalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
                                 </div>
                                 <button class="bg-primary/10 text-primary text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full hover:bg-primary hover:text-white transition-colors flex items-center justify-center whitespace-nowrap flex-shrink-0"
                                         onclick="event.preventDefault(); event.stopPropagation(); addGridToCart([[${fp.id}]])">
@@ -297,40 +298,74 @@
                 <div class="w-20 h-1 bg-primary mx-auto mb-6"></div>
                 <p class="max-w-2xl mx-auto text-neutral-600 text-auto-wrap" th:text="#{home.testimonials_desc}">听听我们的客户怎么说，他们的真实体验和反馈是我们不断进步的动力。</p>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <th:block th:if="${reviewList != null and !reviewList.isEmpty()}">
-                    <a th:each="rv : ${reviewList}"
-                       th:href="${rv['productId'] != null} ? @{/products/{id}(id=${rv['productId']})} : '#'"
-                       class="bg-neutral-50 p-8 rounded-xl shadow-elegant hover-lift block group cursor-pointer">
-                        <div class="flex mb-6">
-                            <i th:each="i : ${#numbers.sequence(1,5)}"
-                               th:class="'fa ' + (${i <= rv.rating} ? 'fa-star' : (${i - rv.rating > 0 and i - rv.rating < 1} ? 'fa-star-half-o' : 'fa-star-o')) + ' text-yellow-400'"></i>
-                        </div>
-                        <p class="text-neutral-700 mb-6 italic line-clamp-4" th:text="'&quot;' + ${rv.content} + '&quot;'">评价内容</p>
-                        <div class="flex items-center">
-                            <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-lg mr-4"
-                                 th:text="${#strings.substring(rv.author, 0, 1)}">U</div>
-                            <div>
-                                <h4 class="font-semibold group-hover:text-primary transition-colors" th:text="${rv.author}">用户名</h4>
-                                <p class="text-neutral-500 text-sm" th:text="${rv.productName != null ? '评价了: ' + rv.productName : ''}">产品名</p>
-                            </div>
-                        </div>
-                    </a>
-                </th:block>
-                <th:block th:unless="${reviewList != null and !reviewList.isEmpty()}">
-                    <div class="bg-neutral-50 p-8 rounded-xl shadow-elegant">
-                        <div class="flex mb-6"><i class="fa fa-star text-yellow-400"></i><i class="fa fa-star text-yellow-400"></i><i class="fa fa-star text-yellow-400"></i><i class="fa fa-star text-yellow-400"></i><i class="fa fa-star text-yellow-400"></i></div>
-                        <p class="text-neutral-700 mb-6 italic">"品质卓越，音色出众，非常满意！"</p>
-                        <div class="flex items-center"><div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-lg mr-4">顾</div><div><h4 class="font-semibold">顾客</h4><p class="text-neutral-500 text-sm">满意用户</p></div></div>
-                    </div>
-                </th:block>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="review-grid">
+                <div class="col-span-full text-center py-8 text-neutral-400">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>加载评价中...
+                </div>
             </div>
+            <div class="text-center mt-8">
+                <button id="shuffle-reviews" class="px-6 py-3 bg-white border border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-colors font-medium">
+                    <i class="fas fa-sync-alt mr-2"></i>换一批
+                </button>
+            </div>
+            <script>
+            (function() {
+                var grid = document.getElementById('review-grid');
+                var btn = document.getElementById('shuffle-reviews');
+                if (!grid) return;
+                var allReviews = [];
+                function stars(n) {
+                    var s = ''; for (var i=1; i<=5; i++) s += '<i class="fa ' + (i<=n ? 'fa-star' : 'fa-star-o') + ' text-yellow-400"></i>';
+                    return s;
+                }
+                function show(arr) {
+                    var h = '';
+                    arr.forEach(function(r) {
+                        var link = r.productId ? '/products/' + r.productId : '#';
+                        h += '<a href="'+link+'" class="bg-neutral-50 p-8 rounded-xl shadow-elegant hover-lift block group cursor-pointer">'
+                            + '<div class="flex mb-6">' + stars(r.rating || 5) + '</div>'
+                            + '<p class="text-neutral-700 mb-6 italic line-clamp-4">"' + (r.content||'') + '"</p>'
+                            + '<div class="flex items-center"><div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-lg mr-4">' + (r.author||'?').charAt(0) + '</div>'
+                            + '<div><h4 class="font-semibold group-hover:text-primary transition-colors">' + (r.author||'') + '</h4>'
+                            + '<p class="text-neutral-500 text-sm">' + (r.productName ? '评价了: '+r.productName : '') + '</p></div></div></a>';
+                    });
+                    grid.innerHTML = h;
+                }
+                function shuffle() {
+                    // 优先每个商品抽1条，不足6条再从剩余评论补齐
+                    var byProduct = {};
+                    allReviews.forEach(function(r) {
+                        var pid = r.productId || 0;
+                        if (!byProduct[pid]) byProduct[pid] = [];
+                        byProduct[pid].push(r);
+                    });
+                    var picked = [];
+                    var keys = Object.keys(byProduct).sort(function(){ return Math.random()-0.5; });
+                    // 第一轮：每个商品各取1条
+                    keys.forEach(function(k) {
+                        var list = byProduct[k];
+                        picked.push(list.splice(Math.floor(Math.random()*list.length), 1)[0]);
+                    });
+                    // 不足6条，从剩余中随机补
+                    var rest = [];
+                    keys.forEach(function(k) { rest = rest.concat(byProduct[k]); });
+                    rest.sort(function(){ return Math.random()-0.5; });
+                    while (picked.length < 6 && rest.length > 0) picked.push(rest.shift());
+                    show(picked);
+                }
+                fetch('/api/reviews/shuffle').then(function(r){ return r.json(); }).then(function(data){
+                    allReviews = data || [];
+                    if (allReviews.length) shuffle(); else grid.innerHTML = '<div class="col-span-full text-center py-8 text-neutral-400">暂无评价</div>';
+                }).catch(function(){ grid.innerHTML = '<div class="col-span-full text-center py-8 text-neutral-400">加载失败</div>'; });
+                if (btn) btn.onclick = shuffle;
+            })();
+            </script>
             <!-- 客户反馈统计 -->
             <div class="mt-10 md:mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
                 <div class="text-center p-6 bg-neutral-50 rounded-xl"><div class="text-4xl font-bold text-primary mb-2">98%</div><p class="text-neutral-700" th:text="#{home.stat_satisfaction}">客户满意度</p></div>
                 <div class="text-center p-6 bg-neutral-50 rounded-xl"><div class="text-4xl font-bold text-primary mb-2">5,000+</div><p class="text-neutral-700" th:text="#{home.stat_sales}">乐器销售</p></div>
                 <div class="text-center p-6 bg-neutral-50 rounded-xl"><div class="text-4xl font-bold text-primary mb-2">15+</div><p class="text-neutral-700" th:text="#{home.stat_brands}">合作品牌</p></div>
-                <div class="text-center p-6 bg-neutral-50 rounded-xl"><div class="text-4xl font-bold text-primary mb-2">20年</div><p class="text-neutral-700" th:text="#{about.stats_years}">行业经验</p></div>
+                <div class="text-center p-6 bg-neutral-50 rounded-xl"><div class="text-4xl font-bold text-primary mb-2">20<span th:text="#{about.stats_years_unit}">年</span></div><p class="text-neutral-700" th:text="#{about.stats_years}">行业经验</p></div>
             </div>
         </div>
     </section>
@@ -447,7 +482,7 @@
                         <input type="text" id="home-anti-code" th:placeholder="#{home.ac_code_placeholder}" placeholder="请输入防伪码"
                                class="flex-1 px-4 py-3 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-lg tracking-wider" maxlength="32">
                         <button onclick="goVerifyCode()" class="px-3 py-3 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-custom whitespace-nowrap">
-                            <i class="fa fa-shield mr-2"></i>查询真伪
+                            <i class="fa fa-shield mr-2"></i><span th:text="#{home.ac_verify_btn}">查询真伪</span>
                         </button>
                     </div>
                     <p class="text-xs text-neutral-400 mt-3" th:text="#{home.ac_agreement_text}">点击查询即表示您同意我们的 <a href="/company-profile" class="text-accent underline">服务协议</a> 和 <a href="/company-profile" class="text-accent underline" th:text="#{footer.privacy}">隐私政策</a></p>
@@ -523,7 +558,7 @@
                                 <textarea id="home-message" name="message" rows="4" class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary" required></textarea>
                             </div>
                             <button type="submit" class="w-full px-3 py-3 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-custom">
-                                发送消息
+                                <span th:text="#{contact.send_message}">发送消息</span>
                             </button>
                         </form>
                     </div>
@@ -539,9 +574,9 @@
                 <h2 class="text-2xl md:text-3xl font-bold mb-6" th:text="#{news.subscribe}">订阅我们的通讯</h2>
                 <p class="text-white/80 mb-8" th:text="#{footer.newsletter_desc}">订阅我们的电子邮件，获取最新产品信息、促销活动和音乐教学资源。</p>
                 <div class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
-                    <input type="email" placeholder="输入您的邮箱地址" class="flex-1 px-4 py-3 rounded-lg focus:outline-none text-neutral-800">
+                    <input type="email" th:placeholder="#{footer.newsletter_placeholder}" placeholder="输入您的邮箱地址" class="flex-1 px-4 py-3 rounded-lg focus:outline-none text-neutral-800">
                     <button class="px-3 py-3 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-custom whitespace-nowrap">
-                        立即订阅
+                        <span th:text="#{btn.subscribe}">立即订阅</span>
                     </button>
                 </div>
                 <p class="text-white/60 text-sm mt-4" th:text="#{footer.privacy_text}">我们尊重您的隐私，绝不会向第三方分享您的信息。</p>

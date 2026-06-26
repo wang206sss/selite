@@ -165,7 +165,7 @@ public class ApiController {
     }
 
     // 获取统计数据（管理后台用）
-    @GetMapping("/admin/stats")
+    @GetMapping("/rollins-waimao/stats")
     public ResponseEntity<Map<String, Object>> getAdminStats() {
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalProducts", productService.getAllProducts().size());

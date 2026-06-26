@@ -43,16 +43,16 @@
     <th:block th:replace="~{fragments/header :: header-content}"></th:block>
 
     <!-- 页面标题区 -->
-    <section class="pt-24 md:pt-0 min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
-            <div class="max-w-3xl mx-auto text-center">
+            <div class="max-w-4xl mx-auto text-center">
                 <span class="inline-block px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium mb-4" th:text="#{ac.genuine_label}">
                     正品保障
                 </span>
                 <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 text-shadow leading-tight" th:text="#{ac.title}">
                     ROLLINS防伪验证
                 </h1>
-                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-8 max-w-2xl mx-auto" th:text="#{ac.description}">
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-8 max-w-3xl mx-auto" th:text="#{ac.description}">
                     每一支ROLLINS萨克斯都拥有唯一的防伪标识，确保您购买的是正品乐器
                 </p>
                 
@@ -1126,7 +1126,7 @@
                     // 如果是已查询过的编码，只调用API更新次数，不显示结果
                     if (hasQueried) {
                         // 调用后端API进行验证，但不显示结果
-                        fetch(`/admin/anti-counterfeit/verify?code=${encodeURIComponent(code)}`, {
+                        fetch(`/rollins-waimao/anti-counterfeit/verify?code=${encodeURIComponent(code)}`, {
                             method: 'GET',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -1155,7 +1155,7 @@
                     verifying.classList.remove('hidden');
                     
                     // 调用后端API进行验证
-                    fetch(`/admin/anti-counterfeit/verify?code=${encodeURIComponent(code)}`, {
+                    fetch(`/rollins-waimao/anti-counterfeit/verify?code=${encodeURIComponent(code)}`, {
                         method: 'GET',
                         headers: {
                             'Content-Type': 'application/json'

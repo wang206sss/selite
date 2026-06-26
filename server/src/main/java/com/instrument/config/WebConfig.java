@@ -22,14 +22,14 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/api/**", "/static/**", "/uploads/**", "/admin/api/**");
+                .excludePathPatterns("/api/**", "/static/**", "/uploads/**", "/rollins-waimao/api/**");
     }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // 映射后台与前台的上传根目录
         String base = uploadBaseDir.endsWith("/") ? uploadBaseDir : uploadBaseDir + "/";
-        registry.addResourceHandler("/uploads/admin/**")
+        registry.addResourceHandler("/uploads/rollins-waimao/**")
                 .addResourceLocations("file:" + base + "admin/")
                 .setCachePeriod(3600);
         registry.addResourceHandler("/uploads/public/**")
@@ -37,6 +37,10 @@ public class WebConfig implements WebMvcConfigurer {
                 .setCachePeriod(3600);
         registry.addResourceHandler("/uploads/videos/**")
                 .addResourceLocations("file:uploaded_files/videos/")
+                .setCachePeriod(3600);
+        // 通用上传目录（首页等静态资源）
+        registry.addResourceHandler("/uploads/home/**")
+                .addResourceLocations("file:uploaded_files/home/")
                 .setCachePeriod(3600);
     }
 

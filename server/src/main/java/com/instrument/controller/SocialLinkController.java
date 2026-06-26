@@ -27,35 +27,35 @@ public class SocialLinkController {
 
     // === 管理后台接口 ===
 
-    @GetMapping("/admin/api/social-links")
+    @GetMapping("/rollins-waimao/api/social-links")
     public List<SocialLink> getAll() {
         return socialLinkService.getAll();
     }
 
-    @PostMapping("/admin/api/social-links")
+    @PostMapping("/rollins-waimao/api/social-links")
     public SocialLink create(@RequestBody SocialLink link) {
         return socialLinkService.save(link);
     }
 
-    @PutMapping("/admin/api/social-links/{id}")
+    @PutMapping("/rollins-waimao/api/social-links/{id}")
     public SocialLink update(@PathVariable Long id, @RequestBody SocialLink link) {
         link.setId(id);
         return socialLinkService.save(link);
     }
 
-    @DeleteMapping("/admin/api/social-links/{id}")
+    @DeleteMapping("/rollins-waimao/api/social-links/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
         socialLinkService.delete(id);
         return ResponseEntity.ok(Map.of("success", true));
     }
 
-    @PostMapping("/admin/api/social-links/{id}/toggle")
+    @PostMapping("/rollins-waimao/api/social-links/{id}/toggle")
     public ResponseEntity<?> toggle(@PathVariable Long id) {
         socialLinkService.toggleVisible(id);
         return ResponseEntity.ok(Map.of("success", true));
     }
 
-    @PostMapping("/admin/api/social-links/reorder")
+    @PostMapping("/rollins-waimao/api/social-links/reorder")
     public ResponseEntity<?> reorder(@RequestBody List<Long> ids) {
         socialLinkService.updateOrder(ids);
         return ResponseEntity.ok(Map.of("success", true));

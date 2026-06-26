@@ -329,7 +329,7 @@
                         <i class="fa fa-bars text-xl"></i>
                     </button>
                     <div class="nav-breadcrumb">
-                        <a href="/admin">首页</a> &gt; <a href="/admin/products">产品管理</a> &gt; [[${product.id != null ?
+                        <a href="/rollins-waimao">首页</a> &gt; <a href="/rollins-waimao/products">产品管理</a> &gt; [[${product.id != null ?
                         '编辑产品' : '添加新产品'}]]
                     </div>
                 </div>
@@ -381,7 +381,7 @@
             <div class="card mb-8">
                 <form
                     id="productForm"
-                    th:action="${product.id} != null ? @{/admin/products/{id}(id=${product.id})} : @{/admin/products/new}"
+                    th:action="${product.id} != null ? @{/rollins-waimao/products/{id}(id=${product.id})} : @{/rollins-waimao/products/new}"
                     th:method="post" th:object="${product}" class="space-y-8">
 
                     <!-- 主图上传区 -->
@@ -689,7 +689,7 @@
                 // 上传
                 var fd = new FormData();
                 fd.append('file', file);
-                fetch('/admin/upload', { method: 'POST', body: fd })
+                fetch('/rollins-waimao/upload', { method: 'POST', body: fd })
                     .then(function(r) { return r.json(); })
                     .then(function(d) {
                         count++;
@@ -734,7 +734,7 @@
             formData.append('file', file);
             console.log('发送上传请求到服务器，文件:', file.name);
             
-            fetch('/admin/upload', {
+            fetch('/rollins-waimao/upload', {
                 method: 'POST',
                 body: formData
             })
@@ -1640,7 +1640,7 @@
                             <div id="gift-selector" class="space-y-3">
                                 <div th:if="${#lists.isEmpty(allGiftPackages)}" class="text-center text-gray-400 py-4">
                                     <i class="fa fa-gift text-2xl mb-1 block"></i>
-                                    <span>暂无赠品套餐，请先在<a href="/admin/products" onclick="sessionStorage.setItem('productMgmtTab','tab5')" class="text-blue-500 underline">赠品管理</a>中添加</span>
+                                    <span>暂无赠品套餐，请先在<a href="/rollins-waimao/products" onclick="sessionStorage.setItem('productMgmtTab','tab5')" class="text-blue-500 underline">赠品管理</a>中添加</span>
                                 </div>
                                 <th:block th:if="${!#lists.isEmpty(allGiftPackages)}">
                                     <div th:each="gift : ${allGiftPackages}" class="gift-checkbox-item border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-yellow-300 transition-colors" th:attr="data-id=${gift.id}">
@@ -1663,12 +1663,12 @@
                         <div class="flex items-center justify-end space-x-3 flex-wrap gap-2 mt-8">
                             <button type="button"
                                 class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm transition-colors duration-200"
-                                onclick="window.location.href='/admin/products'">
+                                onclick="window.location.href='/rollins-waimao/products'">
                                 <i class="fa fa-arrow-left mr-1.5"></i>返回列表
                             </button>
                             <button type="button"
                                 class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm transition-colors duration-200"
-                                onclick="window.location.href='/admin/products/new'">
+                                onclick="window.location.href='/rollins-waimao/products/new'">
                                 <i class="fa fa-refresh mr-1.5"></i>重置
                             </button>
                             <button type="button"
@@ -1742,7 +1742,7 @@
             formData.append('file', file);
             console.log(`上传${type === 'main' ? '主图' : '详情图'}到服务器，文件:`, file.name);
             
-            return fetch('/admin/upload', {
+            return fetch('/rollins-waimao/upload', {
                 method: 'POST',
                 body: formData
             })
@@ -1779,7 +1779,7 @@
             formData.append('file', file);
             console.log(`上传${type === 'spec' ? '规格值图片' : '临时规格图片'}到服务器，文件:`, file.name, '规格ID:', specId);
             
-            return fetch('/admin/upload', {
+            return fetch('/rollins-waimao/upload', {
                 method: 'POST',
                 body: formData
             })
@@ -1984,7 +1984,7 @@
                 const formData = new FormData();
                 formData.append('file', file);
                 
-                fetch('/admin/upload', {
+                fetch('/rollins-waimao/upload', {
                     method: 'POST',
                     body: formData
                 })
@@ -2128,7 +2128,7 @@
                             const formData = new FormData();
                             formData.append('file', file);
                             console.log('发送上传请求到服务器，文件:', file.name);
-                            fetch('/admin/upload', {
+                            fetch('/rollins-waimao/upload', {
                                 method: 'POST',
                                 body: formData
                             })
@@ -2226,7 +2226,7 @@
                         const formData = new FormData();
                         formData.append('file', file);
                         console.log('发送上传请求到服务器，文件:', file.name);
-                        fetch('/admin/upload', {
+                        fetch('/rollins-waimao/upload', {
                             method: 'POST',
                             body: formData
                         })
@@ -3389,7 +3389,7 @@
                 }
 
                 try {
-                    const response = await fetch(`/admin/test-spec-data?productId=${productId}`);
+                    const response = await fetch(`/rollins-waimao/test-spec-data?productId=${productId}`);
                     const data = await response.json();
 
                     if (data.success) {
@@ -4014,7 +4014,7 @@
 
         // 提交产品表单
         function submitProductForm() {
-            const form = document.querySelector('form[action*="/admin/products"]');
+            const form = document.querySelector('form[action*="/rollins-waimao/products"]');
             if (!form) {
                 console.error('未找到产品表单');
                 showNotification('表单提交失败：未找到产品表单', 'error');
@@ -4126,7 +4126,7 @@
 
         // 继续表单提交（图片上传完成后）
         function continueFormSubmission() {
-            const form = document.querySelector('form[action*="/admin/products"]');
+            const form = document.querySelector('form[action*="/rollins-waimao/products"]');
             if (!form) {
                 console.error('未找到产品表单');
                 showNotification('表单提交失败：未找到产品表单', 'error');
@@ -4181,7 +4181,7 @@
                         
                         // 延迟重定向到产品列表页
                         setTimeout(() => {
-                            window.location.href = '/admin/products';
+                            window.location.href = '/rollins-waimao/products';
                         }, 1500);
                     } else {
                         // 优先解析JSON，提取message
@@ -4329,12 +4329,12 @@
                 const isNewProduct = form.action.endsWith('/new');
                 let draftUrl;
                 if (isNewProduct) {
-                    draftUrl = '/admin/products/new/draft';
+                    draftUrl = '/rollins-waimao/products/new/draft';
                 } else {
                     // 从form.action中提取产品ID，构造正确的草稿保存URL
-                    const matches = form.action.match(/\/admin\/products\/(\d+)/);
+                    const matches = form.action.match(/\/rollins-waimao\/products\/(\d+)/);
                     if (matches && matches[1]) {
-                        draftUrl = `/admin/products/${matches[1]}/draft`;
+                        draftUrl = `/rollins-waimao/products/${matches[1]}/draft`;
                     } else {
                         showNotification('无法确定产品ID', 'error');
                         return;
@@ -4353,7 +4353,7 @@
                         if (isNewProduct) {
                             return response.json().then(data => {
                                 setTimeout(() => {
-                                    window.location.href = '/admin/products/' + data.productId + '/edit';
+                                    window.location.href = '/rollins-waimao/products/' + data.productId + '/edit';
                                 }, 1500);
                             });
                         }

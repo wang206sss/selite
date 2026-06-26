@@ -17,13 +17,13 @@
     <th:block th:replace="~{fragments/header :: header}"></th:block>
 
     <!-- 英雄区域 -->
-    <section class="pt-24 md:pt-0 min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
             <div class="text-center">
                 <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-shadow mb-6">
                     <span th:text="#{product.detail}">产品详情</span>
                 </h1>
-                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto"  th:text="#{product.detail_desc}">
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-3xl mx-auto"  th:text="#{product.detail_desc}">
                     专业级萨克斯乐器，卓越品质，非凡音色
                 </p>
             </div>
@@ -135,7 +135,7 @@
                                   th:text="${hasSpecData and priceRange != null} ? ${priceRange} : ${displayPrice}">¥0.00</span>
                             <span th:if="${hasDiscount}"
                                   class="text-neutral-500 line-through text-lg"
-                                  th:text="'¥' + ${product.originalPrice}">¥0.00</span>
+                                  th:text="#{currency.symbol} + ${product.originalPrice}">¥0.00</span>
                             <span th:if="${hasDiscount}"
                                   class="bg-red-100 text-red-600 text-sm px-2 py-1 rounded font-medium"
                                   th:text="'优惠 ¥' + ${product.originalPrice - product.price}">优惠 ¥0</span>
@@ -195,7 +195,7 @@
                                         <div class="flex items-center gap-3">
                                             <span th:if="${opt.stock != null and opt.stock > 0}" class="text-xs px-2 py-0.5 bg-green-50 text-green-600 rounded-full font-medium">现货 <span th:text="${opt.stock}">0</span></span>
                                             <span th:unless="${opt.stock != null and opt.stock > 0}" class="text-xs px-2 py-0.5 bg-red-50 text-red-500 rounded-full" th:text="#{product.out_stock}">缺货</span>
-                                            <span class="font-semibold text-neutral-800 text-sm" th:text="'¥' + ${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
+                                            <span class="font-semibold text-neutral-800 text-sm" th:text="#{currency.symbol} + ${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
                                         </div>
                                     </div>
                                 </div>
@@ -210,7 +210,7 @@
                                      th:attr="data-spec-index=${iterStat.index},data-name=${opt.specValue},data-price=${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')},data-stock=${opt.stock},data-image=${opt.specImage}">
                                     <span class="font-medium text-neutral-800 mb-1" th:text="${opt.specValue}">型号</span>
                                     <span class="text-sm text-neutral-600 text-auto-wrap">
-                                        <span th:text="'¥' + ${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
+                                        <span th:text="#{currency.symbol} + ${#numbers.formatDecimal(opt.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
                                         <span th:if="${opt.stock != null and opt.stock > 0}" class="ml-2 text-green-600">库存: <span th:text="${opt.stock}">0</span></span>
                                     </span>
                                 </div>

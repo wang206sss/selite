@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/admin/artist-videos")
+@RequestMapping("/rollins-waimao/artist-videos")
 public class ArtistVideoController {
 
     @Autowired

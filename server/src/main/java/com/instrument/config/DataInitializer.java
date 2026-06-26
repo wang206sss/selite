@@ -4,6 +4,7 @@ import com.instrument.entity.News;
 import com.instrument.entity.SocialLink;
 import com.instrument.repository.NewsRepository;
 import com.instrument.repository.SocialLinkRepository;
+import com.instrument.service.SeoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -20,8 +21,13 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     private SocialLinkRepository socialLinkRepository;
 
+    @Autowired
+    private SeoService seoService;
+
     @Override
     public void run(String... args) throws Exception {
+        // 初始化 SEO 默认配置
+        seoService.initDefaults();
         // 检查是否已有新闻数据
         if (newsRepository.count() == 0) {
             createSampleNews();

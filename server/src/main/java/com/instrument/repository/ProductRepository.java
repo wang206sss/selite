@@ -53,4 +53,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // 获取所有不同的分类
     @Query("SELECT DISTINCT p.category FROM Product p WHERE p.category IS NOT NULL AND p.category != ''")
     List<String> findDistinctCategories();
+
+    // 获取所有不同的适用人群
+    @Query("SELECT DISTINCT p.targetAudience FROM Product p WHERE p.targetAudience IS NOT NULL AND p.targetAudience != ''")
+    List<String> findDistinctTargetAudiences();
 }

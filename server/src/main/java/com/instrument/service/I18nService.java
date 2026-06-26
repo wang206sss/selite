@@ -134,9 +134,14 @@ public class I18nService {
         }
     }
 
-    /** 翻译单个文本字段，null/空 返回原文 */
+    /** 翻译单个文本字段，null/空 返回原文，自动处理HTML */
     public String translateText(String text, String langCode) {
-        if (text == null || text.isEmpty()) return text;
+        if (text == null || text.isEmpty() || translationService == null) return text;
+        // HTML内容走HTML翻译（保留结构），纯文本走普通翻译
+        if (text.contains("<") && text.contains(">")) {
+            String translated = translationService.t(text);
+            return (translated != null && !translated.isEmpty()) ? translated : text;
+        }
         String translated = translationService.translate(text, DEFAULT_LANG, langCode);
         return (translated != null && !translated.isEmpty()) ? translated : text;
     }
@@ -151,6 +156,40 @@ public class I18nService {
         if (brief != null) i18n.setBrief(brief);
         if (detail != null) i18n.setDetail(detail);
         productI18nRepo.save(i18n);
+    }
+
+    // ========== Artist ==========
+
+    /** 批量填充艺术家多语言文本 */
+    public void fillArtists(List<com.instrument.entity.Artist> artists, String langCode) {
+        if (artists == null || artists.isEmpty()) return;
+        if (DEFAULT_LANG.equals(langCode)) return;
+        for (com.instrument.entity.Artist a : artists) {
+            translateArtistFields(a, langCode);
+        }
+    }
+
+    /** 填充单个艺术家 */
+    public void fillArtist(com.instrument.entity.Artist artist, String langCode) {
+        if (artist == null || DEFAULT_LANG.equals(langCode)) return;
+        translateArtistFields(artist, langCode);
+    }
+
+    private void translateArtistFields(com.instrument.entity.Artist a, String langCode) {
+        if (translationService == null) return;
+        try {
+            a.setName(translateText(a.getName(), langCode));
+            a.setStageName(translateText(a.getStageName(), langCode));
+            a.setGenre(translateText(a.getGenre(), langCode));
+            a.setNationality(translateText(a.getNationality(), langCode));
+            a.setBiography(translateText(a.getBiography(), langCode));
+            a.setAchievements(translateText(a.getAchievements(), langCode));
+            a.setRepresentativeWorks(translateText(a.getRepresentativeWorks(), langCode));
+            a.setTags(translateText(a.getTags(), langCode));
+            a.setActiveYears(translateText(a.getActiveYears(), langCode));
+        } catch (Exception e) {
+            log.warn("[i18n] Artist translation fallback failed for {}: {}", a.getId(), e.getMessage());
+        }
     }
 
     // ========== Article (News) ==========
@@ -170,7 +209,11 @@ public class I18nService {
 
         for (com.instrument.entity.News a : articles) {
             List<ArticleI18n> candidates = grouped.get(a.getId());
-            if (candidates == null || candidates.isEmpty()) continue;
+            if (candidates == null || candidates.isEmpty()) {
+                // 数据库无翻译 → 调用 TranslationService 实时翻译（自动缓存到 article_i18n）
+                translateArticleFields(a, langCode);
+                continue;
+            }
 
             ArticleI18n best = candidates.stream()
                     .filter(i -> langCode.equals(i.getLangCode())).findFirst()
@@ -180,6 +223,20 @@ public class I18nService {
             if (best.getTitle() != null) a.setTitle(best.getTitle());
             if (best.getSummary() != null) a.setSummary(best.getSummary());
             if (best.getContent() != null) a.setContent(best.getContent());
+        }
+    }
+
+    /** 实时翻译文章字段（数据库无翻译时的兜底） */
+    private void translateArticleFields(com.instrument.entity.News a, String langCode) {
+        if (translationService == null) return;
+        try {
+            if (a.getTitle() != null) a.setTitle(translateText(a.getTitle(), langCode));
+            if (a.getSummary() != null) a.setSummary(translateText(a.getSummary(), langCode));
+            if (a.getContent() != null) a.setContent(translateText(a.getContent(), langCode));
+            if (a.getAuthor() != null) a.setAuthor(translateText(a.getAuthor(), langCode));
+            if (a.getCategory() != null) a.setCategory(translateText(a.getCategory(), langCode));
+        } catch (Exception e) {
+            log.warn("[i18n] Article translation fallback failed for {}: {}", a.getId(), e.getMessage());
         }
     }
 

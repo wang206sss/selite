@@ -49,11 +49,23 @@ public interface CommentService {
     // 根据作者搜索评论
     Page<Comment> searchCommentsByAuthor(String author, Pageable pageable);
     
+    // 根据目标类型获取评论
+    Page<Comment> getCommentsByTargetType(String targetType, Pageable pageable);
+
+    // 根据目标类型和状态获取评论
+    Page<Comment> getCommentsByTargetTypeAndStatus(String targetType, String status, Pageable pageable);
+
+    // 根据目标类型搜索评论
+    Page<Comment> searchCommentsByTargetType(String targetType, String keyword, Pageable pageable);
+
     // 搜索评论
     Page<Comment> searchComments(String keyword, Pageable pageable);
-    
+
     // 获取不同状态的评论数量
     Map<String, Long> getCommentCountByStatus();
+
+    // 获取指定目标类型不同状态的评论数量
+    Map<String, Long> getCommentCountByStatusAndTargetType(String targetType);
     
     // 获取目标的评论数量
     long getCommentCountByTarget(String targetType, Long targetId, String status);

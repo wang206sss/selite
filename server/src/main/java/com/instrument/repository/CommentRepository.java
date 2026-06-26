@@ -49,16 +49,29 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     Page<Comment> findByTargetTypeOrderByCreateTimeDesc(
             @Param("targetType") String targetType,
             Pageable pageable);
-    
+
+    // 按目标类型和状态查询评论
+    Page<Comment> findByTargetTypeAndStatusOrderByCreateTimeDesc(
+            @Param("targetType") String targetType,
+            @Param("status") String status,
+            Pageable pageable);
+
+    // 按目标类型搜索评论（作者、内容、邮箱）
+    @Query("SELECT c FROM Comment c WHERE c.targetType = :targetType AND (LOWER(c.author) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(c.content) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(c.email) LIKE LOWER(CONCAT('%', :keyword, '%'))) ORDER BY c.createTime DESC")
+    Page<Comment> searchCommentsByTargetType(@Param("targetType") String targetType, @Param("keyword") String keyword, Pageable pageable);
+
     // 统计不同状态的评论数量
     long countByStatus(@Param("status") String status);
-    
+
+    // 按目标类型和状态统计评论数量
+    long countByTargetTypeAndStatus(@Param("targetType") String targetType, @Param("status") String status);
+
     // 统计目标的评论数量
     long countByTargetTypeAndTargetIdAndStatus(
             @Param("targetType") String targetType,
             @Param("targetId") Long targetId,
             @Param("status") String status);
-    
+
     // 搜索评论（按作者、内容、邮箱）
     @Query("SELECT c FROM Comment c WHERE (LOWER(c.author) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(c.content) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(c.email) LIKE LOWER(CONCAT('%', :keyword, '%'))) ORDER BY c.createTime DESC")
     Page<Comment> searchComments(@Param("keyword") String keyword, Pageable pageable);

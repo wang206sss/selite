@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.*;
 
 @Controller
-@RequestMapping("/admin/new-categories")
+@RequestMapping("/rollins-waimao/new-categories")
 public class NewCategoryController {
 
     private final CategoryService categoryService;
@@ -31,27 +31,30 @@ public class NewCategoryController {
         }
     }
 
-    // 分类管理首页 - 显示所有类型的分类
+    // 分类管理首页 - 显示所有类型的分类（返回实体以包含code）
     @GetMapping
     public String categoryManagement(Model model) {
-        model.addAttribute("productCategories", categoryService.getCategoriesByType(Category.CategoryType.PRODUCT_CATEGORY));
-        model.addAttribute("tones", categoryService.getCategoriesByType(Category.CategoryType.TONE));
-        model.addAttribute("brands", categoryService.getCategoriesByType(Category.CategoryType.BRAND));
+        model.addAttribute("productCategories", categoryService.getCategoryEntitiesByType(Category.CategoryType.PRODUCT_CATEGORY));
+        model.addAttribute("tones", categoryService.getCategoryEntitiesByType(Category.CategoryType.TONE));
+        model.addAttribute("brands", categoryService.getCategoryEntitiesByType(Category.CategoryType.BRAND));
+        model.addAttribute("targetAudiences", categoryService.getCategoryEntitiesByType(Category.CategoryType.TARGET_AUDIENCE));
         model.addAttribute("activePage", "new-categories");
         return "admin/new-categories";
     }
 
     // ===== 页面表单提交（重定向） =====
     @PostMapping("/add")
-    public String addCategory(@RequestParam String name, @RequestParam String type, RedirectAttributes redirectAttributes) {
+    public String addCategory(@RequestParam String name, @RequestParam String type,
+                              @RequestParam(required = false, defaultValue = "") String code,
+                              RedirectAttributes redirectAttributes) {
         try {
             Category.CategoryType categoryType = Category.CategoryType.valueOf(type);
-            categoryService.addCategory(name, categoryType);
+            categoryService.addCategory(name, "", code.isBlank() ? null : code.trim(), categoryType);
             redirectAttributes.addFlashAttribute("message", "分类添加成功！");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "分类添加失败: " + e.getMessage());
         }
-        return "redirect:/admin/new-categories";
+        return "redirect:/rollins-waimao/new-categories";
     }
 
     @PostMapping("/delete")
@@ -63,17 +66,18 @@ public class NewCategoryController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "分类删除失败: " + e.getMessage());
         }
-        return "redirect:/admin/new-categories";
+        return "redirect:/rollins-waimao/new-categories";
     }
 
     // ===== AJAX API（返回 JSON，供产品管理 Tab 使用） =====
     @PostMapping("/api/add")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> apiAddCategory(@RequestParam String name, @RequestParam String type) {
+    public ResponseEntity<Map<String, Object>> apiAddCategory(@RequestParam String name, @RequestParam String type,
+                                                               @RequestParam(required = false, defaultValue = "") String code) {
         Map<String, Object> result = new HashMap<>();
         try {
             Category.CategoryType categoryType = Category.CategoryType.valueOf(type);
-            categoryService.addCategory(name, categoryType);
+            categoryService.addCategory(name, "", code.isBlank() ? null : code.trim(), categoryType);
             result.put("success", true);
             result.put("message", "分类添加成功！");
         } catch (Exception e) {
@@ -101,11 +105,13 @@ public class NewCategoryController {
 
     @PostMapping("/api/update")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> apiUpdateCategory(@RequestParam String oldName, @RequestParam String newName, @RequestParam String type) {
+    public ResponseEntity<Map<String, Object>> apiUpdateCategory(@RequestParam String oldName, @RequestParam String newName,
+                                                                  @RequestParam String type,
+                                                                  @RequestParam(required = false, defaultValue = "") String newCode) {
         Map<String, Object> result = new HashMap<>();
         try {
             Category.CategoryType categoryType = Category.CategoryType.valueOf(type);
-            categoryService.updateCategory(oldName, newName, categoryType);
+            categoryService.updateCategory(oldName, newName, null, newCode.isBlank() ? null : newCode.trim(), categoryType);
             result.put("success", true);
             result.put("message", "更新成功！");
         } catch (Exception e) {
@@ -136,14 +142,15 @@ public class NewCategoryController {
     // 更新分类
     @PostMapping("/update")
     public String updateCategory(@RequestParam String oldName, @RequestParam String newName, @RequestParam String type,
-                                RedirectAttributes redirectAttributes) {
+                                 @RequestParam(required = false, defaultValue = "") String newCode,
+                                 RedirectAttributes redirectAttributes) {
         try {
             Category.CategoryType categoryType = Category.CategoryType.valueOf(type);
-            categoryService.updateCategory(oldName, newName, categoryType);
+            categoryService.updateCategory(oldName, newName, null, newCode.isBlank() ? null : newCode.trim(), categoryType);
             redirectAttributes.addFlashAttribute("message", "分类更新成功！");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "分类更新失败: " + e.getMessage());
         }
-        return "redirect:/admin/new-categories";
+        return "redirect:/rollins-waimao/new-categories";
     }
 }

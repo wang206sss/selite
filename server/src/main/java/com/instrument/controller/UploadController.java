@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Controller
-@RequestMapping("/admin")
+@RequestMapping("/rollins-waimao")
 public class UploadController {
     private static final Logger log = LoggerFactory.getLogger(UploadController.class);
 
@@ -72,7 +72,7 @@ public class UploadController {
             Path saved = targetDir.resolve(filename);
             Files.copy(file.getInputStream(), saved);
 
-            String url = "/uploads/admin/" + topType + "/" + dateDir + "/" + filename;
+            String url = "/uploads/rollins-waimao/" + topType + "/" + dateDir + "/" + filename;
             log.info("文件上传成功，保存路径: {}, 访问URL: {}", saved.toString(), url);
             resp.put("success", true);
             resp.put("url", url);

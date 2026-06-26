@@ -4,13 +4,13 @@ import com.instrument.entity.Category;
 import com.instrument.entity.Product;
 import com.instrument.repository.CategoryRepository;
 import com.instrument.repository.ProductRepository;
+import com.instrument.service.CategoryService;
 import com.instrument.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,9 +21,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired
     private ProductRepository productRepository;
-    
+
     @Autowired
     private CategoryRepository categoryRepository;
+
+    @Autowired
+    private CategoryService categoryService;
 
     @Override
     public List<Product> getAllProducts() {
@@ -80,13 +83,17 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void addCategory(String category) {
-        // Category is a field in Product, so we don't need to add it separately
-        // This method might be used for validation or other business logic
+        // Delegate to CategoryService to persist in the categories table
+        if (category != null && !category.trim().isEmpty()) {
+            categoryService.addCategory(category.trim(), Category.CategoryType.PRODUCT_CATEGORY);
+        }
     }
 
     @Override
     public void deleteCategory(String category) {
-        // To delete a category, we need to update all products that use this category
+        // Delete from categories table
+        categoryService.deleteCategory(category, Category.CategoryType.PRODUCT_CATEGORY);
+        // Update all products that use this category
         List<Product> products = productRepository.findByCategory(category);
         for (Product product : products) {
             product.setCategory(null);
@@ -96,7 +103,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void updateCategory(String oldCategory, String newCategory) {
-        // To update a category, we need to update all products that use this category
+        // Update in categories table
+        categoryService.updateCategory(oldCategory, newCategory, Category.CategoryType.PRODUCT_CATEGORY);
+        // Update all products that use this category
         List<Product> products = productRepository.findByCategory(oldCategory);
         for (Product product : products) {
             product.setCategory(newCategory);
@@ -112,6 +121,12 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Page<Product> searchProducts(String keyword, Pageable pageable) {
         return productRepository.searchProducts(keyword, pageable);
+    }
+
+    @Override
+    public List<String> getDistinctTargetAudiences() {
+        List<String> audiences = productRepository.findDistinctTargetAudiences();
+        return audiences != null ? audiences : List.of();
     }
 
     @Override

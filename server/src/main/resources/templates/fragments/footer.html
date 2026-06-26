@@ -28,14 +28,75 @@
                             <i class="fa fa-shield"></i>
                         </div>
                         <div class="text-sm text-neutral-600 leading-relaxed text-auto-wrap">
-                            <p class="font-semibold text-neutral-800 mb-0.5">Cookie Consent / Cookie 协议</p>
-                            <p>We use cookies to enhance your browsing experience, analyze site traffic, and personalize content. By clicking "Accept All", you consent to our use of cookies. 我们使用 Cookie 来改善您的浏览体验、分析网站流量和个性化内容。<a href="/privacy" class="text-accent hover:underline font-medium">Privacy Policy 隐私政策</a></p>
+                            <p class="font-semibold text-neutral-800 mb-0.5" th:text="#{footer.cookie_consent}">Cookie 协议</p>
+                            <p><span th:text="#{footer.cookie_consent_text}">我们使用 Cookie 来改善您的浏览体验、分析网站流量和个性化内容。</span><a href="/privacy" class="text-accent hover:underline font-medium" th:text="#{footer.privacy_policy}">隐私政策</a></p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-shrink-0 self-end sm:self-center">
-                        <button id="cookie-reject" class="px-4 py-2 text-sm font-medium text-neutral-500 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">Reject 拒绝</button>
-                        <button id="cookie-accept" class="px-5 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-yellow-600 transition-colors shadow-sm whitespace-nowrap">Accept All 全部接受</button>
+                        <button id="cookie-reject" class="px-4 py-2 text-sm font-medium text-neutral-500 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap" th:text="#{btn.reject}">拒绝</button>
+                        <button id="cookie-customize" class="px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition-colors whitespace-nowrap" th:text="#{cookie.customize}">自定义设置</button>
+                        <button id="cookie-accept" class="px-5 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-yellow-600 transition-colors shadow-sm whitespace-nowrap" th:text="#{btn.accept_all}">全部接受</button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cookie 自定义设置面板 -->
+        <div id="cookie-settings-overlay" class="fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4" style="display:none;">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-neutral-800 flex items-center gap-2">
+                            <i class="fa fa-sliders text-primary"></i>
+                            <span th:text="#{cookie.settings_title}">Cookie 设置</span>
+                        </h3>
+                        <button id="cookie-settings-close" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-neutral-400 hover:text-neutral-600 transition-colors">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6 space-y-5">
+                    <!-- 必要 Cookie -->
+                    <div class="flex items-start justify-between py-3 border-b border-gray-50">
+                        <div class="flex-1 pr-4">
+                            <p class="font-medium text-neutral-800 text-sm" th:text="#{cookie.necessary}">必要 Cookie</p>
+                            <p class="text-xs text-neutral-500 mt-1" th:text="#{cookie.necessary_desc}">这些 Cookie 是网站正常运行所必需的，无法禁用。</p>
+                        </div>
+                        <div class="flex-shrink-0 pt-1">
+                            <span class="inline-flex items-center px-2 py-1 text-xs font-medium text-neutral-400 bg-gray-100 rounded-full" th:text="#{cookie.always_on}">始终开启</span>
+                        </div>
+                    </div>
+                    <!-- 分析 Cookie -->
+                    <div class="flex items-start justify-between py-3 border-b border-gray-50">
+                        <div class="flex-1 pr-4">
+                            <p class="font-medium text-neutral-800 text-sm" th:text="#{cookie.analytics}">分析 Cookie</p>
+                            <p class="text-xs text-neutral-500 mt-1" th:text="#{cookie.analytics_desc}">帮助我们了解访客如何与网站互动，以改善用户体验。</p>
+                        </div>
+                        <div class="flex-shrink-0 pt-1">
+                            <button type="button" id="cookie-toggle-analytics" role="switch" aria-checked="false"
+                                class="cookie-toggle relative inline-flex h-5 w-10 flex-shrink-0 rounded-full bg-gray-200 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                onclick="var on=this.getAttribute('aria-checked')!=='true';this.setAttribute('aria-checked',on);this.style.backgroundColor=on?'#D4AF37':'#E5E7EB';var k=this.firstElementChild;k.style.transform=on?'translateY(-50%) translateX(22px)':'translateY(-50%) translateX(2px)';">
+                                <span class="absolute top-1/2 left-0.5 inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ease-in-out" style="transform:translateY(-50%) translateX(2px)"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 营销 Cookie -->
+                    <div class="flex items-start justify-between py-3 border-b border-gray-50">
+                        <div class="flex-1 pr-4">
+                            <p class="font-medium text-neutral-800 text-sm" th:text="#{cookie.marketing}">营销 Cookie</p>
+                            <p class="text-xs text-neutral-500 mt-1" th:text="#{cookie.marketing_desc}">用于提供个性化的广告内容和推广信息。</p>
+                        </div>
+                        <div class="flex-shrink-0 pt-1">
+                            <button type="button" id="cookie-toggle-marketing" role="switch" aria-checked="false"
+                                class="cookie-toggle relative inline-flex h-5 w-10 flex-shrink-0 rounded-full bg-gray-200 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                onclick="var on=this.getAttribute('aria-checked')!=='true';this.setAttribute('aria-checked',on);this.style.backgroundColor=on?'#D4AF37':'#E5E7EB';var k=this.firstElementChild;k.style.transform=on?'translateY(-50%) translateX(22px)':'translateY(-50%) translateX(2px)';">
+                                <span class="absolute top-1/2 left-0.5 inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ease-in-out" style="transform:translateY(-50%) translateX(2px)"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex gap-3">
+                    <button id="cookie-save-preferences" class="flex-1 py-2.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-yellow-600 transition-colors shadow-sm" th:text="#{cookie.save_preferences}">保存偏好</button>
                 </div>
             </div>
         </div>
@@ -163,21 +224,171 @@
                 });
             }
 
-            // ====== Cookie 协议 ======
+            // ====== Cookie 协议 - CookieManager ======
             (function() {
                 var banner = document.getElementById('cookie-banner');
                 if (!banner) return;
-                var consent = localStorage.getItem('cookie-consent');
-                if (consent === 'accepted' || consent === 'rejected') return;
-                banner.style.display = 'block';
+
+                // CookieManager 全局 API
+                var CM = window.CookieManager = {
+                    // 当前同意状态
+                    _consent: null,
+                    STORAGE_KEY: 'cookie-consent',
+                    COOKIE_NAMES_BY_CATEGORY: {
+                        analytics: ['_ga', '_gid', '_gat', '_ga_', '_gcl_au', '_hjid', '_hjSession', '_hjSessionUser'],
+                        marketing: ['_fbp', '_fbc', '_gcl_aw', '_rdt_uuid', '_tt_enable_cookie', '_pin_unauth']
+                    },
+
+                    // 初始化 - 读取存储的同意状态
+                    init: function() {
+                        var raw = localStorage.getItem(CM.STORAGE_KEY);
+                        if (raw) {
+                            try { CM._consent = JSON.parse(raw); } catch(e) { CM._consent = null; }
+                        }
+                        // 兼容旧的字符串格式
+                        if (CM._consent === 'accepted') {
+                            CM._consent = { necessary: true, analytics: true, marketing: true };
+                            localStorage.setItem(CM.STORAGE_KEY, JSON.stringify(CM._consent));
+                        } else if (CM._consent === 'rejected') {
+                            CM._consent = { necessary: true, analytics: false, marketing: false };
+                            localStorage.setItem(CM.STORAGE_KEY, JSON.stringify(CM._consent));
+                        }
+                    },
+
+                    // 获取当前偏好
+                    getConsent: function() {
+                        return CM._consent;
+                    },
+
+                    // 是否已做出选择
+                    hasChosen: function() {
+                        return CM._consent !== null;
+                    },
+
+                    // 某类别是否已授权
+                    isAllowed: function(category) {
+                        if (!CM._consent) return false;
+                        if (category === 'necessary') return true; // 必要cookie始终开启
+                        return CM._consent[category] === true;
+                    },
+
+                    // 保存偏好
+                    setConsent: function(analytics, marketing) {
+                        CM._consent = { necessary: true, analytics: !!analytics, marketing: !!marketing };
+                        localStorage.setItem(CM.STORAGE_KEY, JSON.stringify(CM._consent));
+                        CM.applyConsent();
+                    },
+
+                    // 接受全部
+                    acceptAll: function() {
+                        CM.setConsent(true, true);
+                    },
+
+                    // 仅接受必要
+                    rejectAll: function() {
+                        CM.setConsent(false, false);
+                    },
+
+                    // 应用同意结果
+                    applyConsent: function() {
+                        if (!CM._consent) return;
+                        // 对于被拒绝的类别，清除对应cookie
+                        if (!CM._consent.analytics) {
+                            CM.deleteCookies(CM.COOKIE_NAMES_BY_CATEGORY.analytics);
+                        }
+                        if (!CM._consent.marketing) {
+                            CM.deleteCookies(CM.COOKIE_NAMES_BY_CATEGORY.marketing);
+                        }
+                        // 触发自定义事件，其他脚本可监听此事件
+                        window.dispatchEvent(new CustomEvent('cookie-consent-changed', { detail: CM._consent }));
+                    },
+
+                    // 删除指定名称的cookie
+                    deleteCookies: function(names) {
+                        if (!names || !names.length) return;
+                        var paths = ['/', '/products', '/news', '/admin', '/yishujia'];
+                        var domains = [window.location.hostname, '.' + window.location.hostname];
+                        names.forEach(function(name) {
+                            document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/';
+                            paths.forEach(function(p) {
+                                domains.forEach(function(d) {
+                                    document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=' + p + ';domain=' + d;
+                                });
+                            });
+                        });
+                    },
+
+                    // 写入必要cookie（始终允许）
+                    setNecessaryCookie: function(name, value, days) {
+                        days = days || 365;
+                        var expires = new Date(Date.now() + days * 864e5).toUTCString();
+                        document.cookie = name + '=' + encodeURIComponent(value) + ';path=/;expires=' + expires + ';SameSite=Lax';
+                    }
+                };
+
+                // 初始化
+                CM.init();
+
+                // 如果还没做过选择，显示弹窗
+                if (!CM.hasChosen()) {
+                    banner.style.display = 'block';
+                }
+
+                // 接受全部
                 document.getElementById('cookie-accept').addEventListener('click', function() {
-                    localStorage.setItem('cookie-consent', 'accepted');
+                    CM.acceptAll();
                     banner.style.display = 'none';
                 });
+
+                // 仅必要（拒绝非必要）
                 document.getElementById('cookie-reject').addEventListener('click', function() {
-                    localStorage.setItem('cookie-consent', 'rejected');
+                    CM.rejectAll();
                     banner.style.display = 'none';
                 });
+
+                // 设置 toggle 状态
+                function setToggleState(el, on) {
+                    el.setAttribute('aria-checked', on);
+                    el.style.backgroundColor = on ? '#D4AF37' : '#E5E7EB';
+                    var knob = el.firstElementChild;
+                    knob.style.transform = on ? 'translateY(-50%) translateX(22px)' : 'translateY(-50%) translateX(2px)';
+                }
+                function getToggleState(el) {
+                    return el.getAttribute('aria-checked') === 'true';
+                }
+
+                // 打开自定义设置面板
+                var settingsOverlay = document.getElementById('cookie-settings-overlay');
+                document.getElementById('cookie-customize').addEventListener('click', function() {
+                    // 用当前偏好填充开关（未选择时默认分析+营销都关闭）
+                    var c = CM.getConsent();
+                    setToggleState(document.getElementById('cookie-toggle-analytics'), c ? c.analytics : false);
+                    setToggleState(document.getElementById('cookie-toggle-marketing'), c ? c.marketing : false);
+                    settingsOverlay.style.display = 'flex';
+                });
+
+                // 关闭设置面板
+                document.getElementById('cookie-settings-close').addEventListener('click', function() {
+                    settingsOverlay.style.display = 'none';
+                });
+                // 点击遮罩关闭
+                settingsOverlay.addEventListener('click', function(e) {
+                    if (e.target === settingsOverlay) {
+                        settingsOverlay.style.display = 'none';
+                    }
+                });
+
+                // 保存偏好
+                document.getElementById('cookie-save-preferences').addEventListener('click', function() {
+                    var analytics = getToggleState(document.getElementById('cookie-toggle-analytics'));
+                    var marketing = getToggleState(document.getElementById('cookie-toggle-marketing'));
+                    CM.setConsent(analytics, marketing);
+                    banner.style.display = 'none';
+                    settingsOverlay.style.display = 'none';
+                });
+
+                // 页面加载完成后，应用已保存的偏好
+                CM.applyConsent();
             })();
 
         </script>

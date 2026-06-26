@@ -221,7 +221,7 @@
                         </li>
                         <!-- 上一页 -->
                         <li th:if="${currentPage > 0}" title="上一页" class="pagination-item">
-                            <a th:href="@{/admin/forms(page=${currentPage - 1}, size=${pageSize}, status=${status})}" class="pagination-item-link">
+                            <a th:href="@{/rollins-waimao/forms(page=${currentPage - 1}, size=${pageSize}, status=${status})}" class="pagination-item-link">
                                 <i class="fa fa-chevron-left text-xs"></i>
                             </a>
                         </li>
@@ -230,7 +230,7 @@
                         </li>
                         <!-- 第一页 -->
                         <li th:if="${currentPage > 3}" title="1" class="pagination-item">
-                            <a th:href="@{/admin/forms(page=0, size=${pageSize}, status=${status})}" th:text="1" class="pagination-item-link"></a>
+                            <a th:href="@{/rollins-waimao/forms(page=0, size=${pageSize}, status=${status})}" th:text="1" class="pagination-item-link"></a>
                         </li>
                         <li th:if="${currentPage > 3}" class="pagination-item" style="cursor:default;">
                             <span class="text-gray-400">...</span>
@@ -239,18 +239,18 @@
                         <li th:each="pageNum : ${#numbers.sequence(currentPage - 3 > 0 ? currentPage - 3 : 0, currentPage + 3 < totalPages - 1 ? currentPage + 3 : totalPages - 1)}"
                             th:title="${pageNum + 1}"
                             th:class="${pageNum == currentPage ? 'pagination-item pagination-item-active' : 'pagination-item'}">
-                            <a th:href="@{/admin/forms(page=${pageNum}, size=${pageSize}, status=${status})}" th:text="${pageNum + 1}" class="pagination-item-link"></a>
+                            <a th:href="@{/rollins-waimao/forms(page=${pageNum}, size=${pageSize}, status=${status})}" th:text="${pageNum + 1}" class="pagination-item-link"></a>
                         </li>
                         <!-- 最后一页 -->
                         <li th:if="${currentPage < totalPages - 4}" class="pagination-item" style="cursor:default;">
                             <span class="text-gray-400">...</span>
                         </li>
                         <li th:if="${currentPage < totalPages - 4}" th:title="${totalPages}" class="pagination-item">
-                            <a th:href="@{/admin/forms(page=${totalPages - 1}, size=${pageSize}, status=${status})}" th:text="${totalPages}" class="pagination-item-link"></a>
+                            <a th:href="@{/rollins-waimao/forms(page=${totalPages - 1}, size=${pageSize}, status=${status})}" th:text="${totalPages}" class="pagination-item-link"></a>
                         </li>
                         <!-- 下一页 -->
                         <li th:if="${currentPage < totalPages - 1}" title="下一页" class="pagination-item">
-                            <a th:href="@{/admin/forms(page=${currentPage + 1}, size=${pageSize}, status=${status})}" class="pagination-item-link">
+                            <a th:href="@{/rollins-waimao/forms(page=${currentPage + 1}, size=${pageSize}, status=${status})}" class="pagination-item-link">
                                 <i class="fa fa-chevron-right text-xs"></i>
                             </a>
                         </li>
@@ -366,7 +366,7 @@
         $(function() {
             // ============ 状态筛选 ============
             $('#status-filter').on('change', function() {
-                window.location.href = '/admin/forms?status=' + $(this).val();
+                window.location.href = '/rollins-waimao/forms?status=' + $(this).val();
             });
 
             // ============ 刷新按钮 ============
@@ -417,7 +417,7 @@
                 var ids = getSelectedIds();
                 if (!ids.length) return;
                 $.ajax({
-                    url: '/admin/forms/batch-process',
+                    url: '/rollins-waimao/forms/batch-process',
                     method: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify({ ids: ids, processed: true }),
@@ -438,7 +438,7 @@
                 var ids = getSelectedIds();
                 if (!ids.length) return;
                 $.ajax({
-                    url: '/admin/forms/batch-process',
+                    url: '/rollins-waimao/forms/batch-process',
                     method: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify({ ids: ids, processed: false }),
@@ -491,7 +491,7 @@
 
             function loadFormDetail(id) {
                 $.ajax({
-                    url: '/admin/api/forms/' + id,
+                    url: '/rollins-waimao/api/forms/' + id,
                     method: 'GET',
                     beforeSend: function() {
                         $('#view-created-at, #view-source, #view-name, #view-email, #view-phone, #view-status, #view-subject, #view-message').text('加载中...');
@@ -528,7 +528,7 @@
             $(document).on('click', '.edit-btn', function() {
                 var id = $(this).data('id');
                 $.ajax({
-                    url: '/admin/api/forms/' + id,
+                    url: '/rollins-waimao/api/forms/' + id,
                     method: 'GET',
                     beforeSend: function() {
                         $('#edit-id').val(''); $('#edit-name, #edit-email, #edit-phone, #edit-subject').val('加载中...');
@@ -569,11 +569,11 @@
 
                 var requestData, url;
                 if (isBatch) {
-                    url = '/admin/forms/batch-delete';
+                    url = '/rollins-waimao/forms/batch-delete';
                     var idStr = $('#delete-id').val();
                     requestData = JSON.stringify({ ids: idStr.split(',').map(Number) });
                 } else {
-                    url = '/admin/forms/' + $('#delete-id').val() + '/delete';
+                    url = '/rollins-waimao/forms/' + $('#delete-id').val() + '/delete';
                 }
 
                 $.ajax({
@@ -600,7 +600,7 @@
                 e.preventDefault();
                 var id = $('#edit-id').val();
                 $.ajax({
-                    url: '/admin/forms/' + id + '/edit',
+                    url: '/rollins-waimao/forms/' + id + '/edit',
                     method: 'POST',
                     data: {
                         name: $('#edit-name').val(),
@@ -636,7 +636,7 @@
         function changePageSize(size) {
             var params = new URLSearchParams(window.location.search);
             params.set('size', size); params.set('page', '0');
-            window.location.href = '/admin/forms?' + params.toString();
+            window.location.href = '/rollins-waimao/forms?' + params.toString();
         }
         function jumpToPage() {
             var page = parseInt($('#jump-page').val());
@@ -645,7 +645,7 @@
             if (page > maxPage) page = maxPage;
             var params = new URLSearchParams(window.location.search);
             params.set('page', page - 1);
-            window.location.href = '/admin/forms?' + params.toString();
+            window.location.href = '/rollins-waimao/forms?' + params.toString();
         }
 
         // ============ Toast ============

@@ -42,7 +42,7 @@
         function loadVideos() {
             currentArtistId = $('artistSelect').value;
             if (!currentArtistId) { $('editor').style.display = 'none'; return; }
-            fetch('/admin/artist-videos/api/' + currentArtistId)
+            fetch('/rollins-waimao/artist-videos/api/' + currentArtistId)
                 .then(r => r.json())
                 .then(data => {
                     videoList = data.videos || [];
@@ -75,7 +75,7 @@
         function uploadThumb(input, itemId) {
             if (!input.files[0]) return;
             var fd = new FormData(); fd.append('file', input.files[0]);
-            fetch('/admin/upload', { method: 'POST', body: fd })
+            fetch('/rollins-waimao/upload', { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(d => {
                     if (d.success) {
@@ -98,7 +98,7 @@
             });
             var fd = new FormData();
             fd.append('videos', JSON.stringify(items));
-            fetch('/admin/artist-videos/save/' + currentArtistId, { method: 'POST', body: fd })
+            fetch('/rollins-waimao/artist-videos/save/' + currentArtistId, { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(d => { toast(d.message, d.success); if (d.success) loadVideos(); });
         }

@@ -177,7 +177,7 @@
         }
 
         function loadSocialLinks() {
-            $.get('/admin/api/social-links', function(data) {
+            $.get('/rollins-waimao/api/social-links', function(data) {
                 var rows = '';
                 if (!data || !data.length) {
                     rows = '<tr><td colspan="6" class="px-3 py-8 text-center text-gray-400"><i class="fa-solid fa-share-nodes text-3xl block mb-2"></i>暂无社交链接，点击"添加链接"开始</td></tr>';
@@ -218,7 +218,7 @@
         function closeSocialModal() { $('#social-modal-overlay').addClass('hidden'); }
 
         function editSocial(id) {
-            $.get('/admin/api/social-links', function(data) {
+            $.get('/rollins-waimao/api/social-links', function(data) {
                 var link = data.find(function(l) { return l.id === id; });
                 if (!link) return;
                 $('#social-id').val(link.id);
@@ -235,7 +235,7 @@
             var id = $('#social-id').val();
             var data = { platform: $('#social-platform').val(), iconClass: $('#social-icon').val(), url: $('#social-url').val(), visible: true, sortOrder: 0 };
             var method = id ? 'PUT' : 'POST';
-            var url = id ? '/admin/api/social-links/' + id : '/admin/api/social-links';
+            var url = id ? '/rollins-waimao/api/social-links/' + id : '/rollins-waimao/api/social-links';
             $.ajax({ url: url, method: method, contentType: 'application/json', data: JSON.stringify(data),
                 success: function() { closeSocialModal(); loadSocialLinks(); showToast(id ? '更新成功' : '添加成功'); },
                 error: function() { showToast('操作失败', 'error'); }
@@ -244,28 +244,28 @@
 
         function deleteSocial(id) {
             if (!confirm('确定删除该社交链接吗？')) return;
-            $.ajax({ url: '/admin/api/social-links/' + id, method: 'DELETE',
+            $.ajax({ url: '/rollins-waimao/api/social-links/' + id, method: 'DELETE',
                 success: function() { loadSocialLinks(); showToast('已删除'); },
                 error: function() { showToast('删除失败', 'error'); }
             });
         }
 
         function toggleSocial(id) {
-            $.post('/admin/api/social-links/' + id + '/toggle', function() { loadSocialLinks(); });
+            $.post('/rollins-waimao/api/social-links/' + id + '/toggle', function() { loadSocialLinks(); });
         }
 
         function moveUp(id) { reorder(id, -1); }
         function moveDown(id) { reorder(id, 1); }
 
         function reorder(id, direction) {
-            $.get('/admin/api/social-links', function(data) {
+            $.get('/rollins-waimao/api/social-links', function(data) {
                 var idx = data.findIndex(function(l) { return l.id === id; });
                 if (idx < 0) return;
                 var newIdx = idx + direction;
                 if (newIdx < 0 || newIdx >= data.length) return;
                 var tmp = data[idx]; data[idx] = data[newIdx]; data[newIdx] = tmp;
                 var ids = data.map(function(l) { return l.id; });
-                $.ajax({ url: '/admin/api/social-links/reorder', method: 'POST', contentType: 'application/json', data: JSON.stringify(ids),
+                $.ajax({ url: '/rollins-waimao/api/social-links/reorder', method: 'POST', contentType: 'application/json', data: JSON.stringify(ids),
                     success: function() { loadSocialLinks(); },
                     error: function() { showToast('排序失败', 'error'); }
                 });
@@ -280,7 +280,7 @@
 
         // ===== 翻译API配置 =====
         function loadTranslationConfig() {
-            $.get('/admin/api/translation-config', function(data) {
+            $.get('/rollins-waimao/api/translation-config', function(data) {
                 if (data.success && data.config) {
                     var c = data.config;
                     $('#cfg-enabled').val(c.enabled ? 'true' : 'false');
@@ -314,7 +314,7 @@
                 model: $('#cfg-model').val().trim()
             };
             $.ajax({
-                url: '/admin/api/translation-config',
+                url: '/rollins-waimao/api/translation-config',
                 method: 'POST',
                 contentType: 'application/json',
                 data: JSON.stringify(data),
@@ -326,7 +326,7 @@
         function clearTranslationCache() {
             if (!confirm('确定清除所有翻译缓存吗？清除后，下次访问将重新调用API翻译。')) return;
             $.ajax({
-                url: '/admin/api/translation-config/clear-cache',
+                url: '/rollins-waimao/api/translation-config/clear-cache',
                 method: 'POST',
                 success: function(data) {
                     if (data.success) {

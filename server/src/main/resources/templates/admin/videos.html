@@ -94,12 +94,12 @@
         $('videoForm').addEventListener('submit', function(e){
             e.preventDefault();
             var fd = new FormData(this);
-            fetch('/admin/videos/save', { method: 'POST', body: fd }).then(r => r.json()).then(function(d) {
+            fetch('/rollins-waimao/videos/save', { method: 'POST', body: fd }).then(r => r.json()).then(function(d) {
                 toast(d.message, d.success); if (d.success) { hideForm(); setTimeout(function(){location.reload()},500); }
             });
         });
-        function toggleFeat(id){ fetch('/admin/videos/toggle-featured/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);if(d.success)location.reload();}); }
-        function delVideo(id){ if(confirm('确定删除？'))fetch('/admin/videos/delete/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);if(d.success)location.reload();}); }
+        function toggleFeat(id){ fetch('/rollins-waimao/videos/toggle-featured/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);if(d.success)location.reload();}); }
+        function delVideo(id){ if(confirm('确定删除？'))fetch('/rollins-waimao/videos/delete/'+id,{method:'POST'}).then(r=>r.json()).then(function(d){toast(d.message,d.success);if(d.success)location.reload();}); }
     </script>
 </body>
 </html>

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/admin/orders")
+@RequestMapping("/rollins-waimao/orders")
 public class OrderController {
 
     private final OrderService orderService;
@@ -118,7 +118,7 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("message", "操作失败：" + e.getMessage());
             redirectAttributes.addFlashAttribute("messageType", "error");
         }
-        return "redirect:/admin/orders/view/" + id;
+        return "redirect:/rollins-waimao/orders/view/" + id;
     }
 
     /**
@@ -134,7 +134,7 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("message", "取消订单失败：" + e.getMessage());
             redirectAttributes.addFlashAttribute("messageType", "error");
         }
-        return "redirect:/admin/orders";
+        return "redirect:/rollins-waimao/orders";
     }
 
     /**
@@ -150,6 +150,6 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("message", "删除订单失败：" + e.getMessage());
             redirectAttributes.addFlashAttribute("messageType", "error");
         }
-        return "redirect:/admin/orders";
+        return "redirect:/rollins-waimao/orders";
     }
 }

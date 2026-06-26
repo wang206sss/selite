@@ -22,14 +22,14 @@ public class VideoController {
     }
 
     // API: 获取所有视频
-    @GetMapping("/admin/videos/api/all")
+    @GetMapping("/rollins-waimao/videos/api/all")
     @ResponseBody
     public List<Video> apiAllVideos() {
         return videoService.findAll();
     }
 
     // 管理页面
-    @GetMapping("/admin/videos")
+    @GetMapping("/rollins-waimao/videos")
     public String adminVideos(Model model) {
         model.addAttribute("videos", videoService.findAll());
         model.addAttribute("activePage", "videos");
@@ -37,7 +37,7 @@ public class VideoController {
     }
 
     // 保存视频
-    @PostMapping("/admin/videos/save")
+    @PostMapping("/rollins-waimao/videos/save")
     @ResponseBody
     public Map<String, Object> saveVideo(@RequestParam(required = false) Long id,
                                           @RequestParam String title,
@@ -99,14 +99,14 @@ public class VideoController {
         }
     }
 
-    @PostMapping("/admin/videos/delete/{id}")
+    @PostMapping("/rollins-waimao/videos/delete/{id}")
     @ResponseBody
     public Map<String, Object> deleteVideo(@PathVariable Long id) {
         try { videoService.delete(id); return Map.of("success", true, "message", "已删除"); }
         catch (Exception e) { return Map.of("success", false, "message", e.getMessage()); }
     }
 
-    @PostMapping("/admin/videos/toggle-featured/{id}")
+    @PostMapping("/rollins-waimao/videos/toggle-featured/{id}")
     @ResponseBody
     public Map<String, Object> toggleFeatured(@PathVariable Long id) {
         Video v = videoService.findById(id).orElse(null);

@@ -3,9 +3,14 @@
 <head>
     <!-- 引入header中的资源片段（包含CSS、JS等） -->
     <th:block th:replace="~{fragments/header :: header-resources}"></th:block>
-    <title>萨克斯艺术家 - 萨克斯资讯</title>
-    
-    
+    <title th:text="${seoTitle}">萨克斯艺术家</title>
+    <meta name="description" th:attr="content=${seoDescription}">
+    <meta name="keywords" th:attr="content=${seoKeywords}">
+    <meta property="og:title" th:attr="content=${seoTitle}">
+    <meta property="og:description" th:attr="content=${seoDescription}">
+    <meta property="og:image" th:attr="content=${seoOgImage}">
+
+
     
     
     <style>
@@ -50,7 +55,7 @@
         
         <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-white scroll-indicator">
             <a th:href="${showFeaturedArtist ? '#featured-artist' : '#artist-detail'}" class="flex flex-col items-center opacity-80 hover:opacity-100 transition-opacity">
-                <span class="text-sm mb-2">向下滚动</span>
+                <span class="text-sm mb-2" th:text="#{artist_detail.scroll_down}">向下滚动</span>
                 <i class="fa fa-chevron-down"></i>
             </a>
         </div>
@@ -61,7 +66,7 @@
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-8 sm:mb-16">
                 <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4" th:text="#{artist.featured}">精选艺术家</h2>
-                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">这些杰出的萨克斯演奏家以其独特的风格和卓越的技巧，为全球听众带来震撼心灵的音乐体验</p>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap" th:text="#{artist.featured_desc}">这些杰出的萨克斯演奏家以其独特的风格和卓越的技巧，为全球听众带来震撼心灵的音乐体验</p>
             </div>
             
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center" th:each="artist : ${featuredArtists}">
@@ -69,7 +74,7 @@
                     <img th:src="${artist.imageUrl}" th:alt="${artist.name}" class="w-full h-auto rounded-xl shadow-xl object-cover">
                     <div class="absolute -bottom-6 -right-6 bg-primary text-white p-6 rounded-xl shadow-lg hidden md:block">
                         <div class="text-4xl font-bold">25+</div>
-                        <div>音乐专辑</div>
+                        <div th:text="#{artist_detail.music_albums}">音乐专辑</div>
                     </div>
                 </div>
                 
@@ -88,7 +93,7 @@
                                 <i class="fa fa-trophy"></i>
                             </div>
                             <div class="ml-4">
-                                <h4 class="font-medium text-neutral-800">多项国际大奖得主</h4>
+                                <h4 class="font-medium text-neutral-800" th:text="#{artist_detail.intl_awards}">多项国际大奖得主</h4>
                                 <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${artist.achievements}">
                                     曾获格莱美最佳爵士演奏奖、国际爵士萨克斯大赛金奖等多项殊荣
                                 </p>
@@ -100,7 +105,7 @@
                                 <i class="fa fa-globe"></i>
                             </div>
                             <div class="ml-4">
-                                <h4 class="font-medium text-neutral-800">全球巡演</h4>
+                                <h4 class="font-medium text-neutral-800" th:text="#{artist_detail.global_tour}">全球巡演</h4>
                                 <p class="text-sm text-neutral-600 mt-1 text-auto-wrap">足迹遍布50多个国家，在著名音乐厅如卡内基音乐厅、皇家阿尔伯特音乐厅等演出</p>
                             </div>
                         </div>
@@ -110,7 +115,7 @@
                                 <i class="fa fa-book"></i>
                             </div>
                             <div class="ml-4">
-                                <h4 class="font-medium text-neutral-800">音乐教育者</h4>
+                                <h4 class="font-medium text-neutral-800" th:text="#{artist_detail.music_educator}">音乐教育者</h4>
                                 <p class="text-sm text-neutral-600 mt-1 text-auto-wrap">在伯克利音乐学院、茱莉亚音乐学院等知名院校担任客座教授</p>
                             </div>
                         </div>
@@ -137,7 +142,7 @@
                     <img th:src="${currentArtist.imageUrl}" th:alt="${currentArtist.name}" class="w-full h-auto rounded-xl shadow-xl object-cover">
                     <div class="absolute -bottom-6 -right-6 bg-primary text-white p-6 rounded-xl shadow-lg hidden md:block">
                         <div class="text-4xl font-bold">25+</div>
-                        <div>音乐专辑</div>
+                        <div th:text="#{artist_detail.music_albums}">音乐专辑</div>
                     </div>
                 </div>
                 
@@ -156,7 +161,7 @@
                                 <i class="fa fa-trophy"></i>
                             </div>
                             <div class="ml-4">
-                                <h4 class="font-medium text-neutral-800">重要成就</h4>
+                                <h4 class="font-medium text-neutral-800" th:text="#{artist_detail.important_achievements}">重要成就</h4>
                                 <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${currentArtist.achievements}">
                                     曾获格莱美最佳爵士演奏奖、国际爵士萨克斯大赛金奖等多项殊荣
                                 </p>
@@ -168,7 +173,7 @@
                                 <i class="fa fa-music"></i>
                             </div>
                             <div class="ml-4">
-                                <h4 class="font-medium text-neutral-800">代表作品</h4>
+                                <h4 class="font-medium text-neutral-800" th:text="#{artist_detail.representative_works}">代表作品</h4>
                                 <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${currentArtist.representativeWorks}">
                                     代表作品包括《午夜萨克斯》、《蓝色忧郁》等
                                 </p>
@@ -180,7 +185,7 @@
                                 <i class="fa fa-calendar"></i>
                             </div>
                             <div class="ml-4">
-                                <h4 class="font-medium text-neutral-800">活跃年代</h4>
+                                <h4 class="font-medium text-neutral-800" th:text="#{artist_detail.active_years}">活跃年代</h4>
                                 <p class="text-sm text-neutral-600 mt-1 text-auto-wrap" th:text="${currentArtist.activeYears}">
                                     2000年至今
                                 </p>
@@ -205,8 +210,8 @@
     <section th:if="${currentArtist != null && currentArtist.hotAlbums != null && !currentArtist.hotAlbums.isEmpty()}" class="py-10 sm:py-20 bg-white">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-8 sm:mb-16">
-                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">热门专辑</h2>
-                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">探索艺术家们的经典作品，感受萨克斯音乐的无限魅力</p>
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4" th:text="#{artist_detail.hot_albums}">热门专辑</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap" th:text="#{artist_detail.hot_albums_desc}">探索艺术家们的经典作品，感受萨克斯音乐的无限魅力</p>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
                 <div th:each="album : ${currentArtist.hotAlbums}" class="group">
@@ -231,7 +236,7 @@
     <section th:if="${currentArtist != null && currentArtist.growthExperience != null && !currentArtist.growthExperience.isEmpty()}" class="py-10 sm:py-20 bg-neutral-100">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-8 sm:mb-16">
-                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">艺术家成长历程</h2>
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4" th:text="#{artist_detail.growth_title}">艺术家成长历程</h2>
                 <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap" th:text="'见证' + ${currentArtist.name} + '的音乐旅程'">艺术家成长经历</p>
             </div>
             <div class="max-w-3xl mx-auto" id="growth-content">
@@ -258,7 +263,12 @@
                     }
                 }
             </style>
-            <script>
+            <script th:inline="javascript">
+        /*<![CDATA[*/
+        var i18nArtistSubscribed = /*[[#{artist_detail.subscribed}]]*/ "订阅成功！您将收到艺术家的最新动态";
+        var i18nArtistSubscribing = /*[[#{artist_detail.subscribing}]]*/ " 订阅中...";
+        /*]]>*/
+
                 // 移动端：年份移到副标题前面
                 (function() {
                     if (window.innerWidth >= 640) return;
@@ -285,8 +295,8 @@
     <section id="upcoming-events" class="py-10 sm:py-20 bg-white">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-8 sm:mb-16">
-                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">近期演出</h2>
-                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">亲临现场，感受萨克斯音乐的震撼魅力，与艺术家近距离接触</p>
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4" th:text="#{artist_detail.shows_title}">近期演出</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap" th:text="#{artist_detail.shows_desc}">亲临现场，感受萨克斯音乐的震撼魅力，与艺术家近距离接触</p>
             </div>
             
             <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
@@ -404,8 +414,8 @@
     <section class="py-10 sm:py-20 bg-neutral-800 text-white">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-8 sm:mb-16">
-                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4">精彩瞬间</h2>
-                <p class="text-neutral-300 max-w-3xl mx-auto">回顾艺术家们在舞台上的精彩表演和幕后故事</p>
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4" th:text="#{artist_detail.gallery_title}">精彩瞬间</h2>
+                <p class="text-neutral-300 max-w-3xl mx-auto" th:text="#{artist_detail.gallery_desc}">回顾艺术家们在舞台上的精彩表演和幕后故事</p>
             </div>
             
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -447,8 +457,8 @@
     <section th:if="${artists != null && !artists.isEmpty()}" class="py-10 sm:py-20 bg-neutral-100">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-8 sm:mb-16">
-                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4">国际知名艺术家</h2>
-                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap">来自世界各地的杰出萨克斯演奏家，他们用音乐跨越文化界限，带来无与伦比的艺术享受</p>
+                <h2 class="text-2xl sm:text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-neutral-800 mb-3 sm:mb-4" th:text="#{artist_detail.intl_artists}">国际知名艺术家</h2>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-3xl mx-auto text-auto-wrap" th:text="#{artist_detail.intl_artists_desc}">来自世界各地的杰出萨克斯演奏家，他们用音乐跨越文化界限，带来无与伦比的艺术享受</p>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 <a th:each="a : ${artists}" th:href="@{/saxophone_artists/{id}(id=${a.id})}" class="bg-white rounded-xl shadow-card hover:shadow-card-hover overflow-hidden group transition-all duration-300 hover:-translate-y-1 block">
@@ -475,7 +485,7 @@
                 </a>
             </div>
             <div class="text-center mt-8 sm:mt-12">
-                <a th:href="@{/yishujia}" class="inline-flex items-center px-4 py-3 bg-white text-neutral-800 border border-neutral-300 rounded-lg hover:bg-neutral-50 transition-all font-medium shadow-sm hover:shadow-md text-clamp-btn">查看全部艺术家 <i class="fa fa-long-arrow-right ml-2"></i></a>
+                <a th:href="@{/yishujia}" class="inline-flex items-center px-4 py-3 bg-white text-neutral-800 border border-neutral-300 rounded-lg hover:bg-neutral-50 transition-all font-medium shadow-sm hover:shadow-md text-clamp-btn"><span th:text="#{artist_detail.view_all_artists}">查看全部艺术家</span> <i class="fa fa-long-arrow-right ml-2"></i></a>
             </div>
         </div>
     </section>
@@ -487,26 +497,26 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2">
                     <div class="p-6 sm:p-8 md:p-12 flex flex-col justify-center">
                         <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-neutral-800 mb-4" th:text="#{artist.subscribe_title}">订阅艺术家动态</h2>
-                        <p class="text-neutral-600 mb-6 text-auto-wrap text-auto-wrap">
+                        <p class="text-neutral-600 mb-6 text-auto-wrap text-auto-wrap" th:text="#{artist_detail.subscribe_desc}">
                             第一时间获取艺术家的最新演出信息、新专辑发布通知和独家内容，成为第一个了解他们音乐旅程的粉丝
                         </p>
                         <form class="space-y-4">
                             <div>
-                                <label for="subscribe-name" class="block text-sm font-medium text-neutral-700 mb-1">姓名</label>
+                                <label for="subscribe-name" class="block text-sm font-medium text-neutral-700 mb-1" th:text="#{artist_detail.name_label}">姓名</label>
                                 <input type="text" id="subscribe-name" 
                                     class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom"
-                                    placeholder="请输入您的姓名">
+                                    th:placeholder="#{artist_detail.name_placeholder}" placeholder="请输入您的姓名">
                             </div>
                             <div>
-                                <label for="subscribe-email" class="block text-sm font-medium text-neutral-700 mb-1">邮箱 *</label>
+                                <label for="subscribe-email" class="block text-sm font-medium text-neutral-700 mb-1" th:text="#{artist_detail.email_label}">邮箱 *</label>
                                 <input type="email" id="subscribe-email" required
                                     class="w-full px-4 py-3 rounded-lg border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom"
-                                    placeholder="请输入您的邮箱">
+                                    th:placeholder="#{artist_detail.email_placeholder}" placeholder="请输入您的邮箱">
                             </div>
                             <div>
                                 <label class="flex items-center">
                                     <input type="checkbox" class="w-4 h-4 text-primary focus:ring-primary border-neutral-300 rounded">
-                                    <span class="ml-2 text-sm text-neutral-600 text-auto-wrap">我希望收到选定艺术家的独家内容和优惠信息</span>
+                                    <span class="ml-2 text-sm text-neutral-600 text-auto-wrap" th:text="#{artist_detail.consent_text}">我希望收到选定艺术家的独家内容和优惠信息</span>
                                 </label>
                             </div>
                             <button type="submit" 
@@ -530,7 +540,12 @@
     <!-- 通知提示容器 -->
     <div id="notification-container" class="fixed top-20 right-4 z-50"></div>
 
-    <script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var i18nArtistSubscribed = /*[[#{artist_detail.subscribed}]]*/ "订阅成功！您将收到艺术家的最新动态";
+        var i18nArtistSubscribing = /*[[#{artist_detail.subscribing}]]*/ " 订阅中...";
+        /*]]>*/
+
         // 添加通知容器
         document.addEventListener('DOMContentLoaded', function() {
             // 检查是否已存在通知容器，如果不存在则创建
@@ -576,7 +591,7 @@
                         submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 订阅中...';
                         
                         setTimeout(() => {
-                            showNotification('订阅成功！您将收到艺术家的最新动态', 'success');
+                            showNotification(i18nArtistSubscribed, 'success');
                             submitBtn.disabled = false;
                             submitBtn.innerHTML = originalText;
                             subscribeForm.reset();

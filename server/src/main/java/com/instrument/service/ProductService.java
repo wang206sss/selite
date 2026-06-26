@@ -27,10 +27,13 @@ public interface ProductService {
     
     // 搜索功能
     Page<Product> searchProducts(String keyword, Pageable pageable);
-    
+
     // 价格范围筛选
     Page<Product> getProductsByPriceRange(String priceRange, Pageable pageable);
-    
+
+    // 获取所有不同的适用人群
+    List<String> getDistinctTargetAudiences();
+
     // 获取已发布的产品（前端显示用）
     List<Product> getPublishedProducts();
     Page<Product> getPublishedProducts(Pageable pageable);

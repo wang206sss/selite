@@ -43,7 +43,7 @@
 
         <!-- 搜索筛选 -->
         <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
-            <form method="get" action="/admin/orders" class="flex flex-wrap gap-3 items-end">
+            <form method="get" action="/rollins-waimao/orders" class="flex flex-wrap gap-3 items-end">
                 <div>
                     <label class="block text-xs text-neutral-500 mb-1">订单编号</label>
                     <input type="text" name="orderNumber" th:value="${searchParams != null ? searchParams['orderNumber'] : ''}"
@@ -65,7 +65,7 @@
                 <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90 transition-colors">
                     <i class="fa fa-search mr-1"></i>搜索
                 </button>
-                <a href="/admin/orders" class="px-4 py-2 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50 transition-colors">
+                <a href="/rollins-waimao/orders" class="px-4 py-2 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50 transition-colors">
                     <i class="fa fa-refresh mr-1"></i>重置
                 </a>
             </form>
@@ -124,11 +124,11 @@
                             </td>
                             <td class="px-3 py-3 text-xs text-neutral-500" th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>
                             <td class="px-3 py-3">
-                                <a th:href="@{/admin/orders/view/{id}(id=${order.id})}"
+                                <a th:href="@{/rollins-waimao/orders/view/{id}(id=${order.id})}"
                                    class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-500 text-white text-xs rounded-lg hover:bg-blue-600 transition-colors mr-1">
                                     <i class="fa fa-eye"></i>查看
                                 </a>
-                                <form th:action="@{/admin/orders/delete/{id}(id=${order.id})}" method="post" style="display:inline"
+                                <form th:action="@{/rollins-waimao/orders/delete/{id}(id=${order.id})}" method="post" style="display:inline"
                                       onsubmit="return confirm('确定要删除此订单吗？')">
                                     <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-500 text-white text-xs rounded-lg hover:bg-red-600 transition-colors">
                                         <i class="fa-solid fa-trash"></i>删除
@@ -153,19 +153,19 @@
                 <span class="text-sm text-neutral-500">共 <span class="font-medium text-neutral-700" th:text="${totalItems}">0</span> 条订单</span>
                 <div class="flex items-center gap-1">
                     <a th:if="${currentPage > 0}"
-                       th:href="@{/admin/orders(page=${currentPage - 1}, size=10, orderNumber=${searchParams != null ? searchParams['orderNumber'] : ''}, status=${searchParams != null ? searchParams['status'] : ''})}"
+                       th:href="@{/rollins-waimao/orders(page=${currentPage - 1}, size=10, orderNumber=${searchParams != null ? searchParams['orderNumber'] : ''}, status=${searchParams != null ? searchParams['status'] : ''})}"
                        class="pagination-item"><i class="fa fa-chevron-left text-xs"></i></a>
 
                     <th:block th:each="p : ${#numbers.sequence(0, totalPages - 1)}">
                         <th:block th:if="${p >= currentPage - 2 and p <= currentPage + 2}">
-                            <a th:href="@{/admin/orders(page=${p}, size=10, orderNumber=${searchParams != null ? searchParams['orderNumber'] : ''}, status=${searchParams != null ? searchParams['status'] : ''})}"
+                            <a th:href="@{/rollins-waimao/orders(page=${p}, size=10, orderNumber=${searchParams != null ? searchParams['orderNumber'] : ''}, status=${searchParams != null ? searchParams['status'] : ''})}"
                                th:text="${p + 1}"
                                th:class="${p == currentPage ? 'pagination-item pagination-item-active' : 'pagination-item'}"></a>
                         </th:block>
                     </th:block>
 
                     <a th:if="${currentPage < totalPages - 1}"
-                       th:href="@{/admin/orders(page=${currentPage + 1}, size=10, orderNumber=${searchParams != null ? searchParams['orderNumber'] : ''}, status=${searchParams != null ? searchParams['status'] : ''})}"
+                       th:href="@{/rollins-waimao/orders(page=${currentPage + 1}, size=10, orderNumber=${searchParams != null ? searchParams['orderNumber'] : ''}, status=${searchParams != null ? searchParams['status'] : ''})}"
                        class="pagination-item"><i class="fa fa-chevron-right text-xs"></i></a>
                 </div>
             </div>

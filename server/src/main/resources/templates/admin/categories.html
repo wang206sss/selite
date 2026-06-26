@@ -155,154 +155,111 @@
 
             <!-- 添加分类卡片 -->
             <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 card-hover">
-                <h2 class="text-2xl font-bold text-gray-800 mb-6">添加新分类</h2>
-                <form action="/admin/categories" method="post" class="flex flex-col sm:flex-row gap-4">
-                    <input type="text" name="category" placeholder="输入分类名称" required
-                        class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
-                    <button type="submit" class="btn-primary whitespace-nowrap">
-                        <i class="fa fa-plus mr-2"></i>添加分类
-                    </button>
-                </form>
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">添加新产品分类</h2>
+                <div class="flex flex-wrap gap-3">
+                    <input type="text" id="newProdCatName" placeholder="分类名称(显示)" required class="flex-1 min-w-[160px] px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    <input type="text" id="newProdCatCode" placeholder="标识码(如saxophone)" class="w-40 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    <button id="addCatBtn" type="button" class="btn-primary whitespace-nowrap"><i class="fa fa-plus mr-2"></i>添加分类</button>
+                </div>
+                <p class="text-xs text-gray-400 mt-2">标识码用于代码引用和翻译，留空自动从名称生成</p>
             </div>
 
             <!-- 分类列表卡片 -->
             <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover">
                 <div class="p-6 border-b border-gray-200 flex justify-between items-center">
                     <h2 class="text-2xl font-bold text-gray-800">分类列表</h2>
-                    <button id="toggleCategories" type="button" class="btn-secondary flex items-center px-3 py-2">
-                        <i id="toggleIcon" class="fa fa-chevron-down mr-2 transition-transform"></i>
-                        <span id="toggleText" class="text-sm">展开</span>
-                    </button>
+                    <span class="text-sm text-gray-400" id="catCount">加载中...</span>
                 </div>
-                <div id="categoriesContent" class="overflow-x-auto hidden">
+                <div id="categoriesContent" class="overflow-x-auto">
                     <div class="i18n-table-wrapper"><table class="i18n-table min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">分类名称</th>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200" th:if="${not #lists.isEmpty(categories)}">
-                            <tr th:each="category : ${categories}">
-                                <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${category}"></td>
-                                <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <button class="text-primary hover:text-primary/80 mr-4 edit-category" th:data-category="${category}">
-                                        <i class="fa fa-edit mr-1"></i>编辑
-                                    </button>
-                                    <form action="/admin/categories/delete" method="post" class="inline-block">
-                                        <input type="hidden" name="category" th:value="${category}">
-                                        <button type="submit" class="text-danger hover:text-danger/80" onclick="return confirm('确定要删除这个分类吗？')">
-                                            <i class="fa-solid fa-trash mr-1"></i>删除
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tbody th:unless="${not #lists.isEmpty(categories)}">
-                            <tr>
-                                <td colspan="2" class="px-3 py-12 text-center text-gray-500">
-                                    <div class="flex flex-col items-center justify-center">
-                                        <i class="fa fa-folder-open text-4xl mb-4 text-gray-300"></i>
-                                        <p>暂无分类数据</p>
-                                        <p class="text-sm mt-2">点击上方的"添加分类"按钮创建第一个分类</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
+                        <thead class="bg-gray-50"><tr>
+                            <th class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase">分类名称</th>
+                            <th class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase">标识码</th>
+                            <th class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase w-24">操作</th>
+                        </tr></thead>
+                        <tbody id="catTableBody"><tr><td colspan="3" class="text-center py-8 text-gray-400">加载中...</td></tr></tbody>
                     </table></div>
+                </div>
             </div>
 
             <!-- 编辑分类模态框 -->
             <div id="editCategoryModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
                 <div class="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full mx-4">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-xl font-bold text-gray-800">编辑分类</h3>
-                        <button id="closeModal" class="text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-xmark text-xl"></i>
-                        </button>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">编辑分类</h3>
+                    <input type="hidden" id="oldCategoryInput">
+                    <div class="mb-3"><label class="block text-sm font-medium text-gray-700 mb-1">名称</label><input type="text" id="newCategoryInput" class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"></div>
+                    <div class="mb-3"><label class="block text-sm font-medium text-gray-700 mb-1">标识码</label><input type="text" id="editCatCode" class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"></div>
+                    <div class="flex justify-end gap-3 mt-4">
+                        <button onclick="document.getElementById('editCategoryModal').classList.add('hidden')" class="btn-secondary">取消</button>
+                        <button onclick="doUpdateCat()" class="btn-primary"><i class="fa fa-save mr-1"></i>保存</button>
                     </div>
-                    <form id="editCategoryForm" action="/admin/categories/update" method="post">
-                        <input type="hidden" name="oldCategory" id="oldCategoryInput">
-                        <div class="mb-4">
-                            <label for="newCategoryInput" class="block text-sm font-medium text-gray-700 mb-2">新分类名称</label>
-                            <input type="text" id="newCategoryInput" name="newCategory" required
-                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
-                        </div>
-                        <div class="flex justify-end gap-3">
-                            <button type="button" id="cancelEdit" class="btn-secondary">取消</button>
-                            <button type="submit" class="btn-primary">保存更改</button>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        // 编辑分类功能
-        document.addEventListener('DOMContentLoaded', function() {
-            const editButtons = document.querySelectorAll('.edit-category');
-            const editModal = document.getElementById('editCategoryModal');
-            const closeModal = document.getElementById('closeModal');
-            const cancelEdit = document.getElementById('cancelEdit');
-            const oldCategoryInput = document.getElementById('oldCategoryInput');
-            const newCategoryInput = document.getElementById('newCategoryInput');
-            const toggleBtn = document.getElementById('toggleCategories');
-            const toggleIcon = document.getElementById('toggleIcon');
-            const toggleText = document.getElementById('toggleText');
-            const categoriesContent = document.getElementById('categoriesContent');
+        // 存储分类的code，用于编辑时回填
+        var catCodeMap = {};
 
-            editButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const category = this.getAttribute('data-category');
-                    oldCategoryInput.value = category;
-                    newCategoryInput.value = category;
-                    editModal.classList.remove('hidden');
+        function loadCatList() {
+            fetch('/rollins-waimao/categories/api').then(function(r){return r.json()}).then(function(data){
+                var cats = Array.from(data||[]);
+                document.getElementById('catCount').textContent = '共 '+cats.length+' 个分类';
+                catCodeMap = {};
+                var h = '';
+                cats.forEach(function(c){
+                    var name = typeof c === 'string' ? c : (c.name || '');
+                    var code = typeof c === 'string' ? '' : (c.code || '');
+                    catCodeMap[name] = code;
+                    var codeCell = code ? '<code class="bg-gray-100 px-2 py-0.5 rounded text-gray-600">'+escapeHtml(code)+'</code>' : '<span class="text-gray-300">-</span>';
+                    h += '<tr class="hover:bg-gray-50"><td class="px-3 py-4 text-sm font-medium text-gray-900">'+escapeHtml(name)+'</td>';
+                    h += '<td class="px-3 py-4 text-xs font-mono">'+codeCell+'</td>';
+                    h += '<td class="px-3 py-4 text-sm"><button onclick="editCat(\''+escapeAttr(name)+'\')" class="text-primary hover:text-primary/80 mr-3"><i class="fa fa-edit mr-1"></i>编辑</button>';
+                    h += '<button onclick="deleteCat(\''+escapeAttr(name)+'\')" class="text-red-500 hover:text-red-700"><i class="fa fa-trash mr-1"></i>删除</button></td></tr>';
                 });
+                document.getElementById('catTableBody').innerHTML = h || '<tr><td colspan="3" class="text-center py-8 text-gray-400">暂无分类</td></tr>';
             });
+        }
 
-            closeModal.addEventListener('click', function() {
-                editModal.classList.add('hidden');
+        function escapeHtml(s) {
+            var d = document.createElement('div');
+            d.appendChild(document.createTextNode(s));
+            return d.innerHTML;
+        }
+        function escapeAttr(s) {
+            return s.replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function editCat(name) {
+            document.getElementById('oldCategoryInput').value = name;
+            document.getElementById('newCategoryInput').value = name;
+            document.getElementById('editCatCode').value = catCodeMap[name] || '';
+            document.getElementById('editCategoryModal').classList.remove('hidden');
+        }
+        function doUpdateCat() {
+            var o = document.getElementById('oldCategoryInput').value;
+            var n = document.getElementById('newCategoryInput').value.trim();
+            var cd = document.getElementById('editCatCode').value.trim();
+            if(!n){alert('请输入名称');return}
+            var d = new FormData(); d.append('oldCategory',o); d.append('newCategory',n);
+            if(cd) d.append('newCode', cd);
+            fetch('/rollins-waimao/categories/update',{method:'POST',body:d}).then(function(r){
+                if(r.redirected){loadCatList();document.getElementById('editCategoryModal').classList.add('hidden');window.toast && toast('更新成功',true)}
             });
-
-            cancelEdit.addEventListener('click', function() {
-                editModal.classList.add('hidden');
+        }
+        function deleteCat(n){if(!confirm('确定删除"'+n+'"？'))return;var d=new FormData();d.append('category',n);fetch('/rollins-waimao/categories/delete',{method:'POST',body:d}).then(function(r){if(r.redirected){loadCatList();window.toast && toast('删除成功',true)}})}
+        document.getElementById('addCatBtn').addEventListener('click',function(){
+            var n=document.getElementById('newProdCatName').value.trim();
+            var cd=document.getElementById('newProdCatCode').value.trim();
+            if(!n){alert('请输入分类名称');return}
+            var d=new FormData();d.append('category',n);
+            if(cd) d.append('code', cd);
+            fetch('/rollins-waimao/categories',{method:'POST',body:d}).then(function(r){
+                if(r.redirected){document.getElementById('newProdCatName').value='';document.getElementById('newProdCatCode').value='';loadCatList();window.toast && toast('添加成功',true)}
             });
-
-            // 点击模态框外部关闭
-            editModal.addEventListener('click', function(event) {
-                if (event.target === editModal) {
-                    editModal.classList.add('hidden');
-                }
-            });
-
-            // 处理成功和错误消息
-            const message = document.querySelector('.message');
-            const error = document.querySelector('.error');
-
-            if (message || error) {
-                setTimeout(() => {
-                    if (message) message.remove();
-                    if (error) error.remove();
-                }, 3000);
-            }
-
-            // 折叠/展开分类列表（默认折叠）
-            if (toggleBtn && categoriesContent) {
-                // 确保默认折叠
-                categoriesContent.classList.add('hidden');
-                // 初始化图标与文案
-                if (toggleIcon) toggleIcon.classList.remove('rotate-180');
-                if (toggleText) toggleText.textContent = '展开';
-
-                toggleBtn.addEventListener('click', function() {
-                    const willShow = categoriesContent.classList.contains('hidden');
-                    categoriesContent.classList.toggle('hidden');
-                    if (toggleIcon) toggleIcon.classList.toggle('rotate-180');
-                    if (toggleText) toggleText.textContent = willShow ? '收起' : '展开';
-                });
-            }
         });
+        loadCatList();
     </script>
 </body>
 </html>

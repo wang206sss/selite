@@ -581,8 +581,12 @@
                     currentCurrency = mapped;
                     localStorage.setItem('currency', mapped);
                 }
-                // 设置cookie供后端CookieLocaleResolver读取
-                document.cookie = 'lang=' + code + ';path=/;max-age=31536000;SameSite=Lax';
+                // 设置cookie供后端CookieLocaleResolver读取（必要cookie）
+                if (window.CookieManager) {
+                    window.CookieManager.setNecessaryCookie('lang', code, 365);
+                } else {
+                    document.cookie = 'lang=' + code + ';path=/;max-age=31536000;SameSite=Lax';
+                }
                 refreshAll();
                 // 更新URL中的lang参数，避免旧参数覆盖cookie
                 var url = new URL(window.location.href);
@@ -625,6 +629,7 @@
 <th:block th:fragment="header-resources">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="/css/tailwind.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.loli.net/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -647,4 +652,15 @@
             width: 100%;
         }
     </style>
+    <script th:inline="javascript">
+        // 全局分类翻译函数 — 所有页面共享
+        window.__catI18n = {
+            '爵士风格': /*[[#{artist.style_jazz}]]*/ 'Jazz',
+            '古典风格': /*[[#{artist.style_classical}]]*/ 'Classical',
+            '现代流行': /*[[#{artist.style_modern}]]*/ 'Modern Pop',
+            '拉丁风格': /*[[#{artist.style_latin}]]*/ 'Latin'
+        };
+        window.__t = function(name) { return window.__catI18n[name] || name; };
+        // 页面可以扩展: Object.assign(window.__catI18n, { '分类名':'Translated' });
+    </script>
 </th:block>

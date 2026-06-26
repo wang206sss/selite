@@ -25,36 +25,41 @@ public class ContactController {
     @GetMapping("/contact")
     public String showContactForm(Model model) {
         model.addAttribute("contactMessage", new ContactMessage());
+        // Google Maps 多位置：用 | 分隔，每处格式为 "名称,城市" 或 "纬度,经度"
+        model.addAttribute("contactMapQuery",
+            "Zhangbei+Zhangjiakou+Hebei+China|"
+            + "Beijing+China|"
+            + "Boston+MA+USA");
         return "contact";
     }
 
     /**
-     * 处理联系表单提交
+     * 处理联系表单提交（支持普通表单和AJAX请求）
      */
     @PostMapping("/contact")
-    public String submitContactForm(@Valid @ModelAttribute ContactMessage contactMessage,
-                                   BindingResult bindingResult,
-                                   @RequestParam(required = false, defaultValue = "联系我们") String source,
-                                   RedirectAttributes redirectAttributes) {
+    @ResponseBody
+    public java.util.Map<String, Object> submitContactForm(
+            @Valid @ModelAttribute ContactMessage contactMessage,
+            BindingResult bindingResult,
+            @RequestParam(required = false, defaultValue = "联系我们") String source) {
+        java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
         if (bindingResult.hasErrors()) {
-            return "contact";
+            result.put("success", false);
+            result.put("message", "请检查表单填写是否完整");
+            return result;
         }
-
         try {
             contactMessage.setSource(source);
             contactMessage.setCreatedAt(LocalDateTime.now());
             contactMessage.setProcessed(false);
             contactMessageService.saveMessage(contactMessage);
-            redirectAttributes.addFlashAttribute("successMessage", "您的留言已成功提交，我们会尽快回复您！");
-            // 根据来源重定向回对应页面
-            if ("首页".equals(source)) {
-                return "redirect:/#contact";
-            }
-            return "redirect:/contact";
+            result.put("success", true);
+            result.put("message", "您的留言已成功提交，我们会尽快回复您！");
         } catch (Exception e) {
-            bindingResult.rejectValue("", null, "提交失败，请稍后重试：" + e.getMessage());
-            return "contact";
+            result.put("success", false);
+            result.put("message", "提交失败，请稍后重试");
         }
+        return result;
     }
 
 

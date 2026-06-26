@@ -35,9 +35,9 @@ public class Comment {
     // 评分（1-5星，适用于产品评论）
     private Integer rating;
 
-    // 评论状态：pending(待审核), published(已发布), deleted(已删除)
+    // 评论状态：PENDING(待审核), PUBLISHED(已发布), REJECTED(已拒绝)
     @Column(nullable = false)
-    private String status = "pending";
+    private String status = "PENDING";
 
     @Column(nullable = false)
     private LocalDateTime createTime;

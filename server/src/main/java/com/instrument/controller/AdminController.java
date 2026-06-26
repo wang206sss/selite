@@ -44,7 +44,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.File;
 
 @Controller
-@RequestMapping("/admin")
+@RequestMapping("/rollins-waimao")
 public class AdminController {
     private static final Logger log = LoggerFactory.getLogger(AdminController.class);
 
@@ -79,6 +79,20 @@ public class AdminController {
         model.addAttribute("featuredProducts", featuredProducts);
         model.addAttribute("activePage", "featured_products");
         return "admin/featured-products";
+    }
+
+    // 管理员登录页面（独立于普通用户登录）
+    @GetMapping("/login")
+    public String adminLogin(@RequestParam(value = "error", required = false) String error,
+                             @RequestParam(value = "logout", required = false) String logout,
+                             Model model) {
+        if (error != null) {
+            model.addAttribute("error", "用户名或密码错误，或您没有管理员权限");
+        }
+        if (logout != null) {
+            model.addAttribute("success", "您已成功退出管理后台");
+        }
+        return "admin/login";
     }
 
     // 管理后台首页
@@ -200,7 +214,7 @@ public class AdminController {
         }
         
         // 重定向回表单管理页面
-        return "redirect:/admin/forms";
+        return "redirect:/rollins-waimao/forms";
     }
     
     @PostMapping("/forms/{id}/delete")
@@ -221,7 +235,7 @@ public class AdminController {
         }
         
         // 重定向回表单管理页面
-        return "redirect:/admin/forms";
+        return "redirect:/rollins-waimao/forms";
     }
 
     // 获取单个表单详情（AJAX API）
@@ -441,7 +455,7 @@ public class AdminController {
     public String editProduct(@PathVariable Long id, Model model) {
         Product product = productService.getProductById(id);
         if (product == null) {
-            return "redirect:/admin/products";
+            return "redirect:/rollins-waimao/products";
         }
 
         // 确保规格数据字段不为null，避免前端JavaScript解析错误

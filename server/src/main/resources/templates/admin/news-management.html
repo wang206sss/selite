@@ -22,7 +22,7 @@
     <div class="main-content p-8">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-3xl font-bold text-gray-800">新闻管理</h1>
-            <a href="/admin/news/new" class="bg-primary text-white px-5 py-2.5 rounded-lg hover:bg-primary/90 shadow"><i class="fa fa-plus mr-2"></i>发布新闻</a>
+            <a href="/rollins-waimao/news/new" class="bg-primary text-white px-5 py-2.5 rounded-lg hover:bg-primary/90 shadow"><i class="fa fa-plus mr-2"></i>发布新闻</a>
         </div>
 
         <!-- Tabs -->
@@ -72,7 +72,7 @@
                             <span th:if="${news.featured}" class="text-orange-500 text-xs ml-1">★</span>
                         </td>
                         <td class="px-4 py-3">
-                            <a th:href="@{'/admin/news/' + ${news.id} + '/edit'}" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a th:href="@{'/rollins-waimao/news/' + ${news.id} + '/edit'}" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
                             <a href="#" th:if="${!news.published}" th:attr="onclick=|doPublish(${news.id})|" class="text-green-600 mr-2"><i class="fa fa-check"></i></a>
                             <a href="#" th:if="${news.published}" th:attr="onclick=|doUnpublish(${news.id})|" class="text-yellow-600 mr-2"><i class="fa fa-pause"></i></a>
                             <a href="#" th:attr="onclick=|doDelete(${news.id})|" class="text-red-600"><i class="fa fa-trash"></i></a>
@@ -83,13 +83,13 @@
             <div th:if="${#lists.isEmpty(newsList)}" class="text-center py-16 text-gray-400"><i class="fa fa-inbox text-4xl block mb-2"></i>暂无文章</div>
 
             <div th:if="${totalPages > 1}" class="flex justify-center mt-6 gap-1">
-                <a th:if="${currentPage > 0}" th:href="@{/admin/news-management(page=${currentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
+                <a th:if="${currentPage > 0}" th:href="@{/rollins-waimao/news-management(page=${currentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
                 <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
-                    <a th:href="@{/admin/news-management(page=${i})}" th:text="${i + 1}"
+                    <a th:href="@{/rollins-waimao/news-management(page=${i})}" th:text="${i + 1}"
                        th:classappend="${i == currentPage} ? 'bg-primary text-white' : ''"
                        class="px-3 py-1 border rounded"></a>
                 </th:block>
-                <a th:if="${currentPage < totalPages - 1}" th:href="@{/admin/news-management(page=${currentPage + 1})}" class="px-3 py-1 border rounded">›</a>
+                <a th:if="${currentPage < totalPages - 1}" th:href="@{/rollins-waimao/news-management(page=${currentPage + 1})}" class="px-3 py-1 border rounded">›</a>
             </div>
         </div>
 
@@ -108,12 +108,12 @@
                             <strong class="text-sm" th:text="${comment.author}">作者</strong>
                             <span class="text-xs text-gray-400 ml-2" th:text="${comment.email}">email</span>
                             <span class="px-2 py-0.5 rounded-full text-xs ml-2"
-                                  th:classappend="${comment.status == 'PUBLISHED' ? 'bg-green-100 text-green-700' : (comment.status == 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}"
-                                  th:text="${comment.status == 'PUBLISHED' ? '已发布' : (comment.status == 'REJECTED' ? '已拒绝' : '待审核')}"></span>
+                                  th:classappend="${#strings.toUpperCase(comment.status) == 'PUBLISHED' ? 'bg-green-100 text-green-700' : (#strings.toUpperCase(comment.status) == 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')}"
+                                  th:text="${#strings.toUpperCase(comment.status) == 'PUBLISHED' ? '已发布' : (#strings.toUpperCase(comment.status) == 'REJECTED' ? '已拒绝' : '待审核')}"></span>
                         </div>
                         <div class="flex gap-1">
-                            <a href="#" th:if="${comment.status != 'PUBLISHED'}" th:attr="onclick=|doApproveComment(${comment.id})|" class="text-green-600 p-1"><i class="fa fa-check"></i></a>
-                            <a href="#" th:if="${comment.status != 'REJECTED'}" th:attr="onclick=|doRejectComment(${comment.id})|" class="text-yellow-600 p-1"><i class="fa fa-ban"></i></a>
+                            <a href="#" th:if="${#strings.toUpperCase(comment.status) != 'PUBLISHED'}" th:attr="onclick=|doApproveComment(${comment.id})|" class="text-green-600 p-1"><i class="fa fa-check"></i></a>
+                            <a href="#" th:if="${#strings.toUpperCase(comment.status) != 'REJECTED'}" th:attr="onclick=|doRejectComment(${comment.id})|" class="text-yellow-600 p-1"><i class="fa fa-ban"></i></a>
                             <a href="#" th:attr="onclick=|doDeleteComment(${comment.id})|" class="text-red-600 p-1"><i class="fa fa-trash"></i></a>
                         </div>
                     </div>
@@ -126,25 +126,49 @@
 
         <!-- Tab 3: Categories -->
         <div id="tab3" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
-            <div class="flex flex-col gap-3 mb-6 max-w-2xl">
-                <div class="flex gap-3">
-                    <input type="text" id="newCatName" placeholder="分类名称..." class="flex-1 px-4 py-2.5 border rounded-lg">
-                    <input type="text" id="newCatDesc" placeholder="分类描述（选填）..." class="flex-1 px-4 py-2.5 border rounded-lg">
-                    <button onclick="addCategory()" class="bg-primary text-white px-3 py-2.5 rounded-lg hover:bg-primary/90 whitespace-nowrap"><i class="fa fa-plus mr-2"></i>添加</button>
+            <div class="flex flex-col gap-3 mb-6 max-w-3xl">
+                <div class="flex flex-wrap gap-2">
+                    <input type="text" id="newCatName" placeholder="分类名称(显示)" class="flex-1 min-w-[160px] px-4 py-2.5 border rounded-lg">
+                    <input type="text" id="newCatCode" placeholder="标识码(如saxophone)" class="w-36 px-4 py-2.5 border rounded-lg">
+                    <input type="text" id="newCatDesc" placeholder="描述(选填)" class="flex-1 min-w-[160px] px-4 py-2.5 border rounded-lg">
+                    <button onclick="addCategory()" class="bg-primary text-white px-4 py-2.5 rounded-lg hover:bg-primary/90 whitespace-nowrap"><i class="fa fa-plus mr-1"></i>添加</button>
                 </div>
+                <p class="text-xs text-gray-400">标识码用于代码引用和翻译key，留空自动从名称生成</p>
             </div>
-            <div class="space-y-2 max-w-2xl">
-                <div th:each="entity : ${newsCategoryEntities}" class="flex justify-between bg-gray-50 rounded-lg px-4 py-3 items-start">
-                    <div>
-                        <span class="font-medium" th:text="${entity.name}">分类名</span>
-                        <p th:if="${entity.description != null and !entity.description.isEmpty()}" class="text-xs text-gray-400 mt-0.5" th:text="${entity.description}">描述</p>
-                    </div>
-                    <div class="flex gap-2 flex-shrink-0">
-                        <a href="#" th:attr="onclick=|editCategory('${entity.name}','${entity.description != null ? entity.description : ''}')|" class="text-blue-600 p-1"><i class="fa fa-edit"></i></a>
-                        <a href="#" th:attr="onclick=|deleteCategory('${entity.name}')|" class="text-red-600 p-1"><i class="fa fa-trash"></i></a>
+            <div class="overflow-x-auto max-w-3xl">
+                <div class="i18n-table-wrapper"><table class="i18n-table w-full text-sm">
+                    <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                        <th class="px-3 py-2">名称</th><th class="px-3 py-2">标识码</th><th class="px-3 py-2">描述</th><th class="px-3 py-2 w-24">操作</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr th:each="entity : ${newsCategoryEntities}" class="hover:bg-gray-50">
+                            <td class="px-3 py-2 font-medium" th:text="${entity.name}">-</td>
+                            <td class="px-3 py-2 text-xs font-mono text-gray-500" th:text="${entity.code != null ? entity.code : '-'}">-</td>
+                            <td class="px-3 py-2 text-xs text-gray-400" th:text="${entity.description != null ? entity.description : '-'}">-</td>
+                            <td class="px-3 py-2">
+                                <a href="#" th:attr="onclick=|editCategory('${entity.name}','${entity.code != null ? entity.code : ''}','${entity.description != null ? entity.description : ''}')|" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                                <a href="#" th:attr="onclick=|deleteCategory('${entity.name}')|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(newsCategories)}"><td colspan="4" class="text-center py-12 text-gray-400"><i class="fa fa-folder-open-o text-3xl block mb-2"></i>暂无分类</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+            <!-- Edit Category Modal -->
+            <div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;align-items:center;justify-content:center;">
+                <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+                    <h3 class="text-lg font-bold mb-4">编辑分类</h3>
+                    <div class="space-y-3">
+                        <input type="hidden" id="editCatOldName">
+                        <div><label class="block text-xs font-medium mb-1">名称</label><input type="text" id="editCatInput" class="w-full px-3 py-2 border rounded-lg"></div>
+                        <div><label class="block text-xs font-medium mb-1">标识码</label><input type="text" id="editCatCode" class="w-full px-3 py-2 border rounded-lg"></div>
+                        <div><label class="block text-xs font-medium mb-1">描述</label><input type="text" id="editCatDesc" class="w-full px-3 py-2 border rounded-lg"></div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button onclick="document.getElementById('editModal').style.display='none'" class="px-4 py-2 border rounded-lg text-sm">取消</button>
+                            <button onclick="saveCategory()" class="px-4 py-2 bg-primary text-white rounded-lg text-sm"><i class="fa fa-save mr-1"></i>保存</button>
+                        </div>
                     </div>
                 </div>
-                <div th:if="${#lists.isEmpty(newsCategories)}" class="text-center py-16 text-gray-400"><i class="fa fa-folder-open-o text-4xl block mb-2"></i>暂无分类</div>
             </div>
         </div>
 
@@ -163,12 +187,12 @@
             </div>
             <!-- 推荐新闻分页 -->
             <div th:if="${featuredTotalPages > 1}" class="flex justify-center gap-1">
-                <a th:if="${featuredCurrentPage > 0}" th:href="@{/admin/news-management(featuredPage=${featuredCurrentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
+                <a th:if="${featuredCurrentPage > 0}" th:href="@{/rollins-waimao/news-management(featuredPage=${featuredCurrentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
                 <th:block th:each="i : ${#numbers.sequence(0, featuredTotalPages - 1)}">
-                    <a th:href="@{/admin/news-management(featuredPage=${i})}" th:text="${i + 1}"
+                    <a th:href="@{/rollins-waimao/news-management(featuredPage=${i})}" th:text="${i + 1}"
                        th:classappend="${i == featuredCurrentPage ? 'bg-primary text-white' : ''}" class="px-3 py-1 border rounded"></a>
                 </th:block>
-                <a th:if="${featuredCurrentPage < featuredTotalPages - 1}" th:href="@{/admin/news-management(featuredPage=${featuredCurrentPage + 1})}" class="px-3 py-1 border rounded">›</a>
+                <a th:if="${featuredCurrentPage < featuredTotalPages - 1}" th:href="@{/rollins-waimao/news-management(featuredPage=${featuredCurrentPage + 1})}" class="px-3 py-1 border rounded">›</a>
             </div>
         </div>
 
@@ -199,12 +223,12 @@
             </table></div>
             <!-- 热门新闻分页 -->
             <div th:if="${popularTotalPages > 1}" class="flex justify-center mt-6 gap-1">
-                <a th:if="${popularCurrentPage > 0}" th:href="@{/admin/news-management(popularPage=${popularCurrentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
+                <a th:if="${popularCurrentPage > 0}" th:href="@{/rollins-waimao/news-management(popularPage=${popularCurrentPage - 1})}" class="px-3 py-1 border rounded">‹</a>
                 <th:block th:each="i : ${#numbers.sequence(0, popularTotalPages - 1)}">
-                    <a th:href="@{/admin/news-management(popularPage=${i})}" th:text="${i + 1}"
+                    <a th:href="@{/rollins-waimao/news-management(popularPage=${i})}" th:text="${i + 1}"
                        th:classappend="${i == popularCurrentPage ? 'bg-primary text-white' : ''}" class="px-3 py-1 border rounded"></a>
                 </th:block>
-                <a th:if="${popularCurrentPage < popularTotalPages - 1}" th:href="@{/admin/news-management(popularPage=${popularCurrentPage + 1})}" class="px-3 py-1 border rounded">›</a>
+                <a th:if="${popularCurrentPage < popularTotalPages - 1}" th:href="@{/rollins-waimao/news-management(popularPage=${popularCurrentPage + 1})}" class="px-3 py-1 border rounded">›</a>
             </div>
         </div>
     </div>
@@ -251,17 +275,17 @@
         function reloadKeepState(){ location.reload(); }
 
         function filterNews(){var s=document.getElementById('statusFilter').value;var k=document.getElementById('searchInput').value;var u=location.pathname+'?';if(s)u+='published='+s;if(k)u+='&keyword='+encodeURIComponent(k);u+=location.hash;location.href=u;}
-        function doPublish(id){if(confirm('确定发布？'))fetch('/admin/news/'+id+'/publish',{method:'POST'}).then(reloadKeepState)}
-        function doUnpublish(id){if(confirm('确定取消发布？'))fetch('/admin/news/'+id+'/unpublish',{method:'POST'}).then(reloadKeepState)}
-        function doDelete(id){if(confirm('确定删除？此操作不可恢复！'))fetch('/admin/news/'+id+'/delete',{method:'POST'}).then(reloadKeepState)}
-        function doToggleFeatured(id,f){var d=new FormData();d.append('featured',f);fetch('/admin/news-management/news/'+id+'/featured',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
-        function doApproveComment(id){fetch('/admin/news-management/comments/approve/'+id,{method:'POST'}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
-        function doRejectComment(id){fetch('/admin/news-management/comments/reject/'+id,{method:'POST'}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
-        function doDeleteComment(id){if(!confirm('确定删除？'))return;var d=new FormData();d.append('ids',id);fetch('/admin/news-management/comments/batch-delete',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
-        function addCategory(){var n=document.getElementById('newCatName').value.trim();if(!n){alert('请输入分类名称');return}var desc=document.getElementById('newCatDesc').value.trim();var d=new FormData();d.append('name',n);d.append('description',desc);fetch('/admin/news-management/categories/add',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
-        function editCategory(o,d){document.getElementById('editCatOldName').value=o;document.getElementById('editCatInput').value=o;document.getElementById('editCatDesc').value=d||'';document.getElementById('editModal').style.display='flex'}
-        function saveCategory(){var o=document.getElementById('editCatOldName').value;var n=document.getElementById('editCatInput').value.trim();if(!n){alert('请输入分类名称');return}var desc=document.getElementById('editCatDesc').value.trim();var d=new FormData();d.append('oldName',o);d.append('newName',n);d.append('description',desc);fetch('/admin/news-management/categories/update',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
-        function deleteCategory(n){if(!confirm('确定删除"'+n+'"？'))return;var d=new FormData();d.append('name',n);fetch('/admin/news-management/categories/delete',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function doPublish(id){if(confirm('确定发布？'))fetch('/rollins-waimao/news/'+id+'/publish',{method:'POST'}).then(reloadKeepState)}
+        function doUnpublish(id){if(confirm('确定取消发布？'))fetch('/rollins-waimao/news/'+id+'/unpublish',{method:'POST'}).then(reloadKeepState)}
+        function doDelete(id){if(confirm('确定删除？此操作不可恢复！'))fetch('/rollins-waimao/news/'+id+'/delete',{method:'POST'}).then(reloadKeepState)}
+        function doToggleFeatured(id,f){var d=new FormData();d.append('featured',f);fetch('/rollins-waimao/news-management/news/'+id+'/featured',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function doApproveComment(id){fetch('/rollins-waimao/news-management/comments/approve/'+id,{method:'POST'}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function doRejectComment(id){fetch('/rollins-waimao/news-management/comments/reject/'+id,{method:'POST'}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function doDeleteComment(id){if(!confirm('确定删除？'))return;var d=new FormData();d.append('ids',id);fetch('/rollins-waimao/news-management/comments/batch-delete',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
+        function addCategory(){var n=document.getElementById('newCatName').value.trim();if(!n){alert('请输入分类名称');return}var c=document.getElementById('newCatCode').value.trim();var desc=document.getElementById('newCatDesc').value.trim();var d=new FormData();d.append('name',n);d.append('description',desc);if(c)d.append('code',c);fetch('/rollins-waimao/news-management/categories/add',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success){document.getElementById('newCatName').value='';document.getElementById('newCatCode').value='';document.getElementById('newCatDesc').value='';setTimeout(reloadKeepState,500)}})}
+        function editCategory(o,c,d){document.getElementById('editCatOldName').value=o;document.getElementById('editCatInput').value=o;document.getElementById('editCatCode').value=c||'';document.getElementById('editCatDesc').value=d||'';document.getElementById('editModal').style.display='flex'}
+        function saveCategory(){var o=document.getElementById('editCatOldName').value;var n=document.getElementById('editCatInput').value.trim();if(!n){alert('请输入分类名称');return}var c=document.getElementById('editCatCode').value.trim();var desc=document.getElementById('editCatDesc').value.trim();var d=new FormData();d.append('oldName',o);d.append('newName',n);d.append('description',desc);if(c)d.append('code',c);fetch('/rollins-waimao/news-management/categories/update',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success){document.getElementById('editModal').style.display='none';setTimeout(reloadKeepState,500)}})}
+        function deleteCategory(n){if(!confirm('确定删除"'+n+'"？'))return;var d=new FormData();d.append('name',n);fetch('/rollins-waimao/news-management/categories/delete',{method:'POST',body:d}).then(function(r){return r.json()}).then(function(j){toast(j.message,j.success);if(j.success)setTimeout(reloadKeepState,500)})}
     </script>
 </body>
 </html>

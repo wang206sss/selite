@@ -72,7 +72,7 @@ public class TranslationService {
      * 翻译HTML内容 — 去掉标签后逐段翻译
      */
     private String translateHtml(String html, String targetLang) {
-        // 移除HTML标签，保留文本
+        // 移除HTML标签，保留文本（同时去除SVG/XML自闭合标签）
         String plain = html.replaceAll("<[^>]+>", "\n").replaceAll("&nbsp;", " ")
                 .replaceAll("&lt;", "<").replaceAll("&gt;", ">")
                 .replaceAll("&amp;", "&").replaceAll("&quot;", "\"");
@@ -87,43 +87,88 @@ public class TranslationService {
                 continue;
             }
             String translated = translate(trimmed, "zh", targetLang);
+            if (translated != null) {
+                translated = cleanTranslation(translated);
+            }
             result.append("<p>").append(translated != null ? translated : trimmed).append("</p>");
         }
         return result.length() > 0 ? result.toString() : html;
     }
 
+    /** 清理翻译结果中的API残留碎片（SVG/XML标签等） */
+    private String cleanTranslation(String text) {
+        if (text == null) return null;
+        // 移除自闭合XML标签 <xxx .../>
+        text = text.replaceAll("<\\w+[^>]*/>", "");
+        // 移除成对的空标签 <xxx ...></xxx>
+        text = text.replaceAll("<\\w+[^>]*>\\s*</\\w+>", "");
+        return text.trim();
+    }
+
+    private static final int MAX_CHUNK_LENGTH = 4000;
+
     /**
-     * 指定源语言和目标语言翻译
+     * 指定源语言和目标语言翻译（支持长文本自动分块）
      */
     public String translate(String text, String sourceLang, String targetLang) {
         if (text == null || text.isEmpty()) return text;
-        if (text.length() > 500) text = text.substring(0, 500); // API限制
 
+        // 短文本直接翻译
+        if (text.length() <= MAX_CHUNK_LENGTH) {
+            return translateChunk(text, sourceLang, targetLang);
+        }
+
+        // 长文本按句子边界分块翻译
+        StringBuilder result = new StringBuilder();
+        int start = 0;
+        while (start < text.length()) {
+            int end = Math.min(start + MAX_CHUNK_LENGTH, text.length());
+            // 尽量在句子边界断开（。！？\n）
+            if (end < text.length()) {
+                for (int i = end; i > start + MAX_CHUNK_LENGTH / 2; i--) {
+                    char c = text.charAt(i);
+                    if (c == '。' || c == '！' || c == '？' || c == '\n' || c == '.' || c == '!' || c == '?') {
+                        end = i + 1;
+                        break;
+                    }
+                }
+            }
+            String chunk = text.substring(start, end).trim();
+            if (!chunk.isEmpty()) {
+                String translated = translateChunk(chunk, sourceLang, targetLang);
+                result.append(translated != null ? translated : chunk);
+            }
+            start = end;
+        }
+        return result.length() > 0 ? result.toString() : text;
+    }
+
+    /** 翻译单个分块（查缓存 → AI → MyMemory） */
+    private String translateChunk(String text, String sourceLang, String targetLang) {
         // 1. 查缓存
         String hash = TranslationCache.hash(text, sourceLang);
         Optional<TranslationCache> cached = cacheRepo.findBySourceHashAndTargetLang(hash, targetLang);
         if (cached.isPresent()) {
-            log.info("[tr] Cache HIT: '{}' ({}) -> '{}'", text, sourceLang + "→" + targetLang, cached.get().getTranslatedText());
-            return cached.get().getTranslatedText();
+            return cleanTranslation(cached.get().getTranslatedText());
         }
 
-        // 2. 优先使用AI翻译（如果已配置）
+        // 2. 优先使用AI翻译
         String translated = callAI(text, sourceLang, targetLang);
         if (translated != null) {
+            translated = cleanTranslation(translated);
             cacheTranslation(text, sourceLang, targetLang, translated);
             return translated;
         }
 
-        // 3. 兜底使用 MyMemory API
-        log.info("[tr] Falling back to MyMemory API: '{}' ({}→{})", text, sourceLang, targetLang);
+        // 3. 兜底 MyMemory
         translated = callMyMemory(text, sourceLang, targetLang);
-        if (translated == null) {
-            log.warn("[tr] MyMemory API FAILED for: '{}' ({}→{})", text, sourceLang, targetLang);
-            return text; // 失败返回原文
+        if (translated != null) {
+            translated = cleanTranslation(translated);
+            cacheTranslation(text, sourceLang, targetLang, translated);
+            return translated;
         }
 
-        cacheTranslation(text, sourceLang, targetLang, translated);
-        return translated;
+        return text;
     }
 
     private void cacheTranslation(String text, String sourceLang, String targetLang, String translated) {
@@ -278,7 +323,29 @@ public class TranslationService {
         };
     }
 
+    /** MyMemory 免费版限制约500字符，超长自动分块 */
+    private static final int MYMEMORY_CHUNK = 450;
+
     private String callMyMemory(String text, String sourceLang, String targetLang) {
+        // 长文本拆分为小段逐段翻译
+        if (text.length() > MYMEMORY_CHUNK) {
+            StringBuilder sb = new StringBuilder();
+            int start = 0;
+            while (start < text.length()) {
+                int end = Math.min(start + MYMEMORY_CHUNK, text.length());
+                String chunk = text.substring(start, end).trim();
+                if (!chunk.isEmpty()) {
+                    String t = callMyMemorySingle(chunk, sourceLang, targetLang);
+                    sb.append(t != null ? t : chunk);
+                }
+                start = end;
+            }
+            return sb.length() > 0 ? sb.toString() : null;
+        }
+        return callMyMemorySingle(text, sourceLang, targetLang);
+    }
+
+    private String callMyMemorySingle(String text, String sourceLang, String targetLang) {
         try {
             String langPair = URLEncoder.encode(sourceLang + "|" + targetLang, StandardCharsets.UTF_8);
             String query = "q=" + URLEncoder.encode(text, StandardCharsets.UTF_8)
@@ -291,10 +358,6 @@ public class TranslationService {
                     .GET()
                     .build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            log.info("[tr] MyMemory API response: status={}, match={}",
-                    response.statusCode(),
-                    response.statusCode() == 200 ?
-                        mapper.readTree(response.body()).path("responseData").path("match").asDouble(0) : "N/A");
             if (response.statusCode() == 200) {
                 JsonNode root = mapper.readTree(response.body());
                 double match = root.path("responseData").path("match").asDouble(0);
@@ -302,9 +365,7 @@ public class TranslationService {
                 if (!translated.isEmpty() && match > 0) {
                     return translated;
                 }
-                log.warn("[tr] MyMemory empty/mismatch result: match={}, translated='{}'", match, translated);
             }
-            // 429 rate limit - 稍后重试会走缓存
             if (response.statusCode() == 429) {
                 log.warn("[tr] MyMemory rate limit EXCEEDED (429)");
             }

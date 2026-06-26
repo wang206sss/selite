@@ -231,7 +231,7 @@ public class Product {
 
     public String getDisplayPrice() {
         if (priceInventoryData == null || priceInventoryData.isEmpty() || priceInventoryData.equals("[]")) {
-            return String.format("¥%.2f", price);
+            return String.format("%.2f", price);
         }
         try {
             com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
@@ -245,15 +245,15 @@ public class Product {
                 }
             }
             if (min == Double.MAX_VALUE || max == Double.MIN_VALUE) {
-                return String.format("¥%.2f", price);
+                return String.format("%.2f", price);
             }
             if (min == max) {
-                return String.format("¥%.2f", min);
+                return String.format("%.2f", min);
             } else {
-                return String.format("¥%.2f - ¥%.2f", min, max);
+                return String.format("%.2f - %.2f", min, max);
             }
         } catch (Exception e) {
-            return String.format("¥%.2f", price);
+            return String.format("%.2f", price);
         }
     }
 }

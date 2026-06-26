@@ -1,445 +1,246 @@
-﻿<html xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>分类管理 - 管理后台</title>
+    <title>分类管理 - Rollins Saxophone</title>
     <link href="/css/tailwind.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="/css/sidebar.css" rel="stylesheet">
-    
-    
+    <style>
+        .tab-btn { transition: all 0.2s; cursor: pointer; }
+        .tab-btn.active { color: #D4AF37; border-bottom: 3px solid #D4AF37; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
 </head>
-<body class="bg-gray-50 font-inter text-gray-800 min-h-screen flex flex-col">
-    <!-- 主容器 -->
-    <div class="flex min-h-screen w-full">
-        <!-- 侧边栏 -->
-        <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<body class="bg-neutral-100">
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-        <!-- 主内容区 -->
-        <div class="main-content flex-1 ml-64 p-8">
-            <!-- 顶部导航 -->
-            <div class="flex justify-between items-center mb-8">
-                <div>
-                    <h1 class="text-4xl font-bold text-gray-800 mb-2">分类管理</h1>
-                    <p class="text-gray-600">管理产品分类、调性和品牌</p>
-                </div>
+<div class="main-content p-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">分类管理</h1>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-t-2xl border-b">
+        <button class="tab-btn active px-3 py-4 font-medium" data-tab="tab1"><i class="fa fa-tag mr-2"></i>产品分类</button>
+        <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab2"><i class="fa fa-music mr-2"></i>调性分类</button>
+        <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab3"><i class="fa fa-copyright mr-2"></i>品牌分类</button>
+        <button class="tab-btn px-3 py-4 font-medium text-gray-600" data-tab="tab4"><i class="fa fa-users mr-2"></i>适用人群</button>
+    </div>
+
+    <!-- 产品分类 -->
+    <div id="tab1" class="tab-panel active bg-white rounded-b-2xl shadow-lg p-6">
+        <div class="flex flex-col gap-3 mb-6 max-w-3xl">
+            <div class="flex flex-wrap gap-2">
+                <input type="text" id="productCatName" placeholder="分类名称" class="flex-1 min-w-[160px] px-4 py-2.5 border rounded-lg">
+                <input type="text" id="productCatCode" placeholder="标识码(可选)" class="w-40 px-4 py-2.5 border rounded-lg font-mono text-sm text-gray-500">
+                <button onclick="addCategory('PRODUCT_CATEGORY','productCatName','productCatCode')" class="bg-primary text-white px-4 py-2.5 rounded-lg hover:bg-primary/90 whitespace-nowrap"><i class="fa fa-plus mr-1"></i>添加</button>
             </div>
+            <p class="text-xs text-gray-400">标识码用于代码引用和前端URL参数，留空自动从名称生成</p>
+        </div>
+        <div class="overflow-x-auto max-w-3xl">
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full text-sm">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-3 py-2">名称</th><th class="px-3 py-2">标识码</th><th class="px-3 py-2 w-24">操作</th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="cat : ${productCategories}" class="hover:bg-gray-50">
+                        <td class="px-3 py-2 font-medium" th:text="${cat.name}">-</td>
+                        <td class="px-3 py-2 text-xs font-mono text-gray-500" th:text="${cat.code != null && !cat.code.isBlank() ? cat.code : '-'}">-</td>
+                        <td class="px-3 py-2">
+                            <a href="#" th:attr="onclick=|editCategory('PRODUCT_CATEGORY','${cat.name}','${cat.code != null ? cat.code : ''}')|" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a href="#" th:attr="onclick=|deleteCategory('PRODUCT_CATEGORY','${cat.name}')|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(productCategories)}"><td colspan="3" class="text-center py-12 text-gray-400"><i class="fa fa-folder-open-o text-3xl block mb-2"></i>暂无分类</td></tr>
+                </tbody>
+            </table></div>
+        </div>
+    </div>
 
-            <!-- 产品分类卡片 -->
-            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 card-hover">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800">产品分类</h2>
-                    <div class="flex items-center gap-3">
-                        <button type="button" id="productBulkDelete" class="btn-danger px-3 py-2 text-sm">
-                            <i class="fa-solid fa-trash mr-2"></i>批量删除
-                        </button>
-                        <button id="toggleProductCategories" type="button" class="btn-secondary flex items-center px-3 py-2">
-                            <i id="productToggleIcon" class="fa fa-chevron-down mr-2 transition-transform"></i>
-                            <span id="productToggleText" class="text-sm">展开</span>
-                        </button>
-                    </div>
-                </div>
-                <form action="/admin/new-categories/add" method="post" class="flex flex-col sm:flex-row gap-4 mb-6">
-                    <input type="hidden" name="type" value="PRODUCT_CATEGORY">
-                    <input type="text" name="name" placeholder="输入产品分类名称" required
-                        class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
-                    <button type="submit" class="btn-primary whitespace-nowrap">
-                        <i class="fa fa-plus mr-2"></i>添加分类
-                    </button>
-                </form>
-                <div id="productCategoriesContent" class="overflow-x-auto hidden">
-                    <div class="flex items-center justify-between px-3 pb-3">
-                        <div class="text-sm text-gray-500">已选中 <span id="productSelectedCount">0</span> 项</div>
-                    </div>
-                    <div class="i18n-table-wrapper"><table class="i18n-table min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-3 py-4">
-                                    <input id="productSelectAll" type="checkbox" class="h-4 w-4">
-                                </th>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">分类名称</th>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200" th:if="${not #lists.isEmpty(productCategories)}">
-                            <tr th:each="category : ${productCategories}">
-                                <td class="px-3 py-4">
-                                    <input type="checkbox" class="h-4 w-4 product-checkbox" th:data-name="${category}">
-                                </td>
-                                <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${category}"></td>
-                                <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <button class="text-primary hover:text-primary/80 mr-4 edit-category" th:data-category="${category}" th:data-type="PRODUCT_CATEGORY">
-                                        <i class="fa fa-edit mr-1"></i>编辑
-                                    </button>
-                                    <form action="/admin/new-categories/delete" method="post" class="inline-block">
-                                        <input type="hidden" name="name" th:value="${category}">
-                                        <input type="hidden" name="type" value="PRODUCT_CATEGORY">
-                                        <button type="submit" class="text-danger hover:text-danger/80" onclick="return confirm('确定要删除这个分类吗？')">
-                                            <i class="fa-solid fa-trash mr-1"></i>删除
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tbody th:unless="${not #lists.isEmpty(productCategories)}">
-                            <tr>
-                                <td colspan="2" class="px-3 py-8 text-center text-gray-500">
-                                    <p>暂无产品分类数据</p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table></div>
+    <!-- 调性分类 -->
+    <div id="tab2" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+        <div class="flex flex-col gap-3 mb-6 max-w-3xl">
+            <div class="flex flex-wrap gap-2">
+                <input type="text" id="toneCatName" placeholder="调性名称" class="flex-1 min-w-[160px] px-4 py-2.5 border rounded-lg">
+                <input type="text" id="toneCatCode" placeholder="标识码(可选)" class="w-40 px-4 py-2.5 border rounded-lg font-mono text-sm text-gray-500">
+                <button onclick="addCategory('TONE','toneCatName','toneCatCode')" class="bg-primary text-white px-4 py-2.5 rounded-lg hover:bg-primary/90 whitespace-nowrap"><i class="fa fa-plus mr-1"></i>添加</button>
             </div>
+        </div>
+        <div class="overflow-x-auto max-w-3xl">
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full text-sm">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-3 py-2">名称</th><th class="px-3 py-2">标识码</th><th class="px-3 py-2 w-24">操作</th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="t : ${tones}" class="hover:bg-gray-50">
+                        <td class="px-3 py-2 font-medium" th:text="${t.name}">-</td>
+                        <td class="px-3 py-2 text-xs font-mono text-gray-500" th:text="${t.code != null && !t.code.isBlank() ? t.code : '-'}">-</td>
+                        <td class="px-3 py-2">
+                            <a href="#" th:attr="onclick=|editCategory('TONE','${t.name}','${t.code != null ? t.code : ''}')|" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a href="#" th:attr="onclick=|deleteCategory('TONE','${t.name}')|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(tones)}"><td colspan="3" class="text-center py-12 text-gray-400"><i class="fa fa-folder-open-o text-3xl block mb-2"></i>暂无分类</td></tr>
+                </tbody>
+            </table></div>
+        </div>
+    </div>
 
-            <!-- 调性分类卡片 -->
-            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 card-hover">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800">调性分类</h2>
-                    <div class="flex items-center gap-3">
-                        <button type="button" id="toneBulkDelete" class="btn-danger px-3 py-2 text-sm">
-                            <i class="fa-solid fa-trash mr-2"></i>批量删除
-                        </button>
-                        <button id="toggleToneCategories" type="button" class="btn-secondary flex items-center px-3 py-2">
-                            <i id="toneToggleIcon" class="fa fa-chevron-down mr-2 transition-transform"></i>
-                            <span id="toneToggleText" class="text-sm">展开</span>
-                        </button>
-                    </div>
-                </div>
-                <form action="/admin/new-categories/add" method="post" class="flex flex-col sm:flex-row gap-4 mb-6">
-                    <input type="hidden" name="type" value="TONE">
-                    <input type="text" name="name" placeholder="输入调性名称" required
-                        class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
-                    <button type="submit" class="btn-primary whitespace-nowrap">
-                        <i class="fa fa-plus mr-2"></i>添加调性
-                    </button>
-                </form>
-                <div id="toneCategoriesContent" class="overflow-x-auto hidden">
-                    <div class="flex items-center justify-between px-3 pb-3">
-                        <div class="text-sm text-gray-500">已选中 <span id="toneSelectedCount">0</span> 项</div>
-                    </div>
-                    <div class="i18n-table-wrapper"><table class="i18n-table min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-3 py-4">
-                                    <input id="toneSelectAll" type="checkbox" class="h-4 w-4">
-                                </th>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">调性名称</th>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200" th:if="${not #lists.isEmpty(tones)}">
-                            <tr th:each="tone : ${tones}">
-                                <td class="px-3 py-4">
-                                    <input type="checkbox" class="h-4 w-4 tone-checkbox" th:data-name="${tone}">
-                                </td>
-                                <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${tone}"></td>
-                                <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <button class="text-primary hover:text-primary/80 mr-4 edit-category" th:data-category="${tone}" th:data-type="TONE">
-                                        <i class="fa fa-edit mr-1"></i>编辑
-                                    </button>
-                                    <form action="/admin/new-categories/delete" method="post" class="inline-block">
-                                        <input type="hidden" name="name" th:value="${tone}">
-                                        <input type="hidden" name="type" value="TONE">
-                                        <button type="submit" class="text-danger hover:text-danger/80" onclick="return confirm('确定要删除这个调性吗？')">
-                                            <i class="fa-solid fa-trash mr-1"></i>删除
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tbody th:unless="${not #lists.isEmpty(tones)}">
-                            <tr>
-                                <td colspan="2" class="px-3 py-8 text-center text-gray-500">
-                                    <p>暂无调性数据</p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table></div>
+    <!-- 品牌分类 -->
+    <div id="tab3" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+        <div class="flex flex-col gap-3 mb-6 max-w-3xl">
+            <div class="flex flex-wrap gap-2">
+                <input type="text" id="brandCatName" placeholder="品牌名称" class="flex-1 min-w-[160px] px-4 py-2.5 border rounded-lg">
+                <input type="text" id="brandCatCode" placeholder="标识码(可选)" class="w-40 px-4 py-2.5 border rounded-lg font-mono text-sm text-gray-500">
+                <button onclick="addCategory('BRAND','brandCatName','brandCatCode')" class="bg-primary text-white px-4 py-2.5 rounded-lg hover:bg-primary/90 whitespace-nowrap"><i class="fa fa-plus mr-1"></i>添加</button>
             </div>
+        </div>
+        <div class="overflow-x-auto max-w-3xl">
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full text-sm">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-3 py-2">名称</th><th class="px-3 py-2">标识码</th><th class="px-3 py-2 w-24">操作</th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="b : ${brands}" class="hover:bg-gray-50">
+                        <td class="px-3 py-2 font-medium" th:text="${b.name}">-</td>
+                        <td class="px-3 py-2 text-xs font-mono text-gray-500" th:text="${b.code != null && !b.code.isBlank() ? b.code : '-'}">-</td>
+                        <td class="px-3 py-2">
+                            <a href="#" th:attr="onclick=|editCategory('BRAND','${b.name}','${b.code != null ? b.code : ''}')|" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a href="#" th:attr="onclick=|deleteCategory('BRAND','${b.name}')|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(brands)}"><td colspan="3" class="text-center py-12 text-gray-400"><i class="fa fa-folder-open-o text-3xl block mb-2"></i>暂无分类</td></tr>
+                </tbody>
+            </table></div>
+        </div>
+    </div>
 
-            <!-- 品牌分类卡片 -->
-            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 card-hover">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800">品牌分类</h2>
-                    <div class="flex items-center gap-3">
-                        <button type="button" id="brandBulkDelete" class="btn-danger px-3 py-2 text-sm">
-                            <i class="fa-solid fa-trash mr-2"></i>批量删除
-                        </button>
-                        <button id="toggleBrandCategories" type="button" class="btn-secondary flex items-center px-3 py-2">
-                            <i id="brandToggleIcon" class="fa fa-chevron-down mr-2 transition-transform"></i>
-                            <span id="brandToggleText" class="text-sm">展开</span>
-                        </button>
-                    </div>
-                </div>
-                <form action="/admin/new-categories/add" method="post" class="flex flex-col sm:flex-row gap-4 mb-6">
-                    <input type="hidden" name="type" value="BRAND">
-                    <input type="text" name="name" placeholder="输入品牌名称" required
-                        class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
-                    <button type="submit" class="btn-primary whitespace-nowrap">
-                        <i class="fa fa-plus mr-2"></i>添加品牌
-                    </button>
-                </form>
-                <div id="brandCategoriesContent" class="overflow-x-auto hidden">
-                    <div class="flex items-center justify-between px-3 pb-3">
-                        <div class="text-sm text-gray-500">已选中 <span id="brandSelectedCount">0</span> 项</div>
-                    </div>
-                    <div class="i18n-table-wrapper"><table class="i18n-table min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-3 py-4">
-                                    <input id="brandSelectAll" type="checkbox" class="h-4 w-4">
-                                </th>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">品牌名称</th>
-                                <th scope="col" class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200" th:if="${not #lists.isEmpty(brands)}">
-                            <tr th:each="brand : ${brands}">
-                                <td class="px-3 py-4">
-                                    <input type="checkbox" class="h-4 w-4 brand-checkbox" th:data-name="${brand}">
-                                </td>
-                                <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${brand}"></td>
-                                <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <button class="text-primary hover:text-primary/80 mr-4 edit-category" th:data-category="${brand}" th:data-type="BRAND">
-                                        <i class="fa fa-edit mr-1"></i>编辑
-                                    </button>
-                                    <form action="/admin/new-categories/delete" method="post" class="inline-block">
-                                        <input type="hidden" name="name" th:value="${brand}">
-                                        <input type="hidden" name="type" value="BRAND">
-                                        <button type="submit" class="text-danger hover:text-danger/80" onclick="return confirm('确定要删除这个品牌吗？')">
-                                            <i class="fa-solid fa-trash mr-1"></i>删除
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tbody th:unless="${not #lists.isEmpty(brands)}">
-                            <tr>
-                                <td colspan="2" class="px-3 py-8 text-center text-gray-500">
-                                    <p>暂无品牌数据</p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table></div>
+    <!-- 适用人群 -->
+    <div id="tab4" class="tab-panel bg-white rounded-b-2xl shadow-lg p-6">
+        <div class="flex flex-col gap-3 mb-6 max-w-3xl">
+            <div class="flex flex-wrap gap-2">
+                <input type="text" id="audienceCatName" placeholder="人群名称" class="flex-1 min-w-[160px] px-4 py-2.5 border rounded-lg">
+                <input type="text" id="audienceCatCode" placeholder="标识码(可选)" class="w-40 px-4 py-2.5 border rounded-lg font-mono text-sm text-gray-500">
+                <button onclick="addCategory('TARGET_AUDIENCE','audienceCatName','audienceCatCode')" class="bg-primary text-white px-4 py-2.5 rounded-lg hover:bg-primary/90 whitespace-nowrap"><i class="fa fa-plus mr-1"></i>添加</button>
             </div>
+        </div>
+        <div class="overflow-x-auto max-w-3xl">
+            <div class="i18n-table-wrapper"><table class="i18n-table w-full text-sm">
+                <thead><tr class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
+                    <th class="px-3 py-2">名称</th><th class="px-3 py-2">标识码</th><th class="px-3 py-2 w-24">操作</th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="a : ${targetAudiences}" class="hover:bg-gray-50">
+                        <td class="px-3 py-2 font-medium" th:text="${a.name}">-</td>
+                        <td class="px-3 py-2 text-xs font-mono text-gray-500" th:text="${a.code != null && !a.code.isBlank() ? a.code : '-'}">-</td>
+                        <td class="px-3 py-2">
+                            <a href="#" th:attr="onclick=|editCategory('TARGET_AUDIENCE','${a.name}','${a.code != null ? a.code : ''}')|" class="text-blue-600 mr-2"><i class="fa fa-edit"></i></a>
+                            <a href="#" th:attr="onclick=|deleteCategory('TARGET_AUDIENCE','${a.name}')|" class="text-red-600"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(targetAudiences)}"><td colspan="3" class="text-center py-12 text-gray-400"><i class="fa fa-folder-open-o text-3xl block mb-2"></i>暂无分类</td></tr>
+                </tbody>
+            </table></div>
+        </div>
+    </div>
 
-            <!-- 编辑分类模态框 -->
-            <div id="editCategoryModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-                <div class="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full mx-4">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-xl font-bold text-gray-800">编辑分类</h3>
-                        <button id="closeModal" class="text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-xmark text-xl"></i>
-                        </button>
-                    </div>
-                    <form id="editCategoryForm" action="/admin/new-categories/update" method="post">
-                        <input type="hidden" name="oldName" id="oldCategoryInput">
-                        <input type="hidden" name="type" id="categoryTypeInput">
-                        <div class="mb-4">
-                            <label for="newCategoryInput" class="block text-sm font-medium text-gray-700 mb-2">新分类名称</label>
-                            <input type="text" id="newCategoryInput" name="newName" required
-                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
-                        </div>
-                        <div class="flex justify-end gap-3">
-                            <button type="button" id="cancelEdit" class="btn-secondary">取消</button>
-                            <button type="submit" class="btn-primary">保存更改</button>
-                        </div>
-                    </form>
+    <!-- 编辑弹窗 -->
+    <div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:50;align-items:center;justify-content:center;">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+            <h3 class="text-lg font-bold mb-4">编辑分类</h3>
+            <div class="space-y-3">
+                <input type="hidden" id="editCatOldName">
+                <input type="hidden" id="editCatType">
+                <div><label class="block text-xs font-medium mb-1">名称</label><input type="text" id="editCatName" class="w-full px-3 py-2 border rounded-lg"></div>
+                <div><label class="block text-xs font-medium mb-1">标识码</label><input type="text" id="editCatCode" class="w-full px-3 py-2 border rounded-lg font-mono text-sm text-gray-500"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="document.getElementById('editModal').style.display='none'" class="px-4 py-2 border rounded-lg text-sm">取消</button>
+                    <button onclick="saveCategory()" class="px-4 py-2 bg-primary text-white rounded-lg text-sm"><i class="fa fa-save mr-1"></i>保存</button>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <script>
-        // 编辑分类功能
-        document.addEventListener('DOMContentLoaded', function() {
-            const editButtons = document.querySelectorAll('.edit-category');
-            const editModal = document.getElementById('editCategoryModal');
-            const closeModal = document.getElementById('closeModal');
-            const cancelEdit = document.getElementById('cancelEdit');
-            const oldCategoryInput = document.getElementById('oldCategoryInput');
-            const newCategoryInput = document.getElementById('newCategoryInput');
-            const categoryTypeInput = document.getElementById('categoryTypeInput');
-            // 折叠元素
-            const productToggleBtn = document.getElementById('toggleProductCategories');
-            const productToggleIcon = document.getElementById('productToggleIcon');
-            const productToggleText = document.getElementById('productToggleText');
-            const productCategoriesContent = document.getElementById('productCategoriesContent');
+<script>
+    // Tab 切换
+    function activateTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tabId); });
+        document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.toggle('active', p.id === tabId); });
+        try { sessionStorage.setItem('catMgmtTab', tabId); } catch(e) {}
+    }
+    (function(){
+        var saved = null;
+        try { saved = sessionStorage.getItem('catMgmtTab'); } catch(e) {}
+        activateTab(saved || 'tab1');
+    })();
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.onclick = function(){ activateTab(this.dataset.tab); }; });
 
-            const toneToggleBtn = document.getElementById('toggleToneCategories');
-            const toneToggleIcon = document.getElementById('toneToggleIcon');
-            const toneToggleText = document.getElementById('toneToggleText');
-            const toneCategoriesContent = document.getElementById('toneCategoriesContent');
+    function toast(msg, ok) {
+        var t = document.createElement('div');
+        t.className = 'fixed top-4 right-4 z-[200] toast px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium ' + (ok ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200');
+        t.textContent = (ok ? '✓ ' : '✗ ') + msg;
+        document.body.appendChild(t);
+        setTimeout(function(){ t.remove(); }, 2000);
+    }
 
-            const brandToggleBtn = document.getElementById('toggleBrandCategories');
-            const brandToggleIcon = document.getElementById('brandToggleIcon');
-            const brandToggleText = document.getElementById('brandToggleText');
-            const brandCategoriesContent = document.getElementById('brandCategoriesContent');
+    function reloadPage() { setTimeout(function(){ location.reload(); }, 400); }
 
-            // 批量勾选与计数
-            const productSelectAll = document.getElementById('productSelectAll');
-            const productSelectedCount = document.getElementById('productSelectedCount');
-            const productBulkDelete = document.getElementById('productBulkDelete');
-
-            const toneSelectAll = document.getElementById('toneSelectAll');
-            const toneSelectedCount = document.getElementById('toneSelectedCount');
-            const toneBulkDelete = document.getElementById('toneBulkDelete');
-
-            const brandSelectAll = document.getElementById('brandSelectAll');
-            const brandSelectedCount = document.getElementById('brandSelectedCount');
-            const brandBulkDelete = document.getElementById('brandBulkDelete');
-
-            function updateCount(selector, counterEl) {
-                const count = document.querySelectorAll(selector + ':checked').length;
-                if (counterEl) counterEl.textContent = count;
-            }
-
-            function bindSelectAll(selectAllEl, itemSelector, counterEl) {
-                if (!selectAllEl) return;
-                selectAllEl.addEventListener('change', function() {
-                    const checked = this.checked;
-                    document.querySelectorAll(itemSelector).forEach(cb => cb.checked = checked);
-                    updateCount(itemSelector, counterEl);
-                });
-                // 单个变更联动计数和全选状态
-                document.addEventListener('change', function(e) {
-                    if (!e.target.matches(itemSelector)) return;
-                    const all = Array.from(document.querySelectorAll(itemSelector));
-                    const checkedList = all.filter(cb => cb.checked);
-                    if (selectAllEl) selectAllEl.checked = checkedList.length === all.length && all.length > 0;
-                    updateCount(itemSelector, counterEl);
-                });
-            }
-
-            bindSelectAll(productSelectAll, '.product-checkbox', productSelectedCount);
-            bindSelectAll(toneSelectAll, '.tone-checkbox', toneSelectedCount);
-            bindSelectAll(brandSelectAll, '.brand-checkbox', brandSelectedCount);
-
-            function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-            async function bulkDelete(itemSelector, type, triggerBtn) {
-                const checked = Array.from(document.querySelectorAll(itemSelector + ':checked'));
-                if (checked.length === 0) {
-                    alert('请先选择要删除的条目');
-                    return;
-                }
-                if (!confirm('确认要删除选中的 ' + checked.length + ' 项吗？')) return;
-                // 禁用按钮，防重复点击
-                if (triggerBtn) {
-                    triggerBtn.disabled = true;
-                    const originalHtml = triggerBtn.innerHTML;
-                    triggerBtn.dataset._html = originalHtml;
-                    triggerBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>删除中...';
-                }
-                try {
-                    // 后端批量删除接口，一次请求完成
-                    const names = checked.map(cb => cb.getAttribute('data-name'));
-                    const resp = await fetch('/admin/new-categories/batch-delete?type=' + encodeURIComponent(type), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(names)
-                    });
-                    const data = await resp.json().catch(() => ({ success: false }));
-                    if (!resp.ok || data.success === false) {
-                        console.warn('批量删除返回失败:', data);
-                    }
-                    window.location.reload();
-                } catch (e) {
-                    alert('删除过程中出现错误，请刷新后重试');
-                } finally {
-                    if (triggerBtn) {
-                        triggerBtn.disabled = false;
-                        triggerBtn.innerHTML = triggerBtn.dataset._html || '批量删除';
-                    }
-                }
-            }
-
-            if (productBulkDelete) {
-                productBulkDelete.addEventListener('click', (e) => bulkDelete('.product-checkbox', 'PRODUCT_CATEGORY', e.currentTarget));
-            }
-            if (toneBulkDelete) {
-                toneBulkDelete.addEventListener('click', (e) => bulkDelete('.tone-checkbox', 'TONE', e.currentTarget));
-            }
-            if (brandBulkDelete) {
-                brandBulkDelete.addEventListener('click', (e) => bulkDelete('.brand-checkbox', 'BRAND', e.currentTarget));
-            }
-
-            editButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const category = this.getAttribute('data-category');
-                    const type = this.getAttribute('data-type');
-                    oldCategoryInput.value = category;
-                    newCategoryInput.value = category;
-                    categoryTypeInput.value = type;
-                    editModal.classList.remove('hidden');
-                });
+    function addCategory(type, nameId, codeId) {
+        var n = document.getElementById(nameId).value.trim();
+        if (!n) { alert('请输入分类名称'); return; }
+        var c = document.getElementById(codeId).value.trim();
+        var d = new FormData();
+        d.append('name', n); d.append('type', type);
+        if (c) d.append('code', c);
+        fetch('/rollins-waimao/new-categories/api/add', { method: 'POST', body: d })
+            .then(function(r){ return r.json(); })
+            .then(function(j){
+                toast(j.message, j.success);
+                if (j.success) { document.getElementById(nameId).value = ''; document.getElementById(codeId).value = ''; reloadPage(); }
             });
+    }
 
-            closeModal.addEventListener('click', function() {
-                editModal.classList.add('hidden');
+    function editCategory(type, name, code) {
+        document.getElementById('editCatType').value = type;
+        document.getElementById('editCatOldName').value = name;
+        document.getElementById('editCatName').value = name;
+        document.getElementById('editCatCode').value = code || '';
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function saveCategory() {
+        var type = document.getElementById('editCatType').value;
+        var o = document.getElementById('editCatOldName').value;
+        var n = document.getElementById('editCatName').value.trim();
+        if (!n) { alert('请输入分类名称'); return; }
+        var c = document.getElementById('editCatCode').value.trim();
+        var d = new FormData();
+        d.append('oldName', o); d.append('newName', n); d.append('type', type);
+        if (c) d.append('newCode', c);
+        fetch('/rollins-waimao/new-categories/api/update', { method: 'POST', body: d })
+            .then(function(r){ return r.json(); })
+            .then(function(j){
+                toast(j.message, j.success);
+                if (j.success) { document.getElementById('editModal').style.display = 'none'; reloadPage(); }
             });
+    }
 
-            cancelEdit.addEventListener('click', function() {
-                editModal.classList.add('hidden');
+    function deleteCategory(type, name) {
+        if (!confirm('确定删除"' + name + '"？此操作不可恢复！')) return;
+        var d = new FormData();
+        d.append('name', name); d.append('type', type);
+        fetch('/rollins-waimao/new-categories/api/delete', { method: 'POST', body: d })
+            .then(function(r){ return r.json(); })
+            .then(function(j){
+                toast(j.message, j.success);
+                if (j.success) reloadPage();
             });
-
-            // 点击模态框外部关闭
-            editModal.addEventListener('click', function(event) {
-                if (event.target === editModal) {
-                    editModal.classList.add('hidden');
-                }
-            });
-
-            // 处理成功和错误消息
-            const message = document.querySelector('.message');
-            const error = document.querySelector('.error');
-
-            if (message || error) {
-                setTimeout(() => {
-                    if (message) message.remove();
-                    if (error) error.remove();
-                }, 3000);
-            }
-
-            // 产品分类折叠/展开（默认折叠）
-            if (productToggleBtn && productCategoriesContent) {
-                productCategoriesContent.classList.add('hidden');
-                if (productToggleIcon) productToggleIcon.classList.remove('rotate-180');
-                if (productToggleText) productToggleText.textContent = '展开';
-                productToggleBtn.addEventListener('click', function() {
-                    const willShow = productCategoriesContent.classList.contains('hidden');
-                    productCategoriesContent.classList.toggle('hidden');
-                    if (productToggleIcon) productToggleIcon.classList.toggle('rotate-180');
-                    if (productToggleText) productToggleText.textContent = willShow ? '收起' : '展开';
-                });
-            }
-
-            // 调性分类折叠/展开（默认折叠）
-            if (toneToggleBtn && toneCategoriesContent) {
-                toneCategoriesContent.classList.add('hidden');
-                if (toneToggleIcon) toneToggleIcon.classList.remove('rotate-180');
-                if (toneToggleText) toneToggleText.textContent = '展开';
-                toneToggleBtn.addEventListener('click', function() {
-                    const willShow = toneCategoriesContent.classList.contains('hidden');
-                    toneCategoriesContent.classList.toggle('hidden');
-                    if (toneToggleIcon) toneToggleIcon.classList.toggle('rotate-180');
-                    if (toneToggleText) toneToggleText.textContent = willShow ? '收起' : '展开';
-                });
-            }
-
-            // 品牌分类折叠/展开（默认折叠）
-            if (brandToggleBtn && brandCategoriesContent) {
-                brandCategoriesContent.classList.add('hidden');
-                if (brandToggleIcon) brandToggleIcon.classList.remove('rotate-180');
-                if (brandToggleText) brandToggleText.textContent = '展开';
-                brandToggleBtn.addEventListener('click', function() {
-                    const willShow = brandCategoriesContent.classList.contains('hidden');
-                    brandCategoriesContent.classList.toggle('hidden');
-                    if (brandToggleIcon) brandToggleIcon.classList.toggle('rotate-180');
-                    if (brandToggleText) brandToggleText.textContent = willShow ? '收起' : '展开';
-                });
-            }
-        });
-    </script>
+    }
+</script>
 </body>
 </html>

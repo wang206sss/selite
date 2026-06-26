@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Controller
-@RequestMapping("/admin/gifts")
+@RequestMapping("/rollins-waimao/gifts")
 public class AdminGiftController {
 
     private final GiftPackageRepository giftRepo;

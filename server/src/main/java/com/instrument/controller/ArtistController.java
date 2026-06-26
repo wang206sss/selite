@@ -2,9 +2,12 @@ package com.instrument.controller;
 
 import com.instrument.entity.Artist;
 import com.instrument.entity.Category;
+import com.instrument.entity.SeoConfig;
 import com.instrument.entity.Video;
 import com.instrument.service.ArtistService;
 import com.instrument.service.CategoryService;
+import com.instrument.service.I18nService;
+import com.instrument.service.SeoService;
 import com.instrument.service.VideoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,10 +17,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -27,11 +35,38 @@ public class ArtistController {
     private final ArtistService artistService;
     private final CategoryService categoryService;
     private final VideoService videoService;
+    private final I18nService i18nService;
+    private final MessageSource messageSource;
+    private final SeoService seoService;
 
-    public ArtistController(ArtistService artistService, CategoryService categoryService, VideoService videoService) {
+    /** 中文风格名 → i18n key 映射，用于前端多语言显示 */
+    private static final Map<String, String> GENRE_I18N_KEYS = new LinkedHashMap<>();
+    static {
+        GENRE_I18N_KEYS.put("爵士风格", "artist.style_jazz");
+        GENRE_I18N_KEYS.put("古典风格", "artist.style_classical");
+        GENRE_I18N_KEYS.put("现代流行", "artist.style_modern");
+        GENRE_I18N_KEYS.put("拉丁风格", "artist.style_latin");
+    }
+
+    public ArtistController(ArtistService artistService, CategoryService categoryService,
+                            VideoService videoService, I18nService i18nService,
+                            MessageSource messageSource, SeoService seoService) {
         this.artistService = artistService;
         this.categoryService = categoryService;
         this.videoService = videoService;
+        this.i18nService = i18nService;
+        this.messageSource = messageSource;
+        this.seoService = seoService;
+    }
+
+    /** 根据当前语言翻译风格名称 */
+    private String translateGenre(String chineseName) {
+        String key = GENRE_I18N_KEYS.get(chineseName);
+        if (key != null) {
+            Locale locale = LocaleContextHolder.getLocale();
+            return messageSource.getMessage(key, null, chineseName, locale);
+        }
+        return chineseName;
     }
 
     @GetMapping("/yishujia")
@@ -39,21 +74,58 @@ public class ArtistController {
         List<Artist> allArtists = artistService.getVisibleArtists();
         List<Artist> featuredArtists = artistService.getFeaturedArtists(3);
 
-        // 全量返回艺术家，交给前端 JS 做丝滑筛选
-        final String selectedGenre = (genre != null && !genre.trim().isEmpty()) ? genre.trim() : null;
+        // 多语言翻译
+        String lang = i18nService.currentLang();
+        i18nService.fillArtists(allArtists, lang);
+        i18nService.fillArtists(featuredArtists, lang);
+
+        // code→name 映射，URL 参数用 code
+        Map<String, String> genreCodeToName = new LinkedHashMap<>();
+        Map<String, String> genreNameToCode = new LinkedHashMap<>();
+        List<Category> genreEntities = categoryService.getCategoryEntitiesByType(Category.CategoryType.ARTIST_GENRE);
+        for (Category c : genreEntities) {
+            String code = c.getCode() != null && !c.getCode().isBlank() ? c.getCode() : c.getName();
+            genreCodeToName.put(code, c.getName());
+            genreNameToCode.put(c.getName(), code);
+        }
+        model.addAttribute("genreNameToCode", genreNameToCode);
+
+        // code→name 解析，用于 JS 筛选
+        String selectedGenre = (genre != null && !genre.trim().isEmpty()) ? genre.trim() : null;
+        String resolvedGenre = selectedGenre;
+        if (selectedGenre != null && genreCodeToName.containsKey(selectedGenre)) {
+            resolvedGenre = genreCodeToName.get(selectedGenre);
+        }
 
         List<Map<String, Object>> simplifiedFeatured = createSimplifiedArtistList(featuredArtists);
         List<Map<String, Object>> simplifiedArtists = createSimplifiedArtistList(allArtists);
 
+        // 风格名称翻译 — 保持原始中文名用于 JS 筛选，翻译名用于页面显示
+        List<String> rawGenres = new ArrayList<>();
+        for (Category c : genreEntities) rawGenres.add(c.getName());
+        List<String> translatedGenres = new ArrayList<>();
+        Map<String, String> genreDisplayMap = new LinkedHashMap<>(); // 中文→翻译
+        for (String g : rawGenres) {
+            String translated = translateGenre(g);
+            translatedGenres.add(translated);
+            genreDisplayMap.put(g, translated);
+        }
+
         model.addAttribute("featuredArtists", simplifiedFeatured);
         model.addAttribute("artists", simplifiedArtists);
         model.addAttribute("selectedGenre", selectedGenre);
-        model.addAttribute("genres", categoryService.getCategoriesByType(Category.CategoryType.ARTIST_GENRE));
-        // 构建风格数据列表（名称+封面+艺术家数量），供模板统一使用
+        model.addAttribute("resolvedGenre", resolvedGenre);
+        model.addAttribute("genres", rawGenres);
+        model.addAttribute("translatedGenres", translatedGenres);
+        model.addAttribute("genreDisplay", genreDisplayMap);
+        // 构建风格数据列表，code用于URL，name用于JS筛选
         List<Map<String, Object>> genreList = new ArrayList<>();
-        for (Category cat : categoryService.getCategoryEntitiesByType(Category.CategoryType.ARTIST_GENRE)) {
+        for (Category cat : genreEntities) {
             Map<String, Object> item = new HashMap<>();
-            item.put("name", cat.getName());
+            String catCode = cat.getCode() != null && !cat.getCode().isBlank() ? cat.getCode() : cat.getName();
+            item.put("code", catCode);
+            item.put("name", cat.getName()); // 原始中文名，JS 筛选用
+            item.put("displayName", genreDisplayMap.getOrDefault(cat.getName(), cat.getName())); // 翻译名，显示用
             item.put("cover", cat.getDescription() != null && !cat.getDescription().isEmpty() ? cat.getDescription() : "https://picsum.photos/600/800");
             item.put("count", allArtists.stream().filter(a -> cat.getName().equals(a.getGenre())).count());
             genreList.add(item);
@@ -64,13 +136,31 @@ public class ArtistController {
         // 分离第一个主推视频，避免前台重复显示
         Video featuredVideo = allVideos.stream().filter(v -> Boolean.TRUE.equals(v.getFeatured())).findFirst().orElse(null);
         model.addAttribute("featuredVideo", featuredVideo);
+
+        // SEO
+        setSeo(model, "yishujia", Map.of("genre", resolvedGenre != null ? resolvedGenre : ""));
         return "yishujia";
+    }
+
+    private void setSeo(Model model, String pagePath, Map<String, String> vars) {
+        var cfg = seoService.findByPagePath(pagePath).orElse(null);
+        if (cfg != null) {
+            model.addAttribute("seoTitle", seoService.resolveAndTranslate(cfg.getTitleTemplate(), vars));
+            model.addAttribute("seoDescription", seoService.resolveAndTranslate(cfg.getDescription() != null ? cfg.getDescription() : "", vars));
+            model.addAttribute("seoKeywords", seoService.resolveAndTranslate(cfg.getKeywords() != null ? cfg.getKeywords() : "", vars));
+            model.addAttribute("seoOgImage", "");
+        }
     }
 
     @GetMapping("/saxophone_artists")
     public String saxophoneArtists(Model model) {
         List<Artist> featured = artistService.getFeaturedArtists(3);
         List<Artist> artists = artistService.getVisibleArtists();
+
+        // 多语言翻译
+        String lang = i18nService.currentLang();
+        i18nService.fillArtists(artists, lang);
+        i18nService.fillArtists(featured, lang);
 
         // 为了解决ERR_INCOMPLETE_CHUNKED_ENCODING错误，创建简化的艺术家数据
         List<Map<String, Object>> simplifiedFeatured = createSimplifiedArtistList(featured);
@@ -93,6 +183,12 @@ public class ArtistController {
         List<Artist> featured = artistService.getFeaturedArtists(3);
         List<Artist> artists = artistService.getVisibleArtists();
 
+        // 多语言翻译
+        String lang = i18nService.currentLang();
+        i18nService.fillArtist(artist, lang);
+        i18nService.fillArtists(featured, lang);
+        i18nService.fillArtists(artists, lang);
+
         // 为了解决ERR_INCOMPLETE_CHUNKED_ENCODING错误，创建简化的艺术家数据
         Map<String, Object> simplifiedArtist = createSimplifiedArtist(artist);
         List<Map<String, Object>> simplifiedFeatured = createSimplifiedArtistList(featured);
@@ -107,6 +203,13 @@ public class ArtistController {
         model.addAttribute("heroImageUrl", artist.getCoverImageUrl() != null ? artist.getCoverImageUrl() : "https://picsum.photos/id/1076/1920/1080");
         model.addAttribute("heroTitle", artist.getName());
         model.addAttribute("heroSubtitle", artist.getGenre() != null ? artist.getGenre() : "萨克斯艺术家");
+        // SEO
+        Map<String, String> vars = new HashMap<>();
+        vars.put("name", artist.getName() != null ? artist.getName() : "");
+        vars.put("genre", artist.getGenre() != null ? artist.getGenre() : "");
+        vars.put("nationality", artist.getNationality() != null ? artist.getNationality() : "");
+        setSeo(model, "artist-detail", vars);
+        model.addAttribute("seoOgImage", artist.getImageUrl() != null ? artist.getImageUrl() : "");
         return "saxophone_artists";
     }
 

@@ -48,7 +48,7 @@
    */
   function isAdminPage() {
     return (
-      window.location.pathname.indexOf('/admin') === 0 ||
+      window.location.pathname.indexOf('/rollins-waimao') === 0 ||
       document.querySelector('.sidebar') !== null
     );
   }

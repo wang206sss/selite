@@ -121,7 +121,7 @@
                     <i class="fa fa-user-circle text-primary text-xl"></i>
                     <span class="text-gray-700 font-medium">管理员</span>
                 </div>
-                <a href="/logout" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                <a href="/rollins-waimao/logout" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
                     <i class="fa fa-sign-out mr-2"></i>退出
                 </a>
             </div>
@@ -178,7 +178,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600 mb-1">总收入</p>
-                        <p class="text-3xl font-bold text-gray-800" th:text="${'¥' + #numbers.formatDecimal(totalRevenue, 1, 2)}">¥0.00</p>
+                        <p class="text-3xl font-bold text-gray-800" th:text="#{currency.symbol} + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">¥0.00</p>
                         <p class="text-xs text-green-600 mt-1">
                             <i class="fa fa-arrow-up mr-1"></i>+23% 本月
                         </p>
@@ -200,28 +200,28 @@
                         快速操作
                     </h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <a href="/admin/products/new" class="flex items-center p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-105">
+                        <a href="/rollins-waimao/products/new" class="flex items-center p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-105">
                             <i class="fa fa-plus text-2xl mr-4"></i>
                             <div>
                                 <div class="font-semibold">添加新产品</div>
                                 <div class="text-blue-100 text-sm">创建新的产品信息</div>
                             </div>
                         </a>
-                        <a href="/admin/orders" class="flex items-center p-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105">
+                        <a href="/rollins-waimao/orders" class="flex items-center p-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105">
                             <i class="fa fa-list text-2xl mr-4"></i>
                             <div>
                                 <div class="font-semibold">查看订单</div>
                                 <div class="text-green-100 text-sm">管理最新订单</div>
                             </div>
                         </a>
-                        <a href="/admin/users" class="flex items-center p-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105">
+                        <a href="/rollins-waimao/users" class="flex items-center p-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105">
                             <i class="fa fa-user-plus text-2xl mr-4"></i>
                             <div>
                                 <div class="font-semibold">管理用户</div>
                                 <div class="text-purple-100 text-sm">用户账户管理</div>
                             </div>
                         </a>
-                        <a href="/admin/news-management" class="flex items-center p-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-300 transform hover:scale-105">
+                        <a href="/rollins-waimao/news-management" class="flex items-center p-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-300 transform hover:scale-105">
                             <i class="fa fa-newspaper-o text-2xl mr-4"></i>
                             <div>
                                 <div class="font-semibold">新闻管理</div>

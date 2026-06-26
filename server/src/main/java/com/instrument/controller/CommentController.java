@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/admin/comments")
+@RequestMapping("/rollins-waimao/comments")
 public class CommentController {
 
     private final CommentService commentService;
@@ -30,7 +30,9 @@ public class CommentController {
         this.productRepository = productRepository;
     }
 
-    // 评论管理页面
+    // 产品评论管理页面（仅显示产品评论）
+    private static final String COMMENT_TARGET_TYPE = "product";
+
     @GetMapping
     public String commentList(Model model,
                               @RequestParam(defaultValue = "0") int page,
@@ -41,13 +43,13 @@ public class CommentController {
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<Comment> commentsPage;
 
-        // 根据筛选条件查询评论
+        // 始终只查询产品评论
         if (keyword != null && !keyword.isEmpty()) {
-            commentsPage = commentService.searchComments(keyword, pageable);
+            commentsPage = commentService.searchCommentsByTargetType(COMMENT_TARGET_TYPE, keyword, pageable);
         } else if (!"ALL".equals(status)) {
-            commentsPage = commentService.getCommentsByStatus(status, pageable);
+            commentsPage = commentService.getCommentsByTargetTypeAndStatus(COMMENT_TARGET_TYPE, status, pageable);
         } else {
-            commentsPage = commentService.getAllComments(pageable);
+            commentsPage = commentService.getCommentsByTargetType(COMMENT_TARGET_TYPE, pageable);
         }
 
         model.addAttribute("comments", commentsPage.getContent());
@@ -57,7 +59,19 @@ public class CommentController {
         model.addAttribute("statusFilter", status);
         model.addAttribute("keyword", keyword);
         model.addAttribute("activePage", "comments");
-        model.addAttribute("commentCounts", commentService.getCommentCountByStatus());
+        model.addAttribute("commentCounts", commentService.getCommentCountByStatusAndTargetType(COMMENT_TARGET_TYPE));
+
+        // 为每条产品评论查询对应的产品名称
+        Map<Long, String> productNameMap = new HashMap<>();
+        for (Comment c : commentsPage.getContent()) {
+            if (c.getTargetId() != null) {
+                productRepository.findById(c.getTargetId()).ifPresent(p -> {
+                    String name = (p.getName() != null) ? p.getName() : (p.getModel() != null ? p.getModel() : "");
+                    if (!name.isEmpty()) productNameMap.put(c.getId(), name);
+                });
+            }
+        }
+        model.addAttribute("productNames", productNameMap);
 
         return "admin/comments";
     }
@@ -87,7 +101,7 @@ public class CommentController {
         } else {
             redirectAttributes.addFlashAttribute("errorMessage", "评论状态更新失败！");
         }
-        return "redirect:/admin/comments";
+        return "redirect:/rollins-waimao/comments";
     }
 
     // 批量更新评论状态
@@ -101,7 +115,7 @@ public class CommentController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "批量更新评论状态失败！");
         }
-        return "redirect:/admin/comments";
+        return "redirect:/rollins-waimao/comments";
     }
 
     // 删除评论
@@ -114,7 +128,7 @@ public class CommentController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "评论删除失败！");
         }
-        return "redirect:/admin/comments";
+        return "redirect:/rollins-waimao/comments";
     }
 
     // 批量删除评论
@@ -127,7 +141,7 @@ public class CommentController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "批量删除评论失败！");
         }
-        return "redirect:/admin/comments";
+        return "redirect:/rollins-waimao/comments";
     }
 
     // API - 获取评论列表
@@ -227,7 +241,7 @@ public class CommentController {
     @ResponseBody
     public ResponseEntity<Comment> createComment(@RequestBody Comment comment) {
         try {
-            comment.setStatus("pending"); // 新评论默认待审核
+            comment.setStatus("PENDING"); // 新评论默认待审核
             Comment savedComment = commentService.saveComment(comment);
             return ResponseEntity.ok(savedComment);
         } catch (Exception e) {

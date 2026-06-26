@@ -7,12 +7,14 @@ import com.instrument.repository.CommentRepository;
 import com.instrument.service.I18nService;
 import com.instrument.service.NewsService;
 import com.instrument.service.ProductService;
+import com.instrument.service.SeoService;
 import com.instrument.service.SocialLinkService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.*;
 
@@ -24,13 +26,33 @@ public class HomeController {
     private final NewsService newsService;
     private final SocialLinkService socialLinkService;
     private final I18nService i18nService;
+    private final SeoService seoService;
 
-    public HomeController(ProductService productService, CommentRepository commentRepository, NewsService newsService, SocialLinkService socialLinkService, I18nService i18nService) {
+    public HomeController(ProductService productService, CommentRepository commentRepository, NewsService newsService,
+                          SocialLinkService socialLinkService, I18nService i18nService, SeoService seoService) {
         this.productService = productService;
         this.commentRepository = commentRepository;
         this.newsService = newsService;
         this.socialLinkService = socialLinkService;
         this.i18nService = i18nService;
+        this.seoService = seoService;
+    }
+
+    // Spring Security 的 loginProcessingUrl 只处理 POST，GET /login 重定向到登录页
+    @GetMapping("/login")
+    public String loginRedirect() {
+        return "redirect:/auth/login";
+    }
+
+    // 隐藏管理后台入口 — 扫描 /admin 及其子路径全部跳首页，不暴露任何信息
+    @GetMapping("/admin")
+    public String adminRedirect() {
+        return "redirect:/";
+    }
+
+    @RequestMapping("/admin/**")
+    public String adminCatchAll() {
+        return "redirect:/";
     }
 
     @GetMapping("/")
@@ -55,30 +77,24 @@ public class HomeController {
             }
         }
 
-        // 随机选取3条已发布的产品评价
+        // 取全部已发布产品评价，前端随机展示6条+换一批
         List<Comment> allReviews = new ArrayList<>(commentRepository
             .findByTargetTypeOrderByCreateTimeDesc("product", Pageable.unpaged())
-            .filter(c -> "published".equals(c.getStatus()))
+            .filter(c -> "PUBLISHED".equals(c.getStatus()))
             .toList());
+        Collections.shuffle(allReviews);
         List<Map<String, Object>> reviewList = new ArrayList<>();
-        if (!allReviews.isEmpty()) {
-            Collections.shuffle(allReviews);
-            int count = Math.min(3, allReviews.size());
-            for (int i = 0; i < count; i++) {
-                Comment c = allReviews.get(i);
-                Product p = productService.getProductById(c.getTargetId());
-                Map<String, Object> item = new LinkedHashMap<>();
-                item.put("author", c.getAuthor());
-                item.put("content", c.getContent());
-                item.put("rating", c.getRating() != null ? c.getRating() : 5);
-                item.put("userType", c.getUserType() != null ? c.getUserType() : "guest");
-                item.put("productId", p != null ? p.getId() : null);
-                item.put("productName", p != null ? p.getName() : null);
-                reviewList.add(item);
-            }
+        for (Comment c : allReviews) {
+            Product p = productService.getProductById(c.getTargetId());
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("author", c.getAuthor());
+            item.put("content", c.getContent());
+            item.put("rating", c.getRating() != null ? c.getRating() : 5);
+            item.put("userType", c.getUserType() != null ? c.getUserType() : "guest");
+            item.put("productId", p != null ? p.getId() : null);
+            item.put("productName", p != null ? p.getName() : null);
+            reviewList.add(item);
         }
-        model.addAttribute("reviewList", reviewList);
-
         // 新闻资讯板块数据
         // 左侧：所有最新文章（默认"全部"标签）
         List<Map<String, Object>> allLatestNews = new ArrayList<>();
@@ -121,6 +137,14 @@ public class HomeController {
 
         // 社交链接（供首页和footer使用）
         model.addAttribute("socialLinks", socialLinkService.getVisible());
+
+        // SEO
+        var cfg = seoService.findByPagePath("home").orElse(null);
+        if (cfg != null) {
+            model.addAttribute("seoTitle", cfg.getTitleTemplate() != null ? cfg.getTitleTemplate() : "罗林斯乐器 - 专业萨克斯品牌");
+            model.addAttribute("seoDescription", cfg.getDescription() != null ? cfg.getDescription() : "");
+            model.addAttribute("seoKeywords", cfg.getKeywords() != null ? cfg.getKeywords() : "");
+        }
 
         return "index";
     }

@@ -10,8 +10,8 @@
     <header th:replace="fragments/header :: header-content"></header>
 
     <!-- 英雄区域 -->
-    <section class="pt-24 md:pt-0 min-h-[30vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-0">
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
             <div class="text-center">
                 <h1 class="text-[clamp(1.8rem,4vw,3rem)] font-bold mb-3" th:text="#{search.results_title}">搜索结果</h1>
                 <p class="text-white/80" th:text="#{search.hero_desc}">查找您感兴趣的萨克斯产品和资讯</p>
@@ -72,7 +72,7 @@
                             <p class="text-xs text-neutral-400 mt-0.5" th:text="${product.category != null ? product.category : ''}"></p>
                         </div>
                         <div class="flex items-center justify-between mt-1">
-                            <span class="text-primary font-bold text-sm sm:text-base" th:text="'¥' + ${product.price}"></span>
+                            <span class="text-primary font-bold text-sm sm:text-base" th:text="#{currency.symbol} + ${product.price}"></span>
                             <span class="text-xs text-primary/60 flex items-center gap-1">
                                 <span th:text="#{common.view_details}">查看详情</span> <i class="fa fa-angle-right"></i>
                             </span>

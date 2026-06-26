@@ -9,7 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -98,6 +97,21 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
+    public Page<Comment> getCommentsByTargetType(String targetType, Pageable pageable) {
+        return commentRepository.findByTargetTypeOrderByCreateTimeDesc(targetType, pageable);
+    }
+
+    @Override
+    public Page<Comment> getCommentsByTargetTypeAndStatus(String targetType, String status, Pageable pageable) {
+        return commentRepository.findByTargetTypeAndStatusOrderByCreateTimeDesc(targetType, status, pageable);
+    }
+
+    @Override
+    public Page<Comment> searchCommentsByTargetType(String targetType, String keyword, Pageable pageable) {
+        return commentRepository.searchCommentsByTargetType(targetType, keyword, pageable);
+    }
+
+    @Override
     public Page<Comment> searchComments(String keyword, Pageable pageable) {
         return commentRepository.searchComments(keyword, pageable);
     }
@@ -109,6 +123,18 @@ public class CommentServiceImpl implements CommentService {
         countMap.put("PUBLISHED", commentRepository.countByStatus("PUBLISHED"));
         countMap.put("PENDING", commentRepository.countByStatus("PENDING"));
         countMap.put("REJECTED", commentRepository.countByStatus("REJECTED"));
+        return countMap;
+    }
+
+    @Override
+    public Map<String, Long> getCommentCountByStatusAndTargetType(String targetType) {
+        Map<String, Long> countMap = new HashMap<>();
+        countMap.put("ALL", commentRepository.countByTargetTypeAndStatus(targetType, "PUBLISHED")
+                + commentRepository.countByTargetTypeAndStatus(targetType, "PENDING")
+                + commentRepository.countByTargetTypeAndStatus(targetType, "REJECTED"));
+        countMap.put("PUBLISHED", commentRepository.countByTargetTypeAndStatus(targetType, "PUBLISHED"));
+        countMap.put("PENDING", commentRepository.countByTargetTypeAndStatus(targetType, "PENDING"));
+        countMap.put("REJECTED", commentRepository.countByTargetTypeAndStatus(targetType, "REJECTED"));
         return countMap;
     }
 

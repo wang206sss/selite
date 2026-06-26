@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/admin/anti-counterfeit")
+@RequestMapping("/rollins-waimao/anti-counterfeit")
 public class AntiCounterfeitController {
 
     private final AntiCounterfeitService antiCounterfeitService;
@@ -153,19 +153,19 @@ public class AntiCounterfeitController {
             if (code == null || code.trim().isEmpty()) {
                 redirectAttributes.addFlashAttribute("message", "保存失败：防伪号不能为空");
                 redirectAttributes.addFlashAttribute("messageType", "error");
-                return "redirect:/admin/anti-counterfeit";
+                return "redirect:/rollins-waimao/anti-counterfeit";
             }
             
             if (productName == null || productName.trim().isEmpty()) {
                 redirectAttributes.addFlashAttribute("message", "保存失败：产品名称不能为空");
                 redirectAttributes.addFlashAttribute("messageType", "error");
-                return "redirect:/admin/anti-counterfeit";
+                return "redirect:/rollins-waimao/anti-counterfeit";
             }
             
             if (brand == null || brand.trim().isEmpty()) {
                 redirectAttributes.addFlashAttribute("message", "保存失败：品牌不能为空");
                 redirectAttributes.addFlashAttribute("messageType", "error");
-                return "redirect:/admin/anti-counterfeit";
+                return "redirect:/rollins-waimao/anti-counterfeit";
             }
             
             // 创建对象并设置属性
@@ -222,7 +222,7 @@ public class AntiCounterfeitController {
             redirectAttributes.addFlashAttribute("message", "操作失败：" + e.getMessage());
             redirectAttributes.addFlashAttribute("messageType", "error");
         }
-        return "redirect:/admin/anti-counterfeit";
+        return "redirect:/rollins-waimao/anti-counterfeit";
     }
 
     /**
@@ -238,7 +238,7 @@ public class AntiCounterfeitController {
             redirectAttributes.addFlashAttribute("message", "删除失败：" + e.getMessage());
             redirectAttributes.addFlashAttribute("messageType", "error");
         }
-        return "redirect:/admin/anti-counterfeit";
+        return "redirect:/rollins-waimao/anti-counterfeit";
     }
 
     /**
@@ -266,7 +266,7 @@ public class AntiCounterfeitController {
         if (file.isEmpty()) {
             redirectAttributes.addFlashAttribute("message", "请选择要上传的文件");
             redirectAttributes.addFlashAttribute("messageType", "error");
-            return "redirect:/admin/anti-counterfeit";
+            return "redirect:/rollins-waimao/anti-counterfeit";
         }
 
         try {
@@ -278,7 +278,7 @@ public class AntiCounterfeitController {
             redirectAttributes.addFlashAttribute("messageType", "error");
         }
 
-        return "redirect:/admin/anti-counterfeit";
+        return "redirect:/rollins-waimao/anti-counterfeit";
     }
 
     /**

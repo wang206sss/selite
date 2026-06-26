@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${news.title} + ' - ROLLINS·罗林斯'">新闻详情</title>
+    <title th:text="${seoTitle}">新闻详情</title>
+    <meta name="description" th:attr="content=${seoDescription}">
+    <meta name="keywords" th:attr="content=${seoKeywords}">
+    <meta property="og:title" th:attr="content=${seoTitle}">
+    <meta property="og:description" th:attr="content=${seoDescription}">
+    <meta property="og:image" th:attr="content=${seoOgImage}">
     <link href="/css/tailwind.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,9 +19,9 @@
     <th:block th:replace="~{fragments/header :: header}"></th:block>
 
     <!-- 英雄区域 -->
-    <section class="pt-20 md:pt-24 min-h-[25vh] sm:min-h-[35vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-            <div class="max-w-3xl mx-auto text-center">
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
+            <div class="max-w-4xl mx-auto text-center">
                 <h1 th:if="${news.category != null}" class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight mb-3" th:text="${news.category}">分类名</h1>
                 <p th:if="${categoryDescription != null and !categoryDescription.isEmpty()}" class="text-white/70 text-[clamp(1rem,2vw,1.25rem)] max-w-xl mx-auto" th:text="${categoryDescription}">分类描述</p>
             </div>
@@ -41,12 +46,12 @@
     <!-- 文章标题区 -->
     <div class="bg-white pt-6 pb-2">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mx-auto text-center">
+            <div class="max-w-4xl mx-auto text-center">
                 <h1 class="text-[clamp(1.35rem,4vw,2.5rem)] font-bold text-neutral-800 leading-tight mb-4 sm:mb-5" th:text="${news.title}">标题</h1>
                 <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-gray-500 pb-2">
                     <span th:if="${news.author != null}" class="inline-flex items-center"><i class="fas fa-user-circle mr-1.5 text-primary"></i><span th:text="${news.author}">作者</span></span>
                     <span class="inline-flex items-center"><i class="fas fa-calendar mr-1.5 text-primary"></i><span th:text="${#temporals.format(news.publishDate, 'yyyy-MM-dd')}">日期</span></span>
-                    <span class="inline-flex items-center"><i class="fas fa-eye mr-1.5 text-primary"></i><span th:text="${news.viewCount}">0</span> 阅读</span>
+                    <span class="inline-flex items-center"><i class="fas fa-eye mr-1.5 text-primary"></i><span th:text="${news.viewCount}">0</span> <span th:text="#{news.views}">阅读</span></span>
                 </div>
             </div>
         </div>

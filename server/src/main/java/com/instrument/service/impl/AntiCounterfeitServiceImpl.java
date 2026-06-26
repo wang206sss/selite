@@ -3,13 +3,16 @@ package com.instrument.service.impl;
 import com.instrument.entity.AntiCounterfeit;
 import com.instrument.repository.AntiCounterfeitRepository;
 import com.instrument.service.AntiCounterfeitService;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.persistence.criteria.Predicate;
@@ -18,16 +21,27 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLEncoder;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.*;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Service
 @RequiredArgsConstructor
 public class AntiCounterfeitServiceImpl implements AntiCounterfeitService {
 
     private final AntiCounterfeitRepository antiCounterfeitRepository;
+
+    @Autowired(required = false)
+    private MessageSource messageSource;
+
+    @Autowired(required = false)
+    private LocaleResolver localeResolver;
 
     @Override
     public Page<AntiCounterfeit> findWithFilters(Map<String, Object> params, Pageable pageable) {
@@ -382,7 +396,7 @@ public class AntiCounterfeitServiceImpl implements AntiCounterfeitService {
         // 参数校验
         if (code == null || code.trim().isEmpty()) {
             result.put("valid", false);
-            result.put("message", "防伪码不能为空");
+            result.put("message", msg("ac.msg.empty", "防伪码不能为空"));
             return result;
         }
         
@@ -392,7 +406,7 @@ public class AntiCounterfeitServiceImpl implements AntiCounterfeitService {
         if (antiCounterfeit == null) {
             // 防伪码不存在
             result.put("valid", false);
-            result.put("message", "您输入的管体编码不存在，请重新输入。");
+            result.put("message", msg("ac.msg.not_found", "您输入的管体编码不存在，请重新输入。"));
         } else {
             // 防伪码存在，更新查询次数
             Integer queryCount = antiCounterfeit.getQueryCount();
@@ -406,23 +420,17 @@ public class AntiCounterfeitServiceImpl implements AntiCounterfeitService {
             if (newQueryCount < 5) {
                 // 查询次数小于5次，正常提示
                 result.put("valid", true);
-                result.put("message", String.format("您的防伪编号码为%s，产品名称为%s，品牌为%s，查询次数为%d。", 
-                        antiCounterfeit.getCode(), 
-                        antiCounterfeit.getProductName(), 
-                        antiCounterfeit.getBrand(), 
-                        newQueryCount));
+                result.put("message", msg("ac.msg.normal", "您的防伪编号码为{0}，产品名称为{1}，品牌为{2}，查询次数为{3}。", 
+ antiCounterfeit.getCode(), antiCounterfeit.getProductName(), antiCounterfeit.getBrand(), String.valueOf(newQueryCount)));
             } else if (newQueryCount < 10) {
                 // 查询次数大于5次，小于10次，警告提示
                 result.put("valid", true);
-                result.put("message", String.format("您的防伪编号码为%s，产品名称为%s，品牌为%s，查询次数为%d。您的产品已经过多次查询，如果不是您本人查询，请联系客服提供订单。", 
-                        antiCounterfeit.getCode(), 
-                        antiCounterfeit.getProductName(), 
-                        antiCounterfeit.getBrand(), 
-                        newQueryCount));
+                result.put("message", msg("ac.msg.warning", "您的防伪编号码为{0}，产品名称为{1}，品牌为{2}，查询次数为{3}。您的产品已经过多次查询，如果不是您本人查询，请联系客服提供订单。", 
+ antiCounterfeit.getCode(), antiCounterfeit.getProductName(), antiCounterfeit.getBrand(), String.valueOf(newQueryCount)));
             } else {
                 // 查询次数大于等于10次，异常提示
                 result.put("valid", false);
-                result.put("message", "您的产品有过多次异常查询，为了保证您的产品管体编码不被盗用，影响售后，现已将您的管体编码暂时封存，如有问题，请提供您购买的订单联系客服。");
+                result.put("message", msg("ac.msg.blocked", "您的产品有过多次异常查询，为了保证您的产品管体编码不被盗用，影响售后，现已将您的管体编码暂时封存，如有问题，请提供您购买的订单联系客服。"));
             }
             
             // 添加产品信息
@@ -432,5 +440,32 @@ public class AntiCounterfeitServiceImpl implements AntiCounterfeitService {
         }
         
         return result;
+    }
+
+    /** 解析i18n消息（带Locale回退） */
+    private String msg(String key, String fallback, Object... args) {
+        try {
+            if (messageSource != null) {
+                java.util.Locale locale = java.util.Locale.SIMPLIFIED_CHINESE;
+                if (localeResolver != null) {
+                    try {
+                        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+                        if (attrs != null) {
+                            HttpServletRequest request = attrs.getRequest();
+                            locale = localeResolver.resolveLocale(request);
+                        }
+                    } catch (Exception ignored) {}
+                }
+                String pattern = messageSource.getMessage(key, null, fallback, locale);
+                if (args.length > 0) {
+                    return java.text.MessageFormat.format(pattern, args);
+                }
+                return pattern;
+            }
+        } catch (Exception e) {}
+        if (args.length > 0) {
+            return java.text.MessageFormat.format(fallback, args);
+        }
+        return fallback;
     }
 }

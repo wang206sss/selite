@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/admin/news-management")
+@RequestMapping("/rollins-waimao/news-management")
 public class NewsManagementController {
 
     @Autowired
@@ -47,7 +47,7 @@ public class NewsManagementController {
             model.addAttribute("pendingCommentCount", 0L);
             model.addAttribute("rejectedCommentCount", 0L);
             model.addAttribute("newsCategories", categoryService.getCategoriesByType(Category.CategoryType.NEWS_CATEGORY));
-            model.addAttribute("comments", commentService.getAllComments(PageRequest.of(0, 20)).getContent());
+            model.addAttribute("comments", commentService.getCommentsByTargetType("news", PageRequest.of(0, 20)).getContent());
             model.addAttribute("popularNews", newsService.getPopularNews(PageRequest.of(0, 10)).getContent());
             model.addAttribute("popularCurrentPage", 0);
             model.addAttribute("popularTotalPages", newsService.getPopularNews(PageRequest.of(0, 10)).getTotalPages());
@@ -89,21 +89,21 @@ public class NewsManagementController {
         model.addAttribute("totalElements", newsPage.getTotalElements());
         model.addAttribute("published", published);
 
-        // 评论管理数据
+        // 评论管理数据（仅显示新闻评论）
         Pageable commentPageable = PageRequest.of(commentPage, 20);
         Page<Comment> commentsPage;
         if (commentStatus != null && !commentStatus.isEmpty()) {
-            commentsPage = commentService.getCommentsByStatus(commentStatus, commentPageable);
+            commentsPage = commentService.getCommentsByTargetTypeAndStatus("news", commentStatus, commentPageable);
         } else {
-            commentsPage = commentService.getAllComments(commentPageable);
+            commentsPage = commentService.getCommentsByTargetType("news", commentPageable);
         }
         model.addAttribute("comments", commentsPage.getContent());
         model.addAttribute("commentCurrentPage", commentPage);
         model.addAttribute("commentTotalPages", commentsPage.getTotalPages());
         model.addAttribute("commentStatus", commentStatus);
 
-        // 评论统计（使用简单值避免模板空指针）
-        Map<String, Long> commentStats = commentService.getCommentCountByStatus();
+        // 评论统计（仅统计新闻评论）
+        Map<String, Long> commentStats = commentService.getCommentCountByStatusAndTargetType("news");
         model.addAttribute("pendingCommentCount", commentStats.getOrDefault("PENDING", 0L));
         model.addAttribute("publishedCommentCount", commentStats.getOrDefault("PUBLISHED", 0L));
         model.addAttribute("rejectedCommentCount", commentStats.getOrDefault("REJECTED", 0L));
@@ -142,9 +142,10 @@ public class NewsManagementController {
     @PostMapping("/categories/add")
     @ResponseBody
     public Map<String, Object> addCategory(@RequestParam String name,
-                                           @RequestParam(defaultValue = "") String description) {
+                                           @RequestParam(defaultValue = "") String description,
+                                           @RequestParam(required = false) String code) {
         try {
-            categoryService.addCategory(name, description, Category.CategoryType.NEWS_CATEGORY);
+            categoryService.addCategory(name, description, code, Category.CategoryType.NEWS_CATEGORY);
             return Map.of("success", true, "message", "分类添加成功");
         } catch (Exception e) {
             return Map.of("success", false, "message", "添加失败: " + e.getMessage());
@@ -168,9 +169,10 @@ public class NewsManagementController {
     @ResponseBody
     public Map<String, Object> updateCategory(@RequestParam String oldName,
                                                @RequestParam String newName,
-                                               @RequestParam(defaultValue = "") String description) {
+                                               @RequestParam(defaultValue = "") String description,
+                                               @RequestParam(required = false) String code) {
         try {
-            categoryService.updateCategory(oldName, newName, description, Category.CategoryType.NEWS_CATEGORY);
+            categoryService.updateCategory(oldName, newName, description, code, Category.CategoryType.NEWS_CATEGORY);
             return Map.of("success", true, "message", "分类更新成功");
         } catch (Exception e) {
             return Map.of("success", false, "message", "更新失败: " + e.getMessage());
@@ -182,7 +184,7 @@ public class NewsManagementController {
     @ResponseBody
     public Map<String, Object> approveComment(@PathVariable Long id) {
         try {
-            commentService.updateCommentStatus(id, "published");
+            commentService.updateCommentStatus(id, "PUBLISHED");
             return Map.of("success", true, "message", "评论已审核通过");
         } catch (Exception e) {
             return Map.of("success", false, "message", "操作失败: " + e.getMessage());
@@ -194,7 +196,7 @@ public class NewsManagementController {
     @ResponseBody
     public Map<String, Object> rejectComment(@PathVariable Long id) {
         try {
-            commentService.updateCommentStatus(id, "rejected");
+            commentService.updateCommentStatus(id, "REJECTED");
             return Map.of("success", true, "message", "评论已拒绝");
         } catch (Exception e) {
             return Map.of("success", false, "message", "操作失败: " + e.getMessage());

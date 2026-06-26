@@ -17,13 +17,13 @@
         <header class="bg-white shadow-sm z-10">
             <div class="flex items-center justify-between h-16 px-3">
                 <div class="flex items-center">
-                    <a href="/admin/artists" class="text-gray-600 hover:text-gray-900 mr-4">
+                    <a href="/rollins-waimao/artists" class="text-gray-600 hover:text-gray-900 mr-4">
                         <i class="fa fa-arrow-left"></i>
                     </a>
                     <h1 class="text-xl font-semibold text-gray-800" th:text="${artist.id == null} ? '新增艺术家' : '编辑艺术家'"></h1>
                 </div>
                 <div class="flex items-center space-x-4">
-                    <a href="/admin/artists"
+                    <a href="/rollins-waimao/artists"
                        class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-md transition-colors">
                         取消
                     </a>
@@ -36,7 +36,7 @@
         </header>
 
         <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
-            <form id="artistForm" th:action="@{/admin/artists/save}" th:object="${artist}" method="post"
+            <form id="artistForm" th:action="@{/rollins-waimao/artists/save}" th:object="${artist}" method="post"
                   class="bg-white rounded-lg shadow-md overflow-hidden" enctype="multipart/form-data">
                 <input type="hidden" th:field="*{id}">
                 <div class="p-6">
@@ -322,7 +322,7 @@
 // ===== Image Upload Helper =====
 function uploadImage(file, callback) {
     var fd = new FormData(); fd.append('file', file);
-    fetch('/admin/upload', { method: 'POST', body: fd })
+    fetch('/rollins-waimao/upload', { method: 'POST', body: fd })
         .then(r => r.json())
         .then(d => { if (d.success) callback(d.url); else alert('上传失败'); })
         .catch(() => alert('上传失败'));

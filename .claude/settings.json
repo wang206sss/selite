@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"http://localhost:8081/yishujia\")",
+      "PowerShell(Get-Process -Name \"java\" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host \"Killing java PID $\\($_.Id\\)\"; Stop-Process -Id $_.Id -Force }; Start-Sleep -Seconds 2; Write-Host \"All java killed\")"
+    ]
+  }
+}

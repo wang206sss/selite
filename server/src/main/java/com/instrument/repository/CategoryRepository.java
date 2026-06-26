@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, Long> {
     Optional<Category> findByNameAndType(String name, Category.CategoryType type);
+    Optional<Category> findByCodeAndType(String code, Category.CategoryType type);
     List<Category> findByType(Category.CategoryType type);
     boolean existsByNameAndType(String name, Category.CategoryType type);
     void deleteByNameAndType(String name, Category.CategoryType type);

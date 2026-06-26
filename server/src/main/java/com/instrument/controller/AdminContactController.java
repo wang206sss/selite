@@ -19,7 +19,7 @@ import java.util.Map;
 import java.time.LocalDateTime;
 
 @Controller
-@RequestMapping("/admin/messages")
+@RequestMapping("/rollins-waimao/messages")
 @RequiredArgsConstructor
 public class AdminContactController {
     private final ContactMessageService contactMessageService;

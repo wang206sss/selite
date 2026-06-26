@@ -16,23 +16,17 @@
 <body class="font-inter bg-neutral-100 text-neutral-700">
     <!-- 导航栏 -->
     <th:block th:replace="fragments/header :: header-content"></th:block>
-    <div class="h-16 md:h-20"></div>
 
     <!-- 页面标题区域 -->
-    <section class="pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-14 lg:pb-16 bg-gradient-to-b from-secondary to-neutral-800 text-white">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mx-auto text-center">
-                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 text-shadow-lg" th:text="#{artist.list_title}">
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-b from-secondary to-neutral-800 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
+            <div class="max-w-5xl mx-auto text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-8 text-shadow-lg" th:text="#{artist.list_title}">
                     全球顶尖萨克斯艺术家合集
                 </h1>
-                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-8" th:text="#{artist.list_subtitle}">
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 leading-relaxed" th:text="#{artist.list_subtitle}">
                     探索来自世界各地的杰出萨克斯演奏家，感受不同风格、流派的独特魅力，发现属于你的音乐灵感
                 </p>
-                <div class="relative max-w-2xl mx-auto">
-                    <input type="text" th:placeholder="#{artist.search_placeholder}" placeholder="搜索艺术家、风格或作品..." 
-                        class="w-full py-3 pl-12 pr-4 rounded-full border border border-white/30 bg-white/10 backdrop-blur-sm text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom">
-                    <i class="fa fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70"></i>
-                </div>
             </div>
         </div>
     </section>
@@ -49,8 +43,8 @@
                     <button class="filter-btn filter-active px-4 py-2 rounded-full text-sm font-medium transition-colors" data-filter="all" th:text="#{artist.ally}">
                         全部艺术家
                     </button>
-                    <button th:each="genre : ${genres}" th:text="${genre}"
-                        th:attr="data-filter=${genre}"
+                    <button th:each="genre : ${genres}" th:text="${genreDisplay.getOrDefault(genre, genre)}"
+                        th:attr="data-filter=${genreNameToCode.getOrDefault(genre, genre)},data-name=${genre}"
                         class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-neutral-100 hover:bg-neutral-200 transition-colors"></button>
                 </div>
             </div>
@@ -82,7 +76,7 @@
                                 <span th:each="tag : ${a.tagList}" class="px-2 py-1 bg-neutral-100 text-neutral-600 rounded text-[10px] sm:text-xs text-auto-wrap" th:text="${tag}"></span>
                             </div>
                             <a th:href="@{/saxophone_artists/{id}(id=${a.id})}" class="inline-flex items-center text-primary text-sm sm:text-base font-medium hover:text-primary/80 transition-colors">
-                                查看艺术家详情 <i class="fa fa-arrow-right ml-2"></i>
+                                <span th:text="#{artist.view_detail}">查看艺术家详情</span> <i class="fa fa-arrow-right ml-2"></i>
                             </a>
                         </div>
                     </div>
@@ -124,7 +118,7 @@
                                 <span class="text-neutral-500 text-[10px] sm:text-xs ml-1 sm:ml-2">5.0</span>
                             </div>
                             <a th:href="@{/saxophone_artists/{id}(id=${a.id})}" class="text-primary text-xs sm:text-sm font-medium hover:text-primary/80 transition-colors">
-                                查看详情
+                                <span th:text="#{btn.view_detail}">查看详情</span>
                             </a>
                         </div>
                     </div>
@@ -149,17 +143,17 @@
             </div>
             
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6" th:if="${genreList != null && !genreList.isEmpty()}">
-                <a th:each="g : ${genreList}" href="#" class="genre-card group relative h-48 sm:h-64 lg:h-80 rounded-xl overflow-hidden gallery-item" th:attr="data-genre=${g.name}">
-                    <img th:src="${g.cover}" th:alt="${g.name}" class="w-full h-full object-cover img-loading">
+                <a th:each="g : ${genreList}" href="#" class="genre-card group relative h-48 sm:h-64 lg:h-80 rounded-xl overflow-hidden gallery-item" th:attr="data-genre=${g.code}">
+                    <img th:src="${g.cover}" th:alt="${g.displayName}" class="w-full h-full object-cover img-loading">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent group-hover:from-secondary/80 transition-colors duration-300"></div>
                     <div class="absolute bottom-0 left-0 right-0 p-6">
                         <div class="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
                             <i class="fa fa-music text-xl"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-2" th:text="${g.name}">风格名称</h3>
-                        <p class="text-white/80 text-sm mb-4" th:text="${g.count} + '位艺术家'">0位艺术家</p>
+                        <h3 class="text-xl font-bold text-white mb-2" th:text="${g.displayName}">风格名称</h3>
+                        <p class="text-white/80 text-sm mb-4"><span th:text="${g.count}">0</span><span th:text="#{artist.total_suffix}">位艺术家</span></p>
                         <span class="inline-flex items-center text-white text-sm group-hover:translate-x-2 transition-transform duration-300">
-                            探索艺术家 <i class="fa fa-arrow-right ml-2"></i>
+                            <span th:text="#{artist.explore}">探索艺术家</span> <i class="fa fa-arrow-right ml-2"></i>
                         </span>
                     </div>
                 </a>
@@ -203,7 +197,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-3 sm:gap-5 text-neutral-400 text-xs sm:text-sm flex-wrap">
-                            <span class="flex items-center gap-1"><i class="fa fa-eye"></i><span th:text="${featuredVideo.viewCount}">0</span> 次观看</span>
+                            <span class="flex items-center gap-1"><i class="fa fa-eye"></i><span th:text="${featuredVideo.viewCount}">0</span> <span th:text="#{artist.views}">次观看</span></span>
                             <span class="flex items-center gap-1"><i class="fa fa-thumbs-up"></i><span th:text="${featuredVideo.likeCount}">0</span></span>
                             <span class="flex items-center gap-1"><i class="fa fa-comment"></i><span th:text="${featuredVideo.commentCount}">0</span></span>
                         </div>
@@ -244,7 +238,7 @@
             
             <div class="text-center mt-10">
                 <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80 transition-colors">
-                    查看更多视频 <i class="fa fa-arrow-right ml-2"></i>
+                    <span th:text="#{artist.more_videos}">查看更多视频</span> <i class="fa fa-arrow-right ml-2"></i>
                 </a>
             </div>
         </div>
@@ -338,6 +332,10 @@
     <!-- 通知提示容器 -->
     <div id="notification-container" class="fixed top-20 right-4 z-50"></div>
 
+    <script th:inline="javascript">
+        // 从 URL 或服务端获取初始筛选 genre code
+        var __initialGenre = /*[[${selectedGenre}]]*/ null;
+    </script>
     <script>
         // 导航栏滚动效果
         window.addEventListener('scroll', function() {
@@ -384,21 +382,29 @@
                 this.classList.remove('bg-neutral-100', 'hover:bg-neutral-200');
                 const filter = this.getAttribute('data-filter');
                 if (filter === 'all') {
-                    featuredArtists.style.display = 'block';
+                    if (featuredArtists) featuredArtists.style.display = 'block';
                 } else {
-                    featuredArtists.style.display = 'none';
+                    if (featuredArtists) featuredArtists.style.display = 'none';
+                }
+                // filter 是 code，通过 data-name 找到对应的中文名来匹配
+                var matchName = filter;
+                if (filter !== 'all') {
+                    matchName = this.getAttribute('data-name') || filter;
                 }
                 artistCards.forEach(card => {
-                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                    if (filter === 'all' || card.getAttribute('data-category') === matchName) {
                         card.style.display = 'block';
-                        setTimeout(() => {
-                            card.classList.add('fade-in');
-                        }, 50);
+                        setTimeout(() => { card.classList.add('fade-in'); }, 50);
                     } else {
                         card.style.display = 'none';
                         card.classList.remove('fade-in');
                     }
                 });
+                // 更新 URL 参数
+                var url = new URL(window.location);
+                if (filter === 'all') { url.searchParams.delete('genre'); }
+                else { url.searchParams.set('genre', filter); }
+                history.replaceState({}, '', url);
             });
         });
         // 按风格探索 - 点击风格卡片触发筛选
@@ -418,6 +424,15 @@
                 }
             });
         });
+
+        // 初始化：URL 中有 genre code 参数时自动激活对应筛选
+        (function() {
+            var initialGenre = __initialGenre;
+            if (initialGenre) {
+                var targetBtn = document.querySelector('.filter-btn[data-filter="' + initialGenre + '"]');
+                if (targetBtn) targetBtn.click();
+            }
+        })();
 
         // 加载更多艺术家
         document.getElementById('load-more').addEventListener('click', function() {

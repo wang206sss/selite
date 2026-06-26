@@ -140,19 +140,19 @@
                             </div>
                             <div>
                                 <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                                    <a th:href="@{/admin/messages(page=0, size=10, status=${status})}" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" th:classappend="${currentPage == 0 ? 'opacity-50 cursor-not-allowed' : ''}" th:disabled="${currentPage == 0}">
+                                    <a th:href="@{/rollins-waimao/messages(page=0, size=10, status=${status})}" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" th:classappend="${currentPage == 0 ? 'opacity-50 cursor-not-allowed' : ''}" th:disabled="${currentPage == 0}">
                                         <span class="sr-only">第一�?/span>
                                         <i class="fa fa-angle-double-left"></i>
                                     </a>
-                                    <a th:href="@{/admin/messages(page=${currentPage - 1}, size=10, status=${status})}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" th:classappend="${currentPage == 0 ? 'opacity-50 cursor-not-allowed' : ''}" th:disabled="${currentPage == 0}">
+                                    <a th:href="@{/rollins-waimao/messages(page=${currentPage - 1}, size=10, status=${status})}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" th:classappend="${currentPage == 0 ? 'opacity-50 cursor-not-allowed' : ''}" th:disabled="${currentPage == 0}">
                                         <span class="sr-only">上一�?/span>
                                         <i class="fa fa-angle-left"></i>
                                     </a>
-                                    <a th:href="@{/admin/messages(page=${currentPage + 1}, size=10, status=${status})}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" th:classappend="${currentPage == totalPages - 1 ? 'opacity-50 cursor-not-allowed' : ''}" th:disabled="${currentPage == totalPages - 1}">
+                                    <a th:href="@{/rollins-waimao/messages(page=${currentPage + 1}, size=10, status=${status})}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" th:classappend="${currentPage == totalPages - 1 ? 'opacity-50 cursor-not-allowed' : ''}" th:disabled="${currentPage == totalPages - 1}">
                                         <span class="sr-only">下一�?/span>
                                         <i class="fa fa-angle-right"></i>
                                     </a>
-                                    <a th:href="@{/admin/messages(page=${totalPages - 1}, size=10, status=${status})}" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" th:classappend="${currentPage == totalPages - 1 ? 'opacity-' : ''}">
+                                    <a th:href="@{/rollins-waimao/messages(page=${totalPages - 1}, size=10, status=${status})}" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" th:classappend="${currentPage == totalPages - 1 ? 'opacity-' : ''}">
                                         <span class="sr-only">最后一�?/span>
                                         <i class="fa fa-angle-double-right"></i>
                                     </a>
@@ -263,7 +263,7 @@
         </div>
     </div>
 
-    <th:block th:replace="~{fragments/admin-footer :: admin-footer}"></th:block>
+    <th:block th:replace="~{fragments/rollins-waimao-footer :: admin-footer}"></th:block>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -271,7 +271,7 @@
             document.querySelectorAll('.view-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const id = this.getAttribute('data-id');
-                    fetch(`/admin/messages/${id}`)
+                    fetch(`/rollins-waimao/messages/${id}`)
                         .then(response => response.json())
                         .then(data => {
                             document.getElementById('modal-createdAt').textContent = data.createdAt;
@@ -326,7 +326,7 @@
                 const processedBy = document.getElementById('processed-by').value;
                 const notes = document.getElementById('process-notes').value;
 
-                fetch(`/admin/messages/${id}/process`, {
+                fetch(`/rollins-waimao/messages/${id}/process`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -347,7 +347,7 @@
 
             // 状态筛�?            document.getElementById('status-filter').addEventListener('change', function() {
                 const status = this.value;
-                window.location.href = `/admin/messages?status=${status}`;
+                window.location.href = `/rollins-waimao/messages?status=${status}`;
             });
 
             // 刷新按钮

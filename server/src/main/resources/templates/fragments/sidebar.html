@@ -11,97 +11,103 @@
         <nav>
             <ul>
                 <li>
-                    <a href="/admin" class="flex items-center" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                    <a href="/rollins-waimao" class="flex items-center" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
                         <i class="fa fa-tachometer"></i>
                         <span>仪表盘</span>
                     </a>
                 </li>
                 <!-- 产品管理 + 子菜单 -->
                 <li>
-                    <a href="javascript:void(0)" onclick="var s=this.nextElementSibling;var a=this.querySelector('.submenu-arrow');if(s){s.classList.toggle('open');if(a)a.classList.toggle('rotated');}" class="flex items-center justify-between font-semibold text-secondary" th:classappend="${activePage == 'products' || activePage == 'orders' || activePage == 'comments' || activePage == 'gifts' || activePage == 'categories' ? 'active' : ''}">
+                    <a href="javascript:void(0)" onclick="var s=this.nextElementSibling;var a=this.querySelector('.submenu-arrow');if(s){s.classList.toggle('open');if(a)a.classList.toggle('rotated');}" class="flex items-center justify-between font-semibold text-secondary" th:classappend="${activePage == 'products' || activePage == 'orders' || activePage == 'comments' || activePage == 'gifts' || activePage == 'categories' || activePage == 'new-categories' ? 'active' : ''}">
                         <span class="flex items-center"><i class="fa fa-music"></i><span>产品管理</span></span>
-                        <i class="fa fa-angle-down submenu-arrow text-xs" th:classappend="${activePage == 'products' || activePage == 'orders' || activePage == 'comments' || activePage == 'gifts' || activePage == 'categories'} ? 'rotated' : ''"></i>
+                        <i class="fa fa-angle-down submenu-arrow text-xs" th:classappend="${activePage == 'products' || activePage == 'orders' || activePage == 'comments' || activePage == 'gifts' || activePage == 'categories' || activePage == 'new-categories'} ? 'rotated' : ''"></i>
                     </a>
-                    <ul class="submenu" th:classappend="${activePage == 'products' || activePage == 'orders' || activePage == 'comments' || activePage == 'gifts' || activePage == 'categories'} ? 'open' : ''">
+                    <ul class="submenu" th:classappend="${activePage == 'products' || activePage == 'orders' || activePage == 'comments' || activePage == 'gifts' || activePage == 'categories' || activePage == 'new-categories'} ? 'open' : ''">
                         <li>
-                            <a href="/admin/products" data-sub="products" data-pmt="tab1" th:classappend="${activePage == 'products' ? 'active' : ''}">
+                            <a href="/rollins-waimao/products" data-sub="products" data-pmt="tab1" th:classappend="${activePage == 'products' ? 'active' : ''}">
                                 <i class="fa fa-cube mr-2"></i><span>产品列表</span>
                             </a>
                         </li>
                         <li>
-                            <a href="/admin/categories" th:classappend="${activePage == 'categories' ? 'active' : ''}">
+                            <a href="/rollins-waimao/new-categories" th:classappend="${activePage == 'new-categories' ? 'active' : ''}">
                                 <i class="fa-regular fa-folder mr-2"></i><span>分类管理</span>
                             </a>
                         </li>
                         <li>
-                            <a href="/admin/orders" th:classappend="${activePage == 'orders' ? 'active' : ''}">
+                            <a href="/rollins-waimao/orders" th:classappend="${activePage == 'orders' ? 'active' : ''}">
                                 <i class="fa fa-shopping-cart mr-2"></i><span>订单管理</span>
                             </a>
                         </li>
                         <li>
-                            <a href="/admin/comments" th:classappend="${activePage == 'comments' ? 'active' : ''}">
+                            <a href="/rollins-waimao/comments" th:classappend="${activePage == 'comments' ? 'active' : ''}">
                                 <i class="fa fa-comments mr-2"></i><span>评论管理</span>
                             </a>
                         </li>
                         <li>
-                            <a href="/admin/gifts" data-sub="gifts" th:classappend="${activePage == 'gifts' ? 'active' : ''}">
+                            <a href="/rollins-waimao/gifts" data-sub="gifts" th:classappend="${activePage == 'gifts' ? 'active' : ''}">
                                 <i class="fa fa-gift mr-2"></i><span>赠品管理</span>
                             </a>
                         </li>
                     </ul>
                 </li>
                 <li>
-                    <a href="/admin/news-management" class="flex items-center" th:classappend="${activePage == 'news' ? 'active' : ''}">
+                    <a href="/rollins-waimao/news-management" class="flex items-center" th:classappend="${activePage == 'news' ? 'active' : ''}">
                         <i class="fa-regular fa-newspaper"></i>
                         <span>新闻管理</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/article-management" class="flex items-center" th:classappend="${activePage == 'articles' ? 'active' : ''}">
+                    <a href="/rollins-waimao/article-management" class="flex items-center" th:classappend="${activePage == 'articles' ? 'active' : ''}">
                         <i class="fa-regular fa-file-lines"></i>
                         <span>文章管理</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/banner-management" class="flex items-center" th:classappend="${activePage == 'banners' ? 'active' : ''}">
+                    <a href="/rollins-waimao/banner-management" class="flex items-center" th:classappend="${activePage == 'banners' ? 'active' : ''}">
                         <i class="fa fa-image"></i>
                         <span>轮播图管理</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/link-management" class="flex items-center" th:classappend="${activePage == 'links' ? 'active' : ''}">
+                    <a href="/rollins-waimao/link-management" class="flex items-center" th:classappend="${activePage == 'links' ? 'active' : ''}">
                         <i class="fa fa-link"></i>
                         <span>友情链接</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/anti-counterfeit" class="flex items-center" th:classappend="${activePage == 'anti-counterfeit' ? 'active' : ''}">
+                    <a href="/rollins-waimao/anti-counterfeit" class="flex items-center" th:classappend="${activePage == 'anti-counterfeit' ? 'active' : ''}">
                         <i class="fa fa-shield"></i>
                         <span>防伪管理</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/artists" class="flex items-center" th:classappend="${activePage == 'artists' ? 'active' : ''}">
+                    <a href="/rollins-waimao/artists" class="flex items-center" th:classappend="${activePage == 'artists' ? 'active' : ''}">
                         <i class="fa fa-users"></i>
                         <span>艺术家管理</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/users" class="flex items-center" th:classappend="${activePage == 'users' ? 'active' : ''}">
+                    <a href="/rollins-waimao/users" class="flex items-center" th:classappend="${activePage == 'users' ? 'active' : ''}">
                         <i class="fa fa-users"></i>
                         <span>用户管理</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/forms" class="flex items-center" th:classappend="${activePage == 'forms' ? 'active' : ''}">
+                    <a href="/rollins-waimao/forms" class="flex items-center" th:classappend="${activePage == 'forms' ? 'active' : ''}">
                         <i class="fa-solid fa-clipboard-list"></i>
                         <span>表单管理</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/admin/settings" class="flex items-center" th:classappend="${activePage == 'settings' ? 'active' : ''}">
+                    <a href="/rollins-waimao/settings" class="flex items-center" th:classappend="${activePage == 'settings' ? 'active' : ''}">
                         <i class="fa fa-cog"></i>
                         <span>系统设置</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/rollins-waimao/seo" class="flex items-center" th:classappend="${activePage == 'seo' ? 'active' : ''}">
+                        <i class="fa fa-chart-line"></i>
+                        <span>SEO 优化</span>
                     </a>
                 </li>
                 <li class="mt-8">

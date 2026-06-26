@@ -14,14 +14,14 @@
     <th:block th:replace="fragments/header :: header-content"></th:block>
 
     <!-- 英雄区域 -->
-    <section class="pt-24 md:pt-0 min-h-[30vh] md:min-h-[40vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-0">
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
             <div class="text-center">
                 <h1 class="text-[clamp(1.5rem,5vw,2.5rem)] md:text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight text-shadow mb-6">
                     <span th:text="#{about.hero_tit}">关于</span>
                     <span class="text-primary" th:text="#{about.hero_title}">ROLLINS·罗林斯乐器</span>
                 </h1>
-                <p class="text-sm md:text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto" th:text="#{about.hero_desc}">
+                <p class="text-sm md:text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-3xl mx-auto" th:text="#{about.hero_desc}">
                     二十年来，我们致力于为音乐爱好者提供高品质的萨克斯乐器
                 </p>
             </div>
@@ -33,7 +33,7 @@
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 <div>
-                    <img src="https://picsum.photos/id/26/800/600" alt="萨克斯工坊" class="rounded-xl shadow-lg w-full">
+                    <img src="/uploads/home/054A7260.jpg" alt="萨克斯工坊" class="rounded-xl shadow-lg w-full">
                 </div>
                 <div>
                     <h3 class="text-xl md:text-2xl font-bold text-secondary mb-6" th:text="#{about.story_title}">我们的故事</h3>
@@ -50,7 +50,7 @@
             </div>
             
             <!-- 我们的使命和愿景 -->
-            <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="mt-15 md:mt-20 grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div class="bg-neutral-50 rounded-xl p-6 md:p-8 shadow-elegant hover-lift">
                     <div class="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
                         <div class="w-8 h-8 md:w-16 md:h-16 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
@@ -178,7 +178,7 @@
                             我们的乐器专家会根据您的演奏水平、音乐风格和预算，为您提供一对一的选琴建议，确保您找到最适合自己的乐器。
                         </p>
                     </div>
-                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                    <a href="/contact" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
                         了解更多 <i class="fa fa-arrow-right ml-2"></i>
                     </a>
                 </div>
@@ -196,7 +196,7 @@
                             我们提供从初级到高级的萨克斯课程，由经验丰富的专业教师授课，采用个性化教学方法，帮助学生快速提高演奏水平。
                         </p>
                     </div>
-                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                    <a href="contact" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
                         了解更多 <i class="fa fa-arrow-right ml-2"></i>
                     </a>
                 </div>
@@ -214,7 +214,7 @@
                             我们的专业维修团队提供全方位的乐器维修和保养服务，包括调整、更换零件、深度清洁等，让您的乐器始终保持最佳状态。
                         </p>
                     </div>
-                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                    <a href="/contact" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
                         了解更多 <i class="fa fa-arrow-right ml-2"></i>
                     </a>
                 </div>
@@ -232,7 +232,7 @@
                             我们提供安全快捷的全国配送服务，所有乐器均经过专业包装，确保在运输过程中不受损坏。
                         </p>
                     </div>
-                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                    <a href="/contact" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
                         了解更多 <i class="fa fa-arrow-right ml-2"></i>
                     </a>
                 </div>
@@ -250,7 +250,7 @@
                             我们的专业演奏家提供一对一的演奏指导，帮助您解决演奏中的技术难题，提高音乐表现力。
                         </p>
                     </div>
-                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                    <a href="/contact" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
                         了解更多 <i class="fa fa-arrow-right ml-2"></i>
                     </a>
                 </div>
@@ -268,7 +268,7 @@
                             我们定期举办萨克斯演奏会、大师班和音乐交流活动，为音乐爱好者提供展示和学习的平台。
                         </p>
                     </div>
-                    <a href="#" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
+                    <a href="/contact" class="text-primary font-medium flex items-center hover:underline mt-4 md:mt-6" th:text="#{btn.learn_more}">
                         了解更多 <i class="fa fa-arrow-right ml-2"></i>
                     </a>
                 </div>

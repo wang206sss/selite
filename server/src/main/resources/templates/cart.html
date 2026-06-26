@@ -10,10 +10,10 @@
     <th:block th:replace="~{fragments/header :: header-content}"></th:block>
 
     <!-- 英雄区域 -->
-    <section class="pt-24 md:pt-0 min-h-[30vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 ">
+    <section class="pt-24 md:pt-0 min-h-[30vh] sm:min-h-[50vh] flex items-center bg-gradient-to-br from-secondary to-secondary/80 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-0">
             <div class="text-center">
-                <h1 class="text-[clamp(2rem,4vw,3rem)] font-bold mb-3" th:text="#{cart.hero_title}">购物车</h1>
+                <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold mb-3" th:text="#{cart.hero_title}">购物车</h1>
                 <p class="text-white/80" th:text="'共 ' + ${cartCount} + ' 件商品'">共 0 件商品</p>
             </div>
         </div>
@@ -74,7 +74,7 @@
                                 </div>
                                 <div class="flex items-center justify-between mt-1 sm:mt-2">
                                     <span class="text-base sm:text-lg font-bold text-neutral-800 item-price"
-                                          th:text="'¥' + ${#numbers.formatDecimal(item.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
+                                          th:text="#{currency.symbol} + ${#numbers.formatDecimal(item.price, 0, 'COMMA', 2, 'POINT')}">¥0.00</span>
                                     <!-- 数量控制 -->
                                     <div class="flex items-center border border-neutral-300 rounded-lg">
                                         <button class="qty-btn w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-neutral-600 hover:text-primary hover:bg-neutral-50 transition-colors"

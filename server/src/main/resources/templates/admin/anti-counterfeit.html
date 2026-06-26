@@ -375,7 +375,7 @@
                                 <ul class="flex">
                                     <!-- 上一页 -->
                                     <li th:if="${currentPage > 0}" title="上一页" class="pagination-item">
-                                        <a th:href="@{/admin/anti-counterfeit(page=${currentPage - 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
+                                        <a th:href="@{/rollins-waimao/anti-counterfeit(page=${currentPage - 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
                                             class="pagination-item-link">
                                             <span class="sr-only">上一页</span>
                                             <i class="fa fa-chevron-left"></i>
@@ -391,7 +391,7 @@
                                     <!-- 页码 - 只显示当前页码左右各3个页码 -->
                                     <!-- 显示第一页 -->
                                     <li th:if="${currentPage > 3}" title="1" class="pagination-item">
-                                        <a th:href="@{/admin/anti-counterfeit(page=0, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}" th:text="1" class="pagination-item-link"></a>
+                                        <a th:href="@{/rollins-waimao/anti-counterfeit(page=0, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}" th:text="1" class="pagination-item-link"></a>
                                     </li>
                                     
                                     <!-- 显示前省略号 -->
@@ -403,7 +403,7 @@
                                     <li th:each="pageNum : ${#numbers.sequence(currentPage - 3 > 0 ? currentPage - 3 : 0, currentPage + 3 < totalPages - 1 ? currentPage + 3 : totalPages - 1)}"
                                         th:title="${pageNum + 1}"
                                         th:class="${pageNum == currentPage ? 'pagination-item pagination-item-active' : 'pagination-item'}">
-                                        <a th:href="@{/admin/anti-counterfeit(page=${pageNum}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
+                                        <a th:href="@{/rollins-waimao/anti-counterfeit(page=${pageNum}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
                                             th:text="${pageNum + 1}"
                                             class="pagination-item-link">
                                         </a>
@@ -416,12 +416,12 @@
                                     
                                     <!-- 显示最后一页 -->
                                     <li th:if="${currentPage < totalPages - 4}" th:title="${totalPages}" class="pagination-item">
-                                        <a th:href="@{/admin/anti-counterfeit(page=${totalPages - 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}" th:text="${totalPages}" class="pagination-item-link"></a>
+                                        <a th:href="@{/rollins-waimao/anti-counterfeit(page=${totalPages - 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}" th:text="${totalPages}" class="pagination-item-link"></a>
                                     </li>
 
                                     <!-- 下一页 -->
                                     <li th:if="${currentPage < totalPages - 1}" title="下一页" class="pagination-item">
-                                        <a th:href="@{/admin/anti-counterfeit(page=${currentPage + 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
+                                        <a th:href="@{/rollins-waimao/anti-counterfeit(page=${currentPage + 1}, size=${size}, code=${searchParams.code}, productName=${searchParams.productName}, brand=${searchParams.brand}, username=${searchParams.username}, minQueries=${searchParams.minQueries}, maxQueries=${searchParams.maxQueries})}"
                                             class="pagination-item-link">
                                             <span class="sr-only">下一页</span>
                                             <i class="fa fa-chevron-right"></i>
@@ -580,7 +580,7 @@
                     </ul>
                 </div>
                 <div class="flex justify-center">
-                    <a href="/admin/anti-counterfeit/download-template" class="text-blue-500 hover:text-blue-700 text-sm flex items-center">
+                    <a href="/rollins-waimao/anti-counterfeit/download-template" class="text-blue-500 hover:text-blue-700 text-sm flex items-center">
                         <i class="fa fa-download mr-1"></i>下载导入模板
                     </a>
                 </div>
@@ -665,7 +665,7 @@
                     elements.others.dataId.value = id;
                     
                     // 从后端加载实际数据
-                    fetch(`/admin/anti-counterfeit/get/${id}`, {
+                    fetch(`/rollins-waimao/anti-counterfeit/get/${id}`, {
                         method: 'GET',
                         headers: {
                             'Content-Type': 'application/json',
@@ -711,7 +711,7 @@
               // 发送AJAX请求检查管体编码唯一性
               const xhr = new XMLHttpRequest();
               // 修复：确保当id存在（即使是空字符串）时也能正确处理，排除当前记录
-              const url = `/admin/anti-counterfeit/check-code?code=${encodeURIComponent(code)}${id !== undefined && id !== null ? '&id=' + id : ''}`;
+              const url = `/rollins-waimao/anti-counterfeit/check-code?code=${encodeURIComponent(code)}${id !== undefined && id !== null ? '&id=' + id : ''}`;
               
               xhr.open('GET', url, true);
               xhr.onreadystatechange = function() {
@@ -754,7 +754,7 @@
                       return;
                   }
                   
-                  form.action = '/admin/anti-counterfeit/save';
+                  form.action = '/rollins-waimao/anti-counterfeit/save';
                   form.method = 'POST';
                   form.submit();
               });
@@ -768,7 +768,7 @@
                     // 创建临时表单并提交
                     const form = document.createElement('form');
                     form.method = 'POST';
-                    form.action = '/admin/anti-counterfeit/import';
+                    form.action = '/rollins-waimao/anti-counterfeit/import';
                     form.enctype = 'multipart/form-data';
                     form.style.display = 'none';
                     
@@ -784,20 +784,20 @@
                     if (currentOperationId) {
                         // 确认删除操作，添加更详细的提示信息
                         if (confirm('确定要删除这条数据吗？删除后将从数据库中永久移除。')) {
-                            window.location.href = `/admin/anti-counterfeit/delete/${currentOperationId}`;
+                            window.location.href = `/rollins-waimao/anti-counterfeit/delete/${currentOperationId}`;
                         } else {
                             modalActions.closeAll(); // 关闭模态框
                         }
                     }
                 },
                 exportData: () => {
-                    window.location.href = '/admin/anti-counterfeit/export';
+                    window.location.href = '/rollins-waimao/anti-counterfeit/export';
                 },
                 performSearch: () => {
                     // 提交搜索表单
                     const searchForm = document.createElement('form');
                     searchForm.method = 'GET';
-                    searchForm.action = '/admin/anti-counterfeit';
+                    searchForm.action = '/rollins-waimao/anti-counterfeit';
                     
                     // 添加所有搜索字段到表单
                     const searchFields = [
@@ -829,7 +829,7 @@
                     });
                     document.getElementById('searchBrand').value = '';
                     // 重置后自动搜索显示全部数据
-                    window.location.href = '/admin/anti-counterfeit';
+                    window.location.href = '/rollins-waimao/anti-counterfeit';
                     apiActions.performSearch();
                 }
             };
@@ -923,22 +923,22 @@
                     var ids = getSelectedIds();
                     if (!ids.length) return;
                     if (!confirm('确定删除选中的 ' + ids.length + ' 条数据吗？')) return;
-                    batchAction('/admin/anti-counterfeit/batch-delete', {ids: ids}, '删除成功');
+                    batchAction('/rollins-waimao/anti-counterfeit/batch-delete', {ids: ids}, '删除成功');
                 });
 
                 document.getElementById('batchSetNormal').addEventListener('click', function() {
                     var ids = getSelectedIds(); if (!ids.length) return;
-                    batchAction('/admin/anti-counterfeit/batch-status', {ids: ids, status: 'NORMAL'}, '已标记为正常');
+                    batchAction('/rollins-waimao/anti-counterfeit/batch-status', {ids: ids, status: 'NORMAL'}, '已标记为正常');
                 });
 
                 document.getElementById('batchSetWarning').addEventListener('click', function() {
                     var ids = getSelectedIds(); if (!ids.length) return;
-                    batchAction('/admin/anti-counterfeit/batch-status', {ids: ids, status: 'WARNING'}, '已标记为需关注');
+                    batchAction('/rollins-waimao/anti-counterfeit/batch-status', {ids: ids, status: 'WARNING'}, '已标记为需关注');
                 });
 
                 document.getElementById('batchSetAbnormal').addEventListener('click', function() {
                     var ids = getSelectedIds(); if (!ids.length) return;
-                    batchAction('/admin/anti-counterfeit/batch-status', {ids: ids, status: 'ABNORMAL'}, '已标记为异常');
+                    batchAction('/rollins-waimao/anti-counterfeit/batch-status', {ids: ids, status: 'ABNORMAL'}, '已标记为异常');
                 });
                 
                 // 文件上传

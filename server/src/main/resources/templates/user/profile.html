@@ -45,7 +45,7 @@
                     </div>
                     <div>
                         <label class="text-xs text-neutral-400" th:text="#{profile.total_spent}">消费总额</label>
-                        <p class="text-neutral-800 font-medium" th:text="${user.totalSpent != null ? '¥' + #numbers.formatDecimal(user.totalSpent, 0, 'COMMA', 2, 'POINT') : '¥0.00'}"></p>
+                        <p class="text-neutral-800 font-medium" th:text="#{currency.symbol} + ${user.totalSpent != null ? #numbers.formatDecimal(user.totalSpent, 0, 'COMMA', 2, 'POINT') : '0.00'}"></p>
                     </div>
                     <div>
                         <label class="text-xs text-neutral-400" th:text="#{profile.created_at}">注册时间</label>

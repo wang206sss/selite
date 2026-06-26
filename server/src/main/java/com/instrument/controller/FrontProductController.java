@@ -2,9 +2,11 @@ package com.instrument.controller;
 
 import com.instrument.entity.Category;
 import com.instrument.entity.Product;
+import com.instrument.entity.SeoConfig;
 import com.instrument.service.CategoryService;
 import com.instrument.service.I18nService;
 import com.instrument.service.ProductService;
+import com.instrument.service.SeoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -17,7 +19,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -27,12 +32,14 @@ public class FrontProductController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final I18nService i18nService;
+    private final SeoService seoService;
 
     public FrontProductController(ProductService productService, CategoryService categoryService,
-                                   I18nService i18nService) {
+                                   I18nService i18nService, SeoService seoService) {
         this.productService = productService;
         this.i18nService = i18nService;
         this.categoryService = categoryService;
+        this.seoService = seoService;
     }
 
     // 前台产品列表页面
@@ -51,33 +58,94 @@ public class FrontProductController {
         else if ("newest".equals(sort)) sortObj = Sort.by(Sort.Direction.DESC, "createdAt");
 
         Pageable pageable = PageRequest.of(page, size, sortObj);
-        Page<Product> productsPage;
 
-        // 按优先级应用筛选
-        if (category != null && !category.isEmpty()) {
-            productsPage = productService.getProductsByCategory(category, pageable);
+        // 1. 动态下拉数据（code→name 映射，前端用 code 做参数值）
+        String resolvedCategory = category;
+        String resolvedBrand = brand;
+        List<Map<String, String>> catList = List.of();
+        List<Map<String, String>> brandList = List.of();
+        try {
+            List<Category> catEntities = categoryService.getCategoryEntitiesByType(Category.CategoryType.PRODUCT_CATEGORY);
+            catList = new ArrayList<>();
+            for (Category c : catEntities) {
+                Map<String, String> m = new HashMap<>();
+                m.put("code", c.getCode() != null && !c.getCode().isBlank() ? c.getCode() : c.getName());
+                m.put("name", c.getName());
+                catList.add(m);
+            }
+            if (category != null && !category.isEmpty()) {
+                resolvedCategory = resolveCode(category, catList);
+            }
+        } catch (Exception e) { /* fallback: empty list */ }
+        model.addAttribute("allCategories", catList);
+
+        try {
+            List<Category> brandEntities = categoryService.getCategoryEntitiesByType(Category.CategoryType.BRAND);
+            brandList = new ArrayList<>();
+            for (Category c : brandEntities) {
+                Map<String, String> m = new HashMap<>();
+                m.put("code", c.getCode() != null && !c.getCode().isBlank() ? c.getCode() : c.getName());
+                m.put("name", c.getName());
+                brandList.add(m);
+            }
+            if (brand != null && !brand.isEmpty()) {
+                resolvedBrand = resolveCode(brand, brandList);
+            }
+        } catch (Exception e) { /* fallback: empty list */ }
+        model.addAttribute("allBrands", brandList);
+
+        // 动态适用人群（code→name 映射）
+        String resolvedAudience = targetAudience;
+        List<Map<String, String>> audienceList = List.of();
+        try {
+            List<Category> audEntities = categoryService.getCategoryEntitiesByType(Category.CategoryType.TARGET_AUDIENCE);
+            audienceList = new ArrayList<>();
+            for (Category c : audEntities) {
+                Map<String, String> m = new HashMap<>();
+                m.put("code", c.getCode() != null && !c.getCode().isBlank() ? c.getCode() : c.getName());
+                m.put("name", c.getName());
+                audienceList.add(m);
+            }
+            if (targetAudience != null && !targetAudience.isEmpty()) {
+                resolvedAudience = resolveCode(targetAudience, audienceList);
+            }
+        } catch (Exception e) { /* fallback: empty */ }
+        model.addAttribute("allAudiences", audienceList);
+
+        model.addAttribute("selectedCategory", category != null ? category : "");
+        model.addAttribute("selectedBrand", brand != null ? brand : "");
+        model.addAttribute("selectedPriceRange", priceRange != null ? priceRange : "");
+        model.addAttribute("selectedAudience", targetAudience != null ? targetAudience : "");
+        model.addAttribute("selectedSort", sort);
+
+        // 2. 按优先级应用筛选（使用解析后的中文名）
+        Page<Product> productsPage;
+        if (resolvedCategory != null && !resolvedCategory.isEmpty()) {
+            productsPage = productService.getProductsByCategory(resolvedCategory, pageable);
         } else if (priceRange != null && !priceRange.isEmpty()) {
             productsPage = productService.getProductsByPriceRange(priceRange, pageable);
         } else {
             productsPage = productService.getAllProducts(pageable);
         }
 
-        // 品牌和适用人群在内存中过滤（数据量不大）
+        // 3. 品牌和适用人群在内存中过滤
+        final String finalBrand = resolvedBrand;
         List<Product> products = productsPage.getContent();
-        if (brand != null && !brand.isEmpty()) {
+        if (finalBrand != null && !finalBrand.isEmpty()) {
             products = products.stream()
-                .filter(p -> brand.equals(p.getBrand()))
+                .filter(p -> finalBrand.equals(p.getBrand()))
                 .toList();
         }
-        if (targetAudience != null && !targetAudience.isEmpty()) {
+        final String finalAudience = resolvedAudience;
+        if (finalAudience != null && !finalAudience.isEmpty()) {
             products = products.stream()
-                .filter(p -> targetAudience.equals(p.getTargetAudience()))
+                .filter(p -> finalAudience.equals(p.getTargetAudience()))
                 .toList();
         }
 
         long totalProducts = productsPage.getTotalElements();
 
-        // 多语言填充
+        // 4. 多语言填充
         i18nService.fillProducts(products, i18nService.currentLang());
 
         model.addAttribute("products", products);
@@ -86,26 +154,21 @@ public class FrontProductController {
         model.addAttribute("totalProducts", totalProducts);
         model.addAttribute("activePage", "products");
 
-        // 筛选参数回显
-        model.addAttribute("selectedCategory", category != null ? category : "");
-        model.addAttribute("selectedBrand", brand != null ? brand : "");
-        model.addAttribute("selectedPriceRange", priceRange != null ? priceRange : "");
-        model.addAttribute("selectedAudience", targetAudience != null ? targetAudience : "");
-        model.addAttribute("selectedSort", sort);
-
-        // 动态下拉数据
-        try {
-            model.addAttribute("allCategories", categoryService.getCategoriesByType(Category.CategoryType.PRODUCT_CATEGORY));
-        } catch (Exception e) { model.addAttribute("allCategories", List.of()); }
-        try {
-            model.addAttribute("allBrands", categoryService.getCategoriesByType(Category.CategoryType.BRAND));
-        } catch (Exception e) { model.addAttribute("allBrands", List.of()); }
-
         // 推荐产品（取featured标记的，最多4个）
         List<Product> featuredList = productService.getFeaturedProducts();
         if (featuredList.size() > 4) featuredList = featuredList.subList(0, 4);
         i18nService.fillProducts(featuredList, i18nService.currentLang());
         model.addAttribute("featuredProducts", featuredList);
+
+        // SEO
+        var seoCfg = seoService.findByPagePath("products").orElse(null);
+        if (seoCfg != null) {
+            Map<String, String> vars = new HashMap<>();
+            vars.put("category", resolvedCategory != null ? resolvedCategory : "");
+            model.addAttribute("seoTitle", seoService.resolveAndTranslate(seoCfg.getTitleTemplate(), vars));
+            model.addAttribute("seoDescription", seoService.resolveAndTranslate(seoCfg.getDescription() != null ? seoCfg.getDescription() : "", vars));
+            model.addAttribute("seoKeywords", seoService.resolveAndTranslate(seoCfg.getKeywords() != null ? seoCfg.getKeywords() : "", vars));
+        }
 
         return "products";
     }
@@ -120,6 +183,22 @@ public class FrontProductController {
             String lang = i18nService.currentLang();
             i18nService.fillProduct(product, lang);
             model.addAttribute("product", product);
+
+            // SEO 动态数据
+            var seoCfg = seoService.findByPagePath("product-detail").orElse(null);
+            if (seoCfg != null) {
+                Map<String, String> vars = new HashMap<>();
+                vars.put("name", product.getName() != null ? product.getName() : "");
+                vars.put("category", product.getCategory() != null ? product.getCategory() : "");
+                vars.put("brand", product.getBrand() != null ? product.getBrand() : "");
+                vars.put("model", product.getModel() != null ? product.getModel() : "");
+                vars.put("price", String.valueOf(product.getPrice()));
+                vars.put("briefDescription", product.getBriefDescription() != null ? product.getBriefDescription() : "");
+                model.addAttribute("seoTitle", seoService.resolveAndTranslate(seoCfg.getTitleTemplate(), vars));
+                model.addAttribute("seoDescription", seoService.resolveAndTranslate(seoCfg.getDescription(), vars));
+                model.addAttribute("seoKeywords", seoService.resolveAndTranslate(seoCfg.getKeywords(), vars));
+                model.addAttribute("seoOgImage", product.getFirstImage() != null ? product.getFirstImage() : "");
+            }
 
             // 解析主图列表供模板使用
             java.util.List<String> imageList = new java.util.ArrayList<>();
@@ -302,7 +381,7 @@ public class FrontProductController {
         }
     }
 
-    // 相关产品推荐API
+    // 相关产品推荐API（优先同分类，不足时补其他产品）
     @GetMapping("/related/{id}")
     @ResponseBody
     public java.util.List<java.util.Map<String, Object>> relatedProducts(@PathVariable Long id) {
@@ -310,20 +389,33 @@ public class FrontProductController {
         java.util.List<java.util.Map<String, Object>> result = new java.util.ArrayList<>();
         if (current == null) return result;
 
-        // 取同分类的其他产品，最多6个
-        Pageable pageable = PageRequest.of(0, 6);
-        Page<Product> related;
+        java.util.Set<Long> seenIds = new java.util.HashSet<>();
+        seenIds.add(id);
+        java.util.List<Product> relatedList = new java.util.ArrayList<>();
+
+        // 1. 先取同分类产品
         if (current.getCategory() != null && !current.getCategory().isEmpty()) {
-            related = productService.getProductsByCategory(current.getCategory(), pageable);
-        } else {
-            related = productService.getAllProducts(pageable);
+            Page<Product> catPage = productService.getProductsByCategory(current.getCategory(), PageRequest.of(0, 20));
+            for (Product p : catPage.getContent()) {
+                if (!seenIds.contains(p.getId())) {
+                    relatedList.add(p);
+                    seenIds.add(p.getId());
+                }
+            }
         }
 
-        // 批量翻译相关产品
-        java.util.List<Product> relatedList = new java.util.ArrayList<>();
-        for (Product p : related.getContent()) {
-            if (!p.getId().equals(id)) relatedList.add(p);
+        // 2. 不足8个时，用其他产品补齐
+        if (relatedList.size() < 8) {
+            Page<Product> allPage = productService.getAllProducts(PageRequest.of(0, 20));
+            for (Product p : allPage.getContent()) {
+                if (relatedList.size() >= 8) break;
+                if (!seenIds.contains(p.getId())) {
+                    relatedList.add(p);
+                    seenIds.add(p.getId());
+                }
+            }
         }
+
         i18nService.fillProducts(relatedList, i18nService.currentLang());
 
         for (Product p : relatedList) {
@@ -333,22 +425,28 @@ public class FrontProductController {
             item.put("price", p.getPrice());
             item.put("displayPrice", p.getDisplayPrice());
             item.put("model", p.getModel() != null ? p.getModel() : "");
-            // 取第一张主图
-            String img = p.getImageUrl();
+            // 取第一张有效主图
+            String img = null;
             String mImages = p.getMainImages();
             if (mImages != null && !mImages.isEmpty()) {
                 try {
                     if (mImages.startsWith("[")) {
                         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
                         var list = mapper.readValue(mImages, new com.fasterxml.jackson.core.type.TypeReference<java.util.List<String>>(){});
-                        if (!list.isEmpty() && !list.get(0).startsWith("data:")) img = list.get(0);
+                        for (String s : list) {
+                            if (s != null && !s.isEmpty() && !s.startsWith("data:")) { img = s; break; }
+                        }
                     } else {
-                        String first = mImages.split(",")[0].trim();
-                        if (!first.startsWith("data:")) img = first;
+                        for (String s : mImages.split(",")) {
+                            String t = s.trim();
+                            if (!t.isEmpty() && !t.startsWith("data:")) { img = t; break; }
+                        }
                     }
                 } catch (Exception e) {}
             }
-            item.put("image", img != null ? img : "https://picsum.photos/id/1091/400/400");
+            if (img == null || img.isEmpty()) img = p.getImageUrl();
+            if (img == null || img.isEmpty()) img = "https://picsum.photos/id/1091/400/400";
+            item.put("image", img);
             result.add(item);
         }
         return result;
@@ -364,5 +462,15 @@ public class FrontProductController {
         model.addAttribute("activePage", "products");
 
         return "products";
+    }
+
+    /** 如果 code 可以在 catList 找到匹配，返回中文名；否则直接返回原值（兼容旧的中文参数） */
+    private String resolveCode(String code, List<Map<String, String>> catList) {
+        if (code == null || catList == null) return code;
+        for (Map<String, String> m : catList) {
+            if (code.equals(m.get("code"))) return m.get("name");
+            if (code.equals(m.get("name"))) return code; // 已传中文，直接返回
+        }
+        return code; // 没匹配到，原样返回（可能是不存在 code 列表中的值）
     }
 }

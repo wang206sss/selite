@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Controller
-@RequestMapping("/admin/artists")
+@RequestMapping("/rollins-waimao/artists")
 public class AdminArtistController {
 
     private final ArtistService artistService;
@@ -140,7 +140,7 @@ public class AdminArtistController {
         } catch (IOException ex) {
             throw new RuntimeException("文件上传失败.", ex);
         }
-        return "redirect:/admin/artists";
+        return "redirect:/rollins-waimao/artists";
     }
 
     @PostMapping("/{id}/delete")
@@ -148,23 +148,25 @@ public class AdminArtistController {
                                RedirectAttributes redirectAttributes) {
         artistService.deleteById(id);
         redirectAttributes.addFlashAttribute("message", "艺术家已删除");
-        return "redirect:/admin/artists";
+        return "redirect:/rollins-waimao/artists";
     }
 
     @PostMapping("/{id}/toggle-visible")
     @ResponseBody
-    public String toggleVisible(@PathVariable Long id,
-                                @RequestParam boolean visible) {
-        artistService.updateVisibility(id, visible);
-        return "success";
+    public Map<String, Object> toggleVisible(@PathVariable Long id) {
+        Artist artist = artistService.findById(id);
+        boolean newState = !artist.getVisible();
+        artistService.updateVisibility(id, newState);
+        return Map.of("success", true, "visible", newState);
     }
 
     @PostMapping("/{id}/toggle-featured")
     @ResponseBody
-    public String toggleFeatured(@PathVariable Long id,
-                                 @RequestParam boolean featured) {
-        artistService.updateFeatured(id, featured);
-        return "success";
+    public Map<String, Object> toggleFeatured(@PathVariable Long id) {
+        Artist artist = artistService.findById(id);
+        boolean newState = !artist.getFeatured();
+        artistService.updateFeatured(id, newState);
+        return Map.of("success", true, "featured", newState);
     }
 
     /**
@@ -178,7 +180,7 @@ public class AdminArtistController {
                                      RedirectAttributes redirectAttributes) {
         artistService.deleteByIds(ids);
         redirectAttributes.addFlashAttribute("message", "已删除选中的艺术家");
-        return "redirect:/admin/artists";
+        return "redirect:/rollins-waimao/artists";
     }
 
     /**
@@ -195,7 +197,7 @@ public class AdminArtistController {
         artistService.updateVisibilityByIds(ids, visible);
         String message = visible ? "已显示选中的艺术家" : "已隐藏选中的艺术家";
         redirectAttributes.addFlashAttribute("message", message);
-        return "redirect:/admin/artists";
+        return "redirect:/rollins-waimao/artists";
     }
 
     // ===== 风格分类CRUD (类似新闻分类管理) =====
@@ -210,7 +212,8 @@ public class AdminArtistController {
     public List<Map<String, Object>> getGenresDetail() {
         List<Map<String, Object>> result = new ArrayList<>();
         for (Category cat : categoryService.getCategoryEntitiesByType(Category.CategoryType.ARTIST_GENRE)) {
-            result.add(Map.of("name", cat.getName(), "cover", cat.getDescription() != null ? cat.getDescription() : ""));
+            String code = cat.getCode() != null && !cat.getCode().isBlank() ? cat.getCode() : "";
+            result.add(Map.of("name", cat.getName(), "code", code, "cover", cat.getDescription() != null ? cat.getDescription() : ""));
         }
         return result;
     }
@@ -228,9 +231,10 @@ public class AdminArtistController {
 
     @PostMapping("/api/genres/add")
     @ResponseBody
-    public Map<String, Object> addGenre(@RequestParam String name) {
+    public Map<String, Object> addGenre(@RequestParam String name,
+                                        @RequestParam(required = false) String code) {
         try {
-            categoryService.addCategory(name, Category.CategoryType.ARTIST_GENRE);
+            categoryService.addCategory(name, "", code, Category.CategoryType.ARTIST_GENRE);
             return Map.of("success", true, "message", "风格添加成功");
         } catch (Exception e) {
             return Map.of("success", false, "message", e.getMessage());
@@ -243,6 +247,18 @@ public class AdminArtistController {
         try {
             categoryService.deleteCategory(name, Category.CategoryType.ARTIST_GENRE);
             return Map.of("success", true, "message", "风格已删除");
+        } catch (Exception e) {
+            return Map.of("success", false, "message", e.getMessage());
+        }
+    }
+
+    @PostMapping("/api/genres/update")
+    @ResponseBody
+    public Map<String, Object> updateGenre(@RequestParam String oldName, @RequestParam String newName,
+                                           @RequestParam(required = false, defaultValue = "") String newCode) {
+        try {
+            categoryService.updateCategory(oldName, newName, null, newCode.isBlank() ? null : newCode.trim(), Category.CategoryType.ARTIST_GENRE);
+            return Map.of("success", true, "message", "风格已更新");
         } catch (Exception e) {
             return Map.of("success", false, "message", e.getMessage());
         }

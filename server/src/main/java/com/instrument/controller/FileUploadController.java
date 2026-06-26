@@ -52,7 +52,7 @@ public class FileUploadController {
         // 验证文件是否为空
         if (file.isEmpty()) {
             redirectAttributes.addFlashAttribute("message", "请选择一个文件上传");
-            return "redirect:/admin/artists/new";
+            return "redirect:/rollins-waimao/artists/new";
         }
 
         try {
@@ -73,7 +73,7 @@ public class FileUploadController {
             redirectAttributes.addFlashAttribute("message", "文件上传成功");
             redirectAttributes.addFlashAttribute("fileDownloadUri", fileDownloadUri);
 
-            return "redirect:/admin/artists/new";
+            return "redirect:/rollins-waimao/artists/new";
         } catch (IOException ex) {
             throw new RuntimeException("文件上传失败.", ex);
         }
@@ -116,7 +116,7 @@ public class FileUploadController {
     /**
      * 处理艺术家头像上传
      */
-    @PostMapping("/admin/artists/upload-avatar")
+    @PostMapping("/rollins-waimao/artists/upload-avatar")
     @ResponseBody
     public String uploadArtistAvatar(@RequestParam("file") MultipartFile file) {
         // 验证文件是否为空

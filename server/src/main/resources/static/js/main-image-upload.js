@@ -81,7 +81,7 @@
 
                         const formData = new FormData();
                         formData.append('file', file);
-                        fetch('/admin/upload-image', {
+                        fetch('/rollins-waimao/upload-image', {
                             method: 'POST',
                             body: formData
                         })

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Controller
-@RequestMapping("/admin/product-management")
+@RequestMapping("/rollins-waimao/product-management")
 public class ProductController {
 
     private final ProductService productService;
@@ -137,7 +137,7 @@ public class ProductController {
         product.setId(id);
         productService.saveProduct(product);
         redirectAttributes.addFlashAttribute("message", "产品更新成功！");
-        return "redirect:/admin/product-management/view/" + id;
+        return "redirect:/rollins-waimao/product-management/view/" + id;
     }
 
     // 新增产品页面
@@ -154,7 +154,7 @@ public class ProductController {
                                  RedirectAttributes redirectAttributes) {
         productService.saveProduct(product);
         redirectAttributes.addFlashAttribute("message", "产品创建成功！");
-        return "redirect:/admin/product-management";
+        return "redirect:/rollins-waimao/product-management";
     }
 
     // 删除产品
@@ -162,7 +162,7 @@ public class ProductController {
     public String deleteProduct(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         productService.deleteProduct(id);
         redirectAttributes.addFlashAttribute("message", "产品删除成功！");
-        return "redirect:/admin/product-management";
+        return "redirect:/rollins-waimao/product-management";
     }
 
     // 特色产品管理页面
@@ -184,7 +184,7 @@ public class ProductController {
                                      RedirectAttributes redirectAttributes) {
         productService.updateProductFeaturedStatus(id, true);
         redirectAttributes.addFlashAttribute("message", "产品已添加到特色产品！");
-        return "redirect:/admin/product-management/featured";
+        return "redirect:/rollins-waimao/product-management/featured";
     }
 
     // 移除特色产品
@@ -192,7 +192,7 @@ public class ProductController {
     public String removeFeaturedProduct(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         productService.updateProductFeaturedStatus(id, false);
         redirectAttributes.addFlashAttribute("message", "产品已从特色产品移除！");
-        return "redirect:/admin/product-management/featured";
+        return "redirect:/rollins-waimao/product-management/featured";
     }
 
 }
